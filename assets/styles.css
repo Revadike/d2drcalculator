@@ -888,6 +888,7 @@ button {
 }
 
 .card__icon {
+  position: relative;
   display: grid;
   place-items: center;
   width: 42px;
@@ -901,6 +902,24 @@ button {
   overflow: hidden;
   flex: none;
   transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.card[data-element] .card__icon {
+  border-color: color-mix(in srgb, var(--el) 48%, var(--line));
+}
+
+.card[data-element] .card__icon::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--el);
+  border: 1px solid rgba(0, 0, 0, 0.55);
+  box-shadow: 0 0 8px var(--el);
+  z-index: 2;
 }
 
 .card.is-active .card__icon {

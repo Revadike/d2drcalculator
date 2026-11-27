@@ -260,7 +260,9 @@
     extra += '<button class="card__details" type="button" data-role="info" aria-label="Details for ' +
       esc(src.name) + '">Details</button>';
 
-    return '<article class="card" data-id="' + src.id + '" data-cat="' + src.cat + '" style="--cat:' + cat.color + '">' +
+    return '<article class="card" data-id="' + src.id + '" data-cat="' + src.cat + '"' +
+      (src.element ? ' data-element="' + src.element + '"' : '') +
+      ' style="--cat:' + cat.color + '">' +
       '<button class="card__main" type="button" data-role="toggle" aria-pressed="false">' +
         '<span class="card__icon">' + iconHTML(src) + '</span>' +
         '<span class="card__body">' +
