@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Destiny 2 Damage Resist Calculator</title>
+  <meta name="description" content="A user-friendly Destiny 2 PvE damage resistance calculator: stack mods, fragments, Frost Armor, Woven Mail and more, with live damage reduction and effective HP. Based on the community Damage Resist Calculator spreadsheet.">
+  <meta name="theme-color" content="#07080d">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/styles.css">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Destiny 2 Damage Resist Calculator">
+  <meta property="og:description" content="Stack every source of PvE damage resistance and see your live DR and effective HP.">
+  <meta property="og:url" content="https://revadike.github.io/d2drcalculator/">
+</head>
+<body>
+  <a class="skip-link" href="#sources">Skip to sources</a>
+
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="./">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.8 19.2 6v5.6c0 4.6-3 8.2-7.2 10.6-4.2-2.4-7.2-6-7.2-10.6V6z"/>
+            <path d="M12 7.2v7.6M9 10.4h6"/>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <span class="brand__title">Damage Resist</span>
+          <span class="brand__sub">Destiny 2 · PvE calculator</span>
+        </span>
+      </a>
+
+      <nav class="topnav" aria-label="External links">
+        <a href="https://docs.google.com/spreadsheets/d/12MW36h6eL8hmvYe5OcKPjadXVRcJvJuPKFgGOv3-4po/edit" target="_blank" rel="noopener" title="Original spreadsheet by Kaio But Stupid">Original sheet</a>
+        <a href="https://docs.google.com/spreadsheets/d/1WaxvbLx7UoSZaBqdFr1u32F2uWVLo-CJunJB4nlGUE4/edit" target="_blank" rel="noopener" class="topnav__hide-sm">Data Compendium</a>
+        <a href="https://github.com/Revadike/d2drcalculator" target="_blank" rel="noopener" class="topnav__hide-sm">GitHub</a>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Switch to light theme" title="Switch theme">
+          <span class="icon-btn__glyph" data-theme-glyph></span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="results" aria-labelledby="resultsTitle">
+      <div class="results__head">
+        <h2 id="resultsTitle">Live results</h2>
+        <span class="pill" id="activeCount">no sources active</span>
+      </div>
+
+      <div class="gauge">
+        <div class="gauge__ring" id="drRing" style="--deg: 0deg">
+          <div class="gauge__inner">
+            <span class="gauge__value" id="drValue" aria-live="polite" aria-atomic="true">0%</span>
+            <span class="gauge__label">damage resistance</span>
+          </div>
+        </div>
+        <div class="gauge__meta">
+          <div class="gauge__stat">
+            <span class="gauge__stat-label">Damage received</span>
+            <strong id="damageMultiplier">×1.00</strong>
+          </div>
+          <div class="gauge__stat">
+            <span class="gauge__stat-label">Incoming 100</span>
+            <strong id="damageTaken">100</strong>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="results__subhead">Effective HP</h3>
+      <div class="ehp" id="ehpGrid">
+        <article class="ehp-card" data-ehp="health">
+          <span class="ehp-card__label">Health
+            <span class="hint" tabindex="0" role="note" aria-label="70 health divided by every active source except the Void Overshield.">?</span>
+          </span>
+          <strong class="ehp-card__value" data-ehp-value="health">70</strong>
+        </article>
+        <article class="ehp-card" data-ehp="shields">
+          <span class="ehp-card__label">Shields
+            <span class="hint" tabindex="0" role="note" aria-label="130 shield HP, excluding Critical Health DR and the Void Overshield.">?</span>
+          </span>
+          <strong class="ehp-card__value" data-ehp-value="shields">130</strong>
+        </article>
+        <article class="ehp-card" data-ehp="overshield">
+          <span class="ehp-card__label">Void Overshield
+            <span class="hint" tabindex="0" role="note" aria-label="40 HP overshield at 70% DR multiplied with your other sources. Zero when the overshield is off.">?</span>
+          </span>
+          <strong class="ehp-card__value" data-ehp-value="overshield">0</strong>
+        </article>
+        <article class="ehp-card ehp-card--total" data-ehp="total">
+          <span class="ehp-card__label">Total
+            <span class="hint" tabindex="0" role="note" aria-label="Health, shields and void overshield effective HP added together.">?</span>
+          </span>
+          <strong class="ehp-card__value" data-ehp-value="total">200</strong>
+        </article>
+      </div>
+
+      <p class="results__note">
+        Every active source multiplies together, exactly like the spreadsheet:
+        <span class="mono">damage × (1 − DR₁) × (1 − DR₂) …</span>
+        Void Overshield DR is included in the total, but only protects the overshield itself.
+      </p>
+
+      <div class="results__actions">
+        <button id="copyLink" class="btn btn--primary" type="button">Copy link</button>
+        <button id="reset" class="btn" type="button">Reset</button>
+      </div>
+    </aside>
+
+    <section class="browser" id="sources" aria-labelledby="sourcesTitle">
+      <div class="browser__head">
+        <div>
+          <h2 id="sourcesTitle">Damage resist sources</h2>
+          <p class="browser__sub">Toggle a source or pick its stacks. Values update live, including sources that react to each other.</p>
+        </div>
+        <span class="pill pill--ghost" id="resultCount">89 sources</span>
+      </div>
+
+      <div class="toolbar">
+        <label class="search" for="search">
+          <span class="search__glyph" data-glyph="search" aria-hidden="true"></span>
+          <input id="search" type="search" placeholder="Search sources, notes or categories…" autocomplete="off" spellcheck="false">
+          <kbd class="search__kbd" aria-hidden="true">/</kbd>
+        </label>
+        <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
+      </div>
+
+      <div class="list" id="list"></div>
+      <p class="empty" id="empty" hidden>No sources match that search.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__grid">
+      <section>
+        <h3>Credits</h3>
+        <p>
+          Built on the <a href="https://docs.google.com/spreadsheets/d/12MW36h6eL8hmvYe5OcKPjadXVRcJvJuPKFgGOv3-4po/edit" target="_blank" rel="noopener">Destiny 2 Damage Resist Calculator</a>
+          spreadsheet by <strong>Kaio But Stupid</strong> — all values, stacking rules and interactions are taken from it
+          (updated for <em>Monuments of Triumph</em>).
+        </p>
+        <p>
+          Source data comes from the <a href="https://docs.google.com/spreadsheets/d/1WaxvbLx7UoSZaBqdFr1u32F2uWVLo-CJunJB4nlGUE4/edit" target="_blank" rel="noopener">Destiny Data Compendium</a>.
+          Item icons are served from bungie.net.
+        </p>
+      </section>
+      <section>
+        <h3>How it stacks</h3>
+        <p>
+          Active sources are converted to damage-received multipliers and multiplied together:
+          <span class="mono">∏ (1 − DR)</span>. That is why 50% + 50% is 75%, not 100%.
+        </p>
+        <p>
+          Resist stacks, Frost Armor, Woven Mail, Transcendence, Spark of Resistance and Facet of Protection
+          are not independent: the sheet's interaction rules are applied and flagged on the affected cards.
+        </p>
+      </section>
+      <section>
+        <h3>Effective HP</h3>
+        <p>
+          70 health and 130 shields. Critical Health DR counts for health only, the Void Overshield's 70% only
+          protects its own 40 HP, and a 100% source (or Taking Cover) reports infinite EHP instead of an error.
+        </p>
+        <p>
+          Frost Armor uses the compendium's per-stack math (1/7 of the maximum per stack), which matches the
+          sheet at 7 stacks. Maximum stacks are 5, or 7 with Whisper of Rime.
+        </p>
+      </section>
+    </div>
+    <p class="footer__fine">
+      Unofficial fan tool, not affiliated with Bungie. Destiny and its icons belong to Bungie.
+      <a href="https://github.com/Revadike/d2drcalculator" target="_blank" rel="noopener">Source on GitHub</a>.
+    </p>
+  </footer>
+
+  <dialog id="infoDialog" class="dialog" aria-labelledby="dialogTitle">
+    <form method="dialog" class="dialog__close-form">
+      <button class="icon-btn dialog__close" value="close" aria-label="Close dialog">
+        <span aria-hidden="true">×</span>
+      </button>
+    </form>
+    <div class="dialog__head">
+      <span class="dialog__icon" id="dialogIcon" aria-hidden="true"></span>
+      <div>
+        <p class="dialog__cat" id="dialogCat"></p>
+        <h2 id="dialogTitle"></h2>
+      </div>
+    </div>
+    <p class="dialog__value" id="dialogValue"></p>
+    <p class="dialog__info" id="dialogInfo"></p>
+    <p class="dialog__detail" id="dialogDetail"></p>
+    <p class="dialog__meta" id="dialogMeta"></p>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <p class="noscript">This calculator needs JavaScript enabled.</p>
+  </noscript>
+
+  <script src="assets/sources.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

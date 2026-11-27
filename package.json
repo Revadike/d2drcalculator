@@ -1,0 +1,10 @@
+{
+  "name": "d2drcalculator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static Destiny 2 PvE damage resist calculator based on the community Damage Resist Calculator spreadsheet.",
+  "scripts": {
+    "test": "node --test tests/calc.test.cjs",
+    "serve": "python -m http.server 8080"
+  }
+}
