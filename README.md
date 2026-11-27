@@ -7,7 +7,7 @@ Data Compendium glossary.
 
 - Live site: <https://revadike.github.io/d2drcalculator/>
 - Original spreadsheet: [Destiny 2 Damage Resist Calculator](https://docs.google.com/spreadsheets/d/12MW36h6eL8hmvYe5OcKPjadXVRcJvJuPKFgGOv3-4po/edit) by **Kaio But Stupid**
-- Reference data: [Destiny Data Compendium](https://docs.google.com/spreadsheets/d/1WaxvbLx7UoSZaBqdFr1u32F2uWVLo-CJunJB4nlGUE4/edit)
+- Reference data: [Destiny Data Compendium](https://docs.google.com/spreadsheets/d/1WaxvbLx7UoSZaBqdFr1u32F2uWVLo-CJunJB4nlGUE4/edit) and [Owl Sector mechanics](https://owlsector.net/mechanics)
 
 ## Features
 
@@ -50,9 +50,10 @@ Open the URL that `serve` prints. Any static file server works.
 
 - Each active source becomes a damage-received multiplier `(1 − DR)`.
 - Total damage resistance is `1 − ∏(1 − DR)`; damage received is `∏(1 − DR)`.
-- **Health** is 70 HP with a built-in **34.5 % damage resist against
+- **Health** is 70 raw HP with a built-in **34.5 % damage resist against
   combatants**. Health EHP is `70 / (0.655 × ∏)` over every active source
-  except the Void Overshield.
+  except the Void Overshield: `70 / 0.655 = 106.9` effective health. The 106.9
+  is effective HP; raw health stays 70.
 - **Shields** come from the Health Stat selector: ≤100 = 130 shield HP,
   110 = 134, 120 = 137.3, 130 = 140.1, 140 = 142.4, 150 = 144.2,
   160 = 145.8, 170 = 147, 180 = 148.1, 190 = 149.1, 200 = 150. Shield EHP is
@@ -64,13 +65,21 @@ Open the URL that `serve` prints. Any static file server works.
 - A source at 100 % damage resistance (including the *Taking Cover* easter egg)
   reports infinite EHP instead of the spreadsheet's `#DIV/0!`.
 
+The 70 HP / 34.5 % / 130–150 shield values match [Owl Sector's mechanics
+reference](https://owlsector.net/mechanics), which states: “Guardians possess,
+by default, 70 Health Points with 34.5 % Damage Resist against Combatants and
+130 Shield Points, totalling ~237 effective HP.”
+
 ### Deliberate corrections and deviations
 
 The glossary and in-game values are leading where they disagree with the sheet:
 
-- **Health has its built-in 34.5 % DR.** The sheet's “Critical Health” row is
-  that resistance; it is applied to the health pool directly instead of being
-  a toggle, so the default EHP is ~237 rather than 200.
+- **Health has its built-in 34.5 % DR.** The “Critical Health” state still
+  exists in game, but the sheet's “Critical Health” row is the intrinsic
+  resistance on the 70 HP health pool, not a separate buff. It is always
+  applied to health EHP (`70 / 0.655 = 106.9`). Keeping it as a toggle either
+  undercounted health when off or added health-only DR to the headline when
+  on. The default total is therefore ~237, not 200.
 - **Health Stat controls shield HP**, using the table above instead of a fixed
   130 shields.
 - **Iron Lord's Vigor is not included.** The glossary states that it grants no

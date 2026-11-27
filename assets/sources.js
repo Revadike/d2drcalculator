@@ -86,6 +86,7 @@ export const SOURCES = [
     name: 'Health Stat',
     note: 'Shield HP against combatants',
     info: 'Your Health stat raises shield HP against combatants: ≤100 = 130, 110 = 134, 120 = 137.3, 130 = 140.1, 140 = 142.4, 150 = 144.2, 160 = 145.8, 170 = 147, 180 = 148.1, 190 = 149.1, 200 = 150. Health itself stays at 70 HP with its built-in 34.5% damage resist; Health Stat does not change that.',
+    detail: 'Critical Health is the shield-depleted state. The 34.5% damage resist is intrinsic to the 70 HP health pool, so it is always included in health EHP rather than being a separate source.',
     glyph: 'vitals',
     color: C.neutral,
     kind: 'stat',
