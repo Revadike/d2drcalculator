@@ -9,6 +9,7 @@ import {
   encodeShare,
   isActive,
   resistGranted,
+  shieldHP,
   stacksIn,
   valueAt,
 } from './sources.js';
@@ -207,9 +208,13 @@ const highestProvider = (sourceState) => SOURCES.reduce(
 );
 
 const resistCount = () => effectiveResist(state);
-const cardActive = (source) => (source.id === 'resist' ? resistCount() > 0 : isActive(source, state));
+const cardActive = (source) => {
+  if (source.kind === 'stat') return false;
+  return source.id === 'resist' ? resistCount() > 0 : isActive(source, state);
+};
 
 const displayCount = (source) => {
+  if (source.kind === 'stat') return Number(state[source.id] ?? source.stat.initial);
   if (source.kind !== 'stacks') return 0;
   if (source.id === 'resist') {
     const effective = resistCount();
@@ -222,6 +227,8 @@ const displayCount = (source) => {
 };
 
 const stackLabel = (source) => {
+  if (source.kind === 'stat') return source.stat.input.label;
+  if (source.stacks.input) return source.stacks.input.label;
   if (source.stacks.unit === 'stat') return 'Guard Res';
   if (source.stacks.unit === 'charge') return 'Armor Charge';
   if (source.stacks.unit === 'tier') return 'Resist tier';
@@ -272,7 +279,18 @@ const iconHTML = (source) => {
   return svg(source.glyph ?? 'shield');
 };
 
+const numberHTML = (source) => {
+  const input = source.kind === 'stat' ? source.stat.input : source.stacks.input;
+  const label = stackLabel(source);
+  return `<span class="stacks__label">${label}</span>
+    <span class="number">
+      <input id="value-${source.id}" name="value-${source.id}" class="number__input" data-role="number" type="number" inputmode="numeric" min="${input.min}" max="${input.max}" step="${input.step}" value="${displayCount(source)}" aria-label="${label}">
+      <button type="button" class="number__max" data-role="max" aria-label="Set ${esc(source.name)} to maximum">Max</button>
+    </span>`;
+};
+
 const stacksHTML = (source) => {
+  if (source.stacks.input) return numberHTML(source);
   const options = source.stacks.options;
   const label = stackLabel(source);
   const control = options.length > 7
@@ -282,21 +300,27 @@ const stacksHTML = (source) => {
 };
 
 const cardHTML = (source) => {
+  const isStat = source.kind === 'stat';
   let extra = '';
   if (source.kind === 'stacks') extra += `<div class="stacks">${stacksHTML(source)}</div>`;
+  if (isStat) extra += `<div class="stacks">${numberHTML(source)}</div>`;
   extra += '<span class="chip" data-role="chip" hidden></span>';
   extra += `<button class="card__details" type="button" data-role="info" aria-label="Details for ${esc(source.name)}">Details</button>`;
 
-  return `<article class="card" data-id="${source.id}" data-cat="${source.cat}" style="${colorVars(source.color)}">
-    <button class="card__main" type="button" data-role="toggle" aria-pressed="false">
+  const body = `
       <span class="card__icon">${iconHTML(source)}</span>
       <span class="card__body">
         <span class="card__name">${esc(source.name)}</span>
         <span class="card__note">${esc(source.note ?? '')}</span>
       </span>
-      <span class="card__value" data-role="value">0%</span>
-      <span class="switch" aria-hidden="true"></span>
-    </button>
+      <span class="card__value" data-role="value">${isStat ? `${shieldHP(state)} shields` : '0%'}</span>
+      ${isStat ? '' : '<span class="switch" aria-hidden="true"></span>'}`;
+  const main = isStat
+    ? `<div class="card__main card__main--stat">${body}</div>`
+    : `<button class="card__main" type="button" data-role="toggle" aria-pressed="false">${body}</button>`;
+
+  return `<article class="card" data-id="${source.id}" data-cat="${source.cat}" style="${colorVars(source.color)}">
+    ${main}
     <div class="card__extra">${extra}</div>
   </article>`;
 };
@@ -353,6 +377,7 @@ const cacheRefs = () => {
       chip: el.querySelector('[data-role="chip"]'),
       segButtons: [...el.querySelectorAll('.seg__btn')],
       select: el.querySelector('[data-role="stack-select"]'),
+      number: el.querySelector('[data-role="number"]'),
     };
   });
   document.querySelectorAll('.group').forEach((el) => {
@@ -423,17 +448,24 @@ const updateCard = (source) => {
   const count = displayCount(source);
 
   ref.el.classList.toggle('is-active', active);
-  ref.toggle.setAttribute('aria-pressed', active ? 'true' : 'false');
+  if (ref.toggle) ref.toggle.setAttribute('aria-pressed', active ? 'true' : 'false');
 
-  if (source.resistGrant) {
+  if (source.kind === 'stat') {
+    ref.value.textContent = `${shieldHP(state)} shields`;
+    ref.value.classList.remove('is-grant');
+    ref.value.classList.add('is-stat');
+  } else if (source.resistGrant) {
     const grant = source.kind === 'stacks' ? count : source.resistGrant;
     ref.value.textContent = `Resist x${grant}`;
+    ref.value.classList.remove('is-stat');
     ref.value.classList.add('is-grant');
   } else {
     ref.value.textContent = fmtPct(valueAt(source, state, count));
     ref.value.classList.remove('is-grant');
+    ref.value.classList.remove('is-stat');
   }
 
+  if (ref.number) ref.number.value = String(count);
   if (ref.select) ref.select.value = String(count);
   ref.segButtons.forEach((button) => {
     const option = Number(button.getAttribute('data-n'));
@@ -543,9 +575,13 @@ const toggleSource = (source) => {
     memory[source.id] = displayCount(source);
     state[source.id] = source.kind === 'stacks' ? (source.stacks.zeroActive ? null : 0) : false;
   } else if (source.kind === 'stacks') {
-    const options = source.stacks.options;
     const wanted = typeof memory[source.id] === 'number' ? memory[source.id] : source.stacks.initial;
-    state[source.id] = options.includes(wanted) ? wanted : options[options.length - 1];
+    if (source.stacks.input) {
+      state[source.id] = Math.min(source.stacks.input.max, Math.max(source.stacks.input.min, wanted));
+    } else {
+      const options = source.stacks.options;
+      state[source.id] = options.includes(wanted) ? wanted : options[options.length - 1];
+    }
   } else {
     state[source.id] = true;
   }
@@ -559,6 +595,21 @@ const setStack = (source, value) => {
     state[source.id] = value;
     memory[source.id] = value;
   }
+  updateAll();
+};
+
+const setNumber = (source, raw) => {
+  const input = source.kind === 'stat' ? source.stat.input : source.stacks.input;
+  const value = Number(raw);
+  if (!Number.isFinite(value) || value <= 0) {
+    state[source.id] = source.kind === 'stat' ? source.stat.initial : 0;
+    updateAll();
+    return;
+  }
+  const clamped = Math.min(input.max, Math.max(input.min, value));
+  const snapped = Math.min(input.max, input.min + Math.round((clamped - input.min) / input.step) * input.step);
+  state[source.id] = snapped;
+  memory[source.id] = snapped;
   updateAll();
 };
 
@@ -599,7 +650,10 @@ const openInfo = (id) => {
   document.getElementById('dialogTitle').textContent = source.name;
 
   let valueText;
-  if (source.resistGrant) {
+  if (source.kind === 'stat') {
+    const label = source.stat.labels[source.stat.options.indexOf(count)] ?? count;
+    valueText = `Health Stat <strong>${label}</strong> · <strong>${shieldHP(state)} shields</strong> against combatants`;
+  } else if (source.resistGrant) {
     const grant = source.kind === 'stacks' ? count : source.resistGrant;
     valueText = `Grants <strong>Resist x${grant}</strong> · ${isActive(source, state) ? 'active' : 'not active'}`;
   } else if (source.id === 'resist') {
@@ -710,6 +764,12 @@ const bind = () => {
       setStack(SOURCE_BY_ID[segment.closest('.card').getAttribute('data-id')], Number(segment.getAttribute('data-n')));
       return;
     }
+    const max = event.target.closest('[data-role="max"]');
+    if (max) {
+      const source = SOURCE_BY_ID[max.closest('.card').getAttribute('data-id')];
+      setNumber(source, source.kind === 'stat' ? source.stat.input.max : source.stacks.input.max);
+      return;
+    }
     const info = event.target.closest('[data-role="info"]');
     if (info) {
       openInfo(info.closest('.card').getAttribute('data-id'));
@@ -725,8 +785,22 @@ const bind = () => {
   });
 
   list.addEventListener('change', (event) => {
+    const number = event.target.closest('[data-role="number"]');
+    if (number) {
+      setNumber(SOURCE_BY_ID[number.closest('.card').getAttribute('data-id')], number.value);
+      return;
+    }
     const select = event.target.closest('[data-role="stack-select"]');
     if (select) setStack(SOURCE_BY_ID[select.closest('.card').getAttribute('data-id')], Number(select.value));
+  });
+
+  list.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter') return;
+    const number = event.target.closest('[data-role="number"]');
+    if (number) {
+      event.preventDefault();
+      number.blur();
+    }
   });
 
   document.getElementById('chips').addEventListener('click', (event) => {

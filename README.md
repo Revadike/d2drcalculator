@@ -2,8 +2,8 @@
 
 A dependency-free, static Destiny 2 PvE damage resistance calculator. It is a
 friendlier version of the community **Destiny 2 Damage Resist Calculator**
-spreadsheet with the same stacking maths, plus a few corrections from the
-Destiny Data Compendium glossary.
+spreadsheet with the same stacking maths, plus corrections from the Destiny
+Data Compendium glossary.
 
 - Live site: <https://revadike.github.io/d2drcalculator/>
 - Original spreadsheet: [Destiny 2 Damage Resist Calculator](https://docs.google.com/spreadsheets/d/12MW36h6eL8hmvYe5OcKPjadXVRcJvJuPKFgGOv3-4po/edit) by **Kaio But Stupid**
@@ -11,12 +11,14 @@ Destiny Data Compendium glossary.
 
 ## Features
 
-- **81 PvE damage resist sources**, grouped into 10 categories.
+- **81 entries**, grouped into 10 categories: 80 damage-resist sources plus the
+  Health Stat selector.
 - Live total damage resistance, damage multiplier and effective HP
   (health, shields, Void Overshield and total).
 - Stack selectors for every scalable source: mods, Resist x1–x4, Frost Armor
-  x1–x7, Sword Guard, Armor Charge sources, Grit, Techeun's Regalia,
-  Yearning Echo, Thunderhead and more.
+  x1–x7, Sword Guard, Armor Charge sources and Thunderhead.
+- **Number fields with Max buttons** for Health Stat, Grit, Techeun's Regalia
+  and Yearning Echo; each enforces its own maximum.
 - **Resist providers share one value.** Emergency Reinforcement, Promised 2
   Piece, Swordmaster 4 Piece and Gifted Conviction all grant Resist; the
   highest tier wins and never stacks with the others.
@@ -28,51 +30,49 @@ Destiny Data Compendium glossary.
 - Icons and explanations for every source, searchable by name, note or
   category.
 - Dark and light themes, keyboard-friendly controls and a responsive layout.
-- State is saved in `localStorage` and shared through a compact `?s=…` token
-  (usually 3–16 characters).
+- State is saved in `localStorage` and shared through a compact `?s=…` token.
 
 No build step, no framework and no runtime dependencies: plain HTML, CSS and
 JavaScript ES modules.
 
 ## Running locally
 
-ES modules need to be served over HTTP:
+The page uses ES modules, so browsers block it when opened directly from
+`file://`. Serve the repository root instead:
 
 ```bash
-python -m http.server 8080
-# or: npm run serve
+npx serve
 ```
 
-Then open <http://localhost:8080/>.
-
-## Tests
-
-```bash
-npm test
-# or: node --test
-```
-
-The suite reads `docs/sheet.json` (reference only) and checks that every source
-still matches the sheet's cached values, apart from the documented corrections
-below. It also covers Resist providers, merged stack sources, Frost Armor,
-Spark/Facet interactions, EHP exclusions, compact share round-trips and random
-loadouts.
+Open the URL that `serve` prints. Any static file server works.
 
 ## How the math works
 
 - Each active source becomes a damage-received multiplier `(1 − DR)`.
 - Total damage resistance is `1 − ∏(1 − DR)`; damage received is `∏(1 − DR)`.
-- Health EHP is `70 / ∏` over every source **except** the Void Overshield.
-- Shield EHP is `130 / ∏`, also excluding Critical Health DR.
+- **Health** is 70 HP with a built-in **34.5 % damage resist against
+  combatants**. Health EHP is `70 / (0.655 × ∏)` over every active source
+  except the Void Overshield.
+- **Shields** come from the Health Stat selector: ≤100 = 130 shield HP,
+  110 = 134, 120 = 137.3, 130 = 140.1, 140 = 142.4, 150 = 144.2,
+  160 = 145.8, 170 = 147, 180 = 148.1, 190 = 149.1, 200 = 150. Shield EHP is
+  `shieldHP / ∏` over every active source except the Void Overshield.
 - Void Overshield EHP is `40 / ∏`, including the overshield's own 70 % DR.
-- Total EHP is the sum of the three pools.
+- Total EHP is the sum of the three pools. With no sources active and the
+  default ≤100 Health stat it is `70 / 0.655 + 130 ≈ 236.9`, matching the game's
+  ~237 effective HP against combatants.
 - A source at 100 % damage resistance (including the *Taking Cover* easter egg)
   reports infinite EHP instead of the spreadsheet's `#DIV/0!`.
 
 ### Deliberate corrections and deviations
 
-The glossary is the leading source where it disagrees with the sheet:
+The glossary and in-game values are leading where they disagree with the sheet:
 
+- **Health has its built-in 34.5 % DR.** The sheet's “Critical Health” row is
+  that resistance; it is applied to the health pool directly instead of being
+  a toggle, so the default EHP is ~237 rather than 200.
+- **Health Stat controls shield HP**, using the table above instead of a fixed
+  130 shields.
 - **Iron Lord's Vigor is not included.** The glossary states that it grants no
   Damage Resist, contrary to its in-game description.
 - **Energy Diffusion Substrate is 10 %**, per the glossary. The sheet still
@@ -108,9 +108,8 @@ favicon-light.svg            light-theme icon
 docs/glossary.md             reference only
 docs/sheet.json              reference only
 docs/sheet.xlsx              reference only
-scripts/extract_sheet.py     reference extractor
-tests/calc.test.js           parity and behaviour tests
-package.json                 test/serve scripts only
+scripts/extract-sheet.js     reference extractor (Node.js, no dependencies)
+package.json                 module type only
 ```
 
 `docs/` is never fetched by the site. It exists so the data can be audited and
@@ -118,13 +117,16 @@ regenerated.
 
 ### Updating from the reference material
 
-1. Download the spreadsheet and run
-   `python scripts/extract_sheet.py docs/sheet.xlsx`.
+1. Download the spreadsheet and extract it:
+
+   ```bash
+   node scripts/extract-sheet.js docs/sheet.xlsx docs/sheet.json
+   ```
+
 2. Update `assets/sources.js` by hand. It is the source of truth; `docs/` is
    only reference material.
 3. Copy any new icon URL from `docs/glossary.md`.
-4. Run `npm test` — the parity tests will report which values drifted.
-5. `docs/sheet.json` is read by the tests only, never by the page.
+4. Reload the site. There is no test suite or build step.
 
 ## Deployment
 

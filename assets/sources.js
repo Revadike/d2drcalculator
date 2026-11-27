@@ -81,15 +81,21 @@ export const SOURCES = [
     dr: flat(0.3),
   },
   {
-    id: 'critical-health',
+    id: 'health-stat',
     cat: 'general',
-    name: 'Critical Health',
-    note: 'While shields are depleted',
-    info: 'Once your shields break you gain 34.5% damage reduction. It ends as soon as shields start regenerating, so it never protects shield HP.',
+    name: 'Health Stat',
+    note: 'Shield HP against combatants',
+    info: 'Your Health stat raises shield HP against combatants: ≤100 = 130, 110 = 134, 120 = 137.3, 130 = 140.1, 140 = 142.4, 150 = 144.2, 160 = 145.8, 170 = 147, 180 = 148.1, 190 = 149.1, 200 = 150. Health itself stays at 70 HP with its built-in 34.5% damage resist; Health Stat does not change that.',
     glyph: 'vitals',
     color: C.neutral,
-    kind: 'toggle',
-    dr: flat(0.345),
+    kind: 'stat',
+    stat: {
+      options: [100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200],
+      labels: ['≤100', '110', '120', '130', '140', '150', '160', '170', '180', '190', '200'],
+      shields: [130, 134, 137.3, 140.1, 142.4, 144.2, 145.8, 147, 148.1, 149.1, 150],
+      initial: 100,
+      input: { min: 100, max: 200, step: 10, label: 'Value' },
+    },
   },
   {
     id: 'exhaust',
@@ -868,8 +874,8 @@ export const SOURCES = [
     icon: icon('4449e9beedbec136551849b5a8802b35.png'),
     color: C.set,
     kind: 'stacks',
-    stacks: { options: [250, 500, 750, 999], initial: 250 },
-    dr: (_state, n) => (4.03218e-8 * n ** 3 - 0.0000704827 * n * n + 0.0502213 * n - 5.03017) / 100,
+    stacks: { options: [250, 500, 750, 999], initial: 250, input: { min: 1, max: 999, step: 1, label: 'Stacks' } },
+    dr: (_state, n) => Math.max(0, (4.03218e-8 * n ** 3 - 0.0000704827 * n * n + 0.0502213 * n - 5.03017) / 100),
   },
   {
     id: 'thunderhead',
@@ -887,13 +893,13 @@ export const SOURCES = [
     id: 'yearning-echo',
     cat: 'sets',
     name: 'Yearning Echo 2 Set',
-    note: '5–25 stacks; DR caps at 25',
+    note: '1–25 stacks; DR caps at 25',
     info: 'Untold Greed: picking up ammo, Orbs, Elemental pickups or destroying a Tangle grants a stack, up to 100. Damage resist caps at 25 stacks: x5 = 6%, x10 = 9%, x15 = 11%, x20 = 13%, x25 = 15%. Reaching critical health removes 5 stacks.',
     icon: icon('e5e74b200fa0ca8c0a9edc63e62a4559.png'),
     color: C.set,
     kind: 'stacks',
-    stacks: { options: [5, 10, 15, 20, 25], initial: 5 },
-    dr: (_state, n) => (-0.0000666667 * n ** 4 + 0.00466667 * n ** 3 - 0.118333 * n * n + 1.68333 * n) / 100,
+    stacks: { options: [5, 10, 15, 20, 25], initial: 5, input: { min: 1, max: 25, step: 1, label: 'Stacks' } },
+    dr: (_state, n) => Math.max(0, (-0.0000666667 * n ** 4 + 0.00466667 * n ** 3 - 0.118333 * n * n + 1.68333 * n) / 100),
   },
 
   /* ------------------------------------------------------------ Exotic armor */
@@ -953,6 +959,7 @@ export const SOURCES = [
     element: 'stasis',
     note: 'Combatants inside your Duskfield',
     info: 'Combatants inside your Duskfield deal less damage, effectively granting 50% damage reduction against their attacks.',
+    icon: icon('4943351eeea32eacd98c50e33c840416.jpg'),
     glyph: 'duskfield',
     color: C.exotic,
     kind: 'toggle',
@@ -1025,7 +1032,7 @@ export const SOURCES = [
     glyph: 'grit',
     color: C.activity,
     kind: 'stacks',
-    stacks: { options: Array.from({ length: 30 }, (_, i) => i + 1), initial: 1 },
+    stacks: { options: Array.from({ length: 30 }, (_, i) => i + 1), initial: 1, input: { min: 1, max: 30, step: 1, label: 'Stacks' } },
     dr: (_state, n) => (3 * n) / 100,
   },
   {
@@ -1076,6 +1083,7 @@ export const stacksIn = (state, id) => {
 
 export const isActive = (source, state) => {
   if (!state) return false;
+  if (source.kind === 'stat') return true;
   // The Resist card is on whenever any source grants Resist, even if the
   // manual stack selector is at zero.
   if (source.id === 'resist') return effectiveResist(state) > 0;
@@ -1114,10 +1122,21 @@ export const valueAt = (source, state, count) => {
   return tidy(source.dr(state, n));
 };
 
+const nearest = (options, n) => options.reduce(
+  (best, option) => (Math.abs(option - n) < Math.abs(best - n) ? option : best),
+  options[0],
+);
+
+const clampStep = (n, min, max, step) => {
+  const clamped = Math.min(max, Math.max(min, n));
+  return Math.min(max, min + Math.round((clamped - min) / step) * step);
+};
+
 export const defaults = () => {
   const state = {};
   for (const source of SOURCES) {
-    if (source.kind === 'stacks') state[source.id] = source.stacks.zeroActive ? null : 0;
+    if (source.kind === 'stat') state[source.id] = source.stat.initial;
+    else if (source.kind === 'stacks') state[source.id] = source.stacks.zeroActive ? null : 0;
     else state[source.id] = false;
   }
   return state;
@@ -1129,14 +1148,26 @@ export const sanitizeState = (raw) => {
 
   for (const source of SOURCES) {
     const value = raw[source.id];
-    if (source.kind === 'stacks') {
+    if (source.kind === 'stat') {
+      const n = Number(value);
+      if (!Number.isFinite(n)) continue;
+      const { min, max, step } = source.stat.input;
+      state[source.id] = clampStep(n, min, max, step);
+    } else if (source.kind === 'stacks') {
       if (value === null || value === undefined || value === false || value === '') continue;
       const n = Number(value);
-      if (!Number.isFinite(n) || (!source.stacks.zeroActive && n <= 0)) continue;
-      state[source.id] = source.stacks.options.reduce(
-        (best, option) => (Math.abs(option - n) < Math.abs(best - n) ? option : best),
-        source.stacks.options[0],
-      );
+      if (!Number.isFinite(n)) continue;
+      if (source.stacks.zeroActive && n === 0) {
+        state[source.id] = 0;
+        continue;
+      }
+      if (n <= 0) continue;
+      if (source.stacks.input) {
+        const { min, max, step } = source.stacks.input;
+        state[source.id] = clampStep(n, min, max, step);
+      } else {
+        state[source.id] = nearest(source.stacks.options, n);
+      }
     } else if (value === true || value === 1 || value === '1' || value === 'true') {
       state[source.id] = true;
     }
@@ -1145,17 +1176,23 @@ export const sanitizeState = (raw) => {
   return state;
 };
 
+/** Shield HP granted by the selected Health stat. */
+export const shieldHP = (state) => {
+  const source = SOURCE_BY_ID['health-stat'];
+  const index = source.stat.options.indexOf(Number(state?.[source.id]));
+  return source.stat.shields[index >= 0 ? index : 0];
+};
+
 /* -------------------------------------------------------------------------- *
  * Calculation
  * -------------------------------------------------------------------------- */
 
-// The sheet leaves Void Overshield out of Health EHP and both Void Overshield
-// and Critical Health out of Shield EHP.
-const EHP_EXCLUDE = {
-  health: new Set(['void-overshield']),
-  shields: new Set(['void-overshield', 'critical-health']),
-  overshield: new Set(),
-};
+// Health has a built-in 34.5% damage resist against combatants. The sheet's
+// "Critical Health" row is that resistance, so it is applied to the health
+// pool directly instead of being a toggle.
+const HEALTH_DR = 0.345;
+const EXCLUDE_VOID_OVERSHIELD = new Set(['void-overshield']);
+const NO_EXCLUSIONS = new Set();
 
 const productOf = (rows, exclude) => {
   let product = 1;
@@ -1176,18 +1213,18 @@ export const compute = (state) => {
     dr: drOf(source, state),
   }));
 
-  const multiplier = productOf(rows, EHP_EXCLUDE.overshield);
+  const multiplier = productOf(rows, NO_EXCLUSIONS);
   const totalDR = tidy(1 - multiplier);
-  const health = divide(70, productOf(rows, EHP_EXCLUDE.health));
-  const shields = divide(130, productOf(rows, EHP_EXCLUDE.shields));
+  const health = divide(70, (1 - HEALTH_DR) * productOf(rows, EXCLUDE_VOID_OVERSHIELD));
+  const shields = divide(shieldHP(state), productOf(rows, EXCLUDE_VOID_OVERSHIELD));
   const overshieldActive = rows.some((row) => row.id === 'void-overshield' && row.active);
-  const overshield = overshieldActive ? divide(40, productOf(rows, EHP_EXCLUDE.overshield)) : 0;
+  const overshield = overshieldActive ? divide(40, productOf(rows, NO_EXCLUSIONS)) : 0;
   const total = health + shields + overshield;
 
   const values = {};
   let activeCount = 0;
   for (const row of rows) {
-    if (!row.active) continue;
+    if (!row.active || row.source.kind === 'stat') continue;
     values[row.id] = row.dr;
     activeCount += 1;
   }
@@ -1205,24 +1242,45 @@ export const compute = (state) => {
 /* -------------------------------------------------------------------------- *
  * Compact share tokens
  *
- * Sparse: 1s<source index base36>[-<option index base36>].[next source]...
- * Dense:  1d<base64url bitfield> — one active bit per source, followed by the
- *         option index bits for active stack sources. Bits are written LSB
+ * Sparse: 2s<source index base36>[-<value base36>].[next source]...
+ * Dense:  2d<base64url bitfield> — one active bit per source, followed by the
+ *         value bits for active stack/stat sources. Bits are written LSB
  *         first, so trailing zero padding is harmless.
+ *         Version 1 tokens (option indices) are still decoded for old links.
  * -------------------------------------------------------------------------- */
 
 const bitWidth = (count) => Math.max(1, Math.ceil(Math.log2(count)));
 
+const rangeOf = (source) => {
+  if (source.kind === 'stat') return [source.stat.input.min, source.stat.input.max];
+  if (source.kind === 'stacks') {
+    if (source.stacks.input) return [source.stacks.input.min, source.stacks.input.max];
+    return [source.stacks.options[0], source.stacks.options[source.stacks.options.length - 1]];
+  }
+  return null;
+};
+
+const valueOf = (source, state) => (
+  source.kind === 'stat' ? Number(state[source.id]) : stacksIn(state, source.id)
+);
+
 const activeEntries = (state) => {
   const entries = [];
   SOURCES.forEach((source, index) => {
+    if (source.kind === 'stat') {
+      entries.push([index, valueOf(source, state)]);
+      return;
+    }
     if (!isActive(source, state)) return;
-    const option = source.kind === 'stacks'
-      ? Math.max(0, source.stacks.options.indexOf(stacksIn(state, source.id)))
-      : null;
-    entries.push([index, option]);
+    entries.push([index, source.kind === 'stacks' ? valueOf(source, state) : null]);
   });
   return entries;
+};
+
+const hasCustomState = (state) => {
+  const stat = SOURCE_BY_ID['health-stat'];
+  if (Number(state[stat.id]) !== stat.stat.initial) return true;
+  return SOURCES.some((source) => source.kind !== 'stat' && isActive(source, state));
 };
 
 const toBase64Url = (big) => {
@@ -1244,26 +1302,65 @@ const fromBase64Url = (token) => {
 };
 
 const encodeSparse = (entries) => entries
-  .map(([index, option]) => (option == null ? index.toString(36) : `${index.toString(36)}-${option.toString(36)}`))
+  .map(([index, value]) => (value == null ? index.toString(36) : `${index.toString(36)}-${value.toString(36)}`))
   .join('.');
 
 const encodeDense = (state) => {
   let bits = 0n;
   let position = 0n;
   for (const source of SOURCES) {
-    const active = isActive(source, state);
+    const active = source.kind === 'stat' || isActive(source, state);
     if (active) bits |= 1n << position;
     position += 1n;
-    if (!active || source.kind !== 'stacks') continue;
-    const option = Math.max(0, source.stacks.options.indexOf(stacksIn(state, source.id)));
-    const width = BigInt(bitWidth(source.stacks.options.length));
-    bits |= BigInt(option) << position;
+    if (!active || source.kind === 'toggle') continue;
+    const [min, max] = rangeOf(source);
+    const width = BigInt(bitWidth(max - min + 1));
+    bits |= BigInt(valueOf(source, state) - min) << position;
     position += width;
   }
   return toBase64Url(bits);
 };
 
 const decodeSparse = (payload) => {
+  const state = defaults();
+  if (!payload) return state;
+  for (const entry of payload.split('.')) {
+    if (!entry) continue;
+    const [rawIndex, rawValue] = entry.split('-');
+    const source = SOURCES[parseInt(rawIndex, 36)];
+    if (!source) continue;
+    if (source.kind === 'stat' || source.kind === 'stacks') {
+      state[source.id] = rawValue == null ? 0 : parseInt(rawValue, 36);
+    } else {
+      state[source.id] = true;
+    }
+  }
+  return state;
+};
+
+const decodeDense = (payload) => {
+  const state = defaults();
+  if (!payload) return state;
+  const bits = fromBase64Url(payload);
+  let position = 0n;
+  for (const source of SOURCES) {
+    const active = ((bits >> position) & 1n) === 1n;
+    position += 1n;
+    if (!active) continue;
+    if (source.kind === 'stat' || source.kind === 'stacks') {
+      const [min, max] = rangeOf(source);
+      const width = BigInt(bitWidth(max - min + 1));
+      state[source.id] = min + Number((bits >> position) & ((1n << width) - 1n));
+      position += width;
+    } else {
+      state[source.id] = true;
+    }
+  }
+  return state;
+};
+
+// Version 1 stored stack option indices instead of values.
+const decodeSparseV1 = (payload) => {
   const state = defaults();
   if (!payload) return state;
   for (const entry of payload.split('.')) {
@@ -1281,7 +1378,7 @@ const decodeSparse = (payload) => {
   return state;
 };
 
-const decodeDense = (payload) => {
+const decodeDenseV1 = (payload) => {
   const state = defaults();
   if (!payload) return state;
   const bits = fromBase64Url(payload);
@@ -1304,18 +1401,20 @@ const decodeDense = (payload) => {
 
 /** Encode the active state as the shortest of the two token formats. */
 export const encodeShare = (state) => {
+  if (!hasCustomState(state)) return '';
   const entries = activeEntries(state);
-  if (!entries.length) return '';
-  const sparse = `1s${encodeSparse(entries)}`;
-  const dense = `1d${encodeDense(state)}`;
+  const sparse = `2s${encodeSparse(entries)}`;
+  const dense = `2d${encodeDense(state)}`;
   return dense.length <= sparse.length ? dense : sparse;
 };
 
 /** Decode a compact token, or a legacy JSON-base64 token. Null when invalid. */
 export const decodeShare = (token) => {
   if (!token) return defaults();
-  if (token.startsWith('1s')) return sanitizeState(decodeSparse(token.slice(2)));
-  if (token.startsWith('1d')) return sanitizeState(decodeDense(token.slice(2)));
+  if (token.startsWith('2s')) return sanitizeState(decodeSparse(token.slice(2)));
+  if (token.startsWith('2d')) return sanitizeState(decodeDense(token.slice(2)));
+  if (token.startsWith('1s')) return sanitizeState(decodeSparseV1(token.slice(2)));
+  if (token.startsWith('1d')) return sanitizeState(decodeDenseV1(token.slice(2)));
 
   try {
     const base64 = token.replace(/-/g, '+').replace(/_/g, '/');

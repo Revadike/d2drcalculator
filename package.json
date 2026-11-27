@@ -2,9 +2,5 @@
   "name": "d2drcalculator",
   "private": true,
   "type": "module",
-  "description": "Static Destiny 2 PvE damage resist calculator",
-  "scripts": {
-    "test": "node --test",
-    "serve": "python -m http.server 8080"
-  }
+  "description": "Static Destiny 2 PvE damage resist calculator"
 }

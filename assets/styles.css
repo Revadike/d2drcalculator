@@ -982,6 +982,60 @@ html[data-theme='light'] .dialog__icon {
   border-color: color-mix(in srgb, var(--cat) 42%, var(--line));
 }
 
+.card__value.is-stat {
+  font-size: 0.7rem;
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--cat) 35%, var(--line));
+  background: color-mix(in srgb, var(--cat) 10%, transparent);
+}
+
+.card__main--stat {
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  cursor: default;
+}
+
+.number {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.number__input {
+  width: 82px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--panel-raised);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.number__input:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 1px;
+}
+
+.number__max {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 1px solid color-mix(in srgb, var(--cat) 45%, var(--line));
+  background: color-mix(in srgb, var(--cat) 12%, transparent);
+  color: var(--text);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.number__max:hover {
+  border-color: color-mix(in srgb, var(--cat) 65%, var(--line));
+  background: color-mix(in srgb, var(--cat) 20%, transparent);
+}
+
 .switch {
   position: relative;
   width: 34px;

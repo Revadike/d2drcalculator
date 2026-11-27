@@ -74,13 +74,13 @@
       <div class="ehp" id="ehpGrid">
         <article class="ehp-card" data-ehp="health">
           <span class="ehp-card__label">Health
-            <span class="hint" tabindex="0" role="note" aria-label="70 health divided by every active source except the Void Overshield.">?</span>
+            <span class="hint" tabindex="0" role="note" aria-label="70 health with its built-in 34.5% damage resist, multiplied by every active source except the Void Overshield.">?</span>
           </span>
-          <strong class="ehp-card__value" data-ehp-value="health">70</strong>
+          <strong class="ehp-card__value" data-ehp-value="health">106.9</strong>
         </article>
         <article class="ehp-card" data-ehp="shields">
           <span class="ehp-card__label">Shields
-            <span class="hint" tabindex="0" role="note" aria-label="130 shield HP, excluding Critical Health DR and the Void Overshield.">?</span>
+            <span class="hint" tabindex="0" role="note" aria-label="Shield HP from the Health Stat selector, multiplied by every active source except the Void Overshield.">?</span>
           </span>
           <strong class="ehp-card__value" data-ehp-value="shields">130</strong>
         </article>
@@ -94,14 +94,14 @@
           <span class="ehp-card__label">Total
             <span class="hint" tabindex="0" role="note" aria-label="Health, shields and void overshield effective HP added together.">?</span>
           </span>
-          <strong class="ehp-card__value" data-ehp-value="total">200</strong>
+          <strong class="ehp-card__value" data-ehp-value="total">236.9</strong>
         </article>
       </div>
 
       <p class="results__note">
         Every active source multiplies together:
         <span class="mono">damage × (1 − DR₁) × (1 − DR₂) …</span>
-        Void Overshield DR is included in the total, but only protects the overshield itself.
+        Health has a built-in 34.5% resist; Health Stat sets shield HP. Void Overshield DR is included in the total, but only protects the overshield itself.
       </p>
 
       <div class="results__actions">
@@ -160,8 +160,9 @@
       <section>
         <h3>Effective HP</h3>
         <p>
-          70 health and 130 shields. Critical Health DR counts for health only, the Void Overshield's 70% only
-          protects its own 40 HP, and a 100% source (or Taking Cover) reports infinite EHP instead of an error.
+          70 health with its built-in 34.5% damage resist, plus shield HP from the Health Stat selector
+          (130 at ≤100, up to 150 at 200). The Void Overshield's 70% only protects its own 40 HP, and a
+          100% source (or Taking Cover) reports infinite EHP instead of an error.
         </p>
         <p>
           Frost Armor uses the compendium's per-stack math (1/7 of the maximum per stack), which matches the
