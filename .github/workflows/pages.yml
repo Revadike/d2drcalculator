@@ -30,10 +30,17 @@ jobs:
           cp index.html favicon.svg .nojekyll _site/
           cp -r assets _site/
 
+      - name: Check that GitHub Pages is enabled
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh api "repos/${GITHUB_REPOSITORY}/pages" >/dev/null 2>&1; then
+            echo "::error::GitHub Pages is not enabled for this repository. Open Settings > Pages > Build and deployment, set Source to 'GitHub Actions', then re-run this workflow."
+            exit 1
+          fi
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
