@@ -11,20 +11,31 @@ Data Compendium glossary.
 
 ## Features
 
-- **81 entries**, grouped into 10 categories: 80 damage-resist sources plus the
-  Health Stat selector.
+- **118 entries** grouped into 11 categories, including a dedicated **Supers**
+  category with every Super Ability that has a published PvE damage
+  resistance, ordered by element (Arc, Solar, Void, Stasis, Strand).
 - Live total damage resistance, damage multiplier and effective HP
   (health, shields, Void Overshield and total).
 - Stack selectors for every scalable source: mods, Resist x1–x4, Frost Armor
   x1–x7, Sword Guard, Armor Charge sources and Thunderhead.
 - **Number fields with Max buttons** for Health Stat, Grit, Techeun's Regalia
-  and Yearning Echo; each enforces its own maximum.
+  and Yearning Echo; each enforces its own maximum. Health Stat accepts
+  0–200, and anything up to 100 simply keeps the base 130 shields.
 - **Resist providers share one value.** Emergency Reinforcement, Promised 2
-  Piece, Swordmaster 4 Piece and Gifted Conviction all grant Resist; the
-  highest tier wins and never stacks with the others.
+  Piece, Swordmaster 4 Piece, Gifted Conviction, Armorsmith, Sustained Fire,
+  Heavy Ordnance, Rapid Repair, Shoot to Scoot, So Very Thin, Unfaltering
+  Focus and Glorious Charge all grant Resist; the highest tier wins and never
+  stacks with the others.
+- **Super rule.** Inside a Super Ability almost every other resistance source
+  stops working, so the calculator ignores them while keeping your picks, and
+  restores them when the Super ends. Only the Super itself, the baseline PvE
+  resist and the exceptions the glossary names — Frost Armor (30 % cap) and
+  Flow State (10 %) — still count.
 - Interaction rules for **Resist**, **Frost Armor**, **Woven Mail**,
   **Transcendence**, **Spark of Resistance** and **Facet of Protection**, with
   an “Adjusted by …” note on affected cards.
+- **Activity modifiers**, including raid mods: Dreambane, Resistant Tether,
+  Taken Barrier and Old Gods' Boon.
 - Unique colours per source, sampled from the original sheet, with a
   theme-aware contrast adjustment so the same hue reads on dark and light.
 - Icons and explanations for every source, searchable by name, note or
@@ -54,16 +65,17 @@ Open the URL that `serve` prints. Any static file server works.
   combatants**. Health EHP is `70 / (0.655 × ∏)` over every active source
   except the Void Overshield: `70 / 0.655 = 106.9` effective health. The 106.9
   is effective HP; raw health stays 70.
-- **Shields** come from the Health Stat selector: ≤100 = 130 shield HP,
-  110 = 134, 120 = 137.3, 130 = 140.1, 140 = 142.4, 150 = 144.2,
-  160 = 145.8, 170 = 147, 180 = 148.1, 190 = 149.1, 200 = 150. Shield EHP is
-  `shieldHP / ∏` over every active source except the Void Overshield.
+- **Shields** come from the Health Stat selector: anything up to 100 = 130
+  shield HP, then 110 = 134, 120 = 137.3, 130 = 140.1, 140 = 142.4,
+  150 = 144.2, 160 = 145.8, 170 = 147, 180 = 148.1, 190 = 149.1, 200 = 150.
+  Shield EHP is `shieldHP / ∏` over every active source except the Void
+  Overshield.
 - Void Overshield EHP is `40 / ∏`, including the overshield's own 70 % DR.
 - Total EHP is the sum of the three pools. With no sources active and the
   default ≤100 Health stat it is `70 / 0.655 + 130 ≈ 236.9`, matching the game's
   ~237 effective HP against combatants.
-- A source at 100 % damage resistance (including the *Taking Cover* easter egg)
-  reports infinite EHP instead of the spreadsheet's `#DIV/0!`.
+- A source at 100 % damage resistance reports infinite EHP instead of the
+  spreadsheet's `#DIV/0!`.
 
 The 70 HP / 34.5 % / 130–150 shield values match [Owl Sector's mechanics
 reference](https://owlsector.net/mechanics), which states: “Guardians possess,
@@ -102,7 +114,17 @@ The glossary and in-game values are leading where they disagree with the sheet:
   says the overshield can reach 45 HP.
 - **Smoke Jumper / Ride Together, Die Together** keeps the sheet's three decay
   tiers; its description notes that the buff starts at 60 % and decays.
-- **Taking Cover / 100 % DR** shows `∞` EHP rather than an error.
+- **Activity modifiers and raid mods are included** (Dreambane, Resistant
+  Tether, Taken Barrier, Old Gods' Boon), and the sheet's *Taking Cover*
+  easter-egg row is removed.
+- **Supers are their own category.** The sheet's single “Roaming / Instant
+  Super” row is replaced by the individual Supers with their published PvE
+  values, and only one Super can be selected at a time.
+- **Resistance stops in a Super Ability.** Woven Mail is removed on cast, and
+  Spark of Resistance and Facet of Protection are explicitly disabled, so the
+  calculator ignores other resistance sources while a Super is active. Frost
+  Armor keeps working at its 30 % super cap and Flow State drops to 10 %, both
+  as the glossary states.
 
 Everything else — values, rounding, the “both Frost Armor and Woven Mail”
 branch of Spark of Resistance, and the fact that Void Overshield's DR is

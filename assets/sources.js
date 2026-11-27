@@ -28,19 +28,21 @@ const C = {
   set: '#DD7E6B',
   exotic: '#FFFF00',
   activity: '#6D9EEB',
+  super: '#7B8BF0',
 };
 
 export const CATEGORIES = [
   { id: 'general', name: 'General', glyph: 'shield', color: C.neutral, blurb: 'Global PvE rules, enemy debuffs and Resist stacks' },
   { id: 'mods', name: 'Armor Mods', glyph: 'mod', color: C.mod, blurb: 'Chest resistance mods' },
   { id: 'artifact', name: 'Artifact Perks', glyph: 'artifact', color: C.artifact, blurb: 'Seasonal artifact resistance perks' },
-  { id: 'subclass', name: 'Subclass & Abilities', glyph: 'super', color: C.arc, blurb: 'Supers, aspects, fragments and class abilities' },
+  { id: 'subclass', name: 'Subclass & Abilities', glyph: 'spark', color: C.arc, blurb: 'Aspects, fragments and class abilities' },
+  { id: 'supers', name: 'Supers', glyph: 'super', color: C.super, blurb: 'Super Ability resistance, grouped by element' },
   { id: 'guards', name: 'Guards & Blocking', glyph: 'guard', color: C.guard, blurb: 'Glaive, sword and shield guards' },
   { id: 'origin', name: 'Origin Traits', glyph: 'trait', color: C.origin, blurb: 'Weapon origin traits' },
   { id: 'weapons', name: 'Exotic Weapons', glyph: 'weapon', color: C.weapon, blurb: 'Weapon-granted resistance' },
   { id: 'sets', name: 'Armor Sets', glyph: 'set', color: C.set, blurb: '2-piece and 4-piece set bonuses' },
   { id: 'exotics', name: 'Exotic Armor', glyph: 'armor', color: C.exotic, blurb: 'Exotic armor perks' },
-  { id: 'activity', name: 'Activity & Misc', glyph: 'activity', color: C.activity, blurb: 'Activity modifiers, Artifact perks and oddities' },
+  { id: 'activity', name: 'Activity modifiers', glyph: 'activity', color: C.activity, blurb: 'Activity, raid and encounter-specific resistance' },
 ];
 
 /* -------------------------------------------------------------------------- *
@@ -92,7 +94,8 @@ export const SOURCES = [
     cat: 'general',
     name: 'Base PvE DR',
     note: 'Always active in PvE instances',
-    info: 'Every PvE activity applies a flat 30% reduction to incoming combatant damage. It is the floor every build starts from.',
+    info: 'Armor 3.0 gives every Guardian the old 100 Resilience bonus as a universal 30% PvE damage resistance. It is separate from the 34.5% health DR, which only covers the red health bar — not shields.',
+    detail: 'Left off by default because every build has it. The ~237 baseline excludes it; enable it to see absolute EHP (~338 at default Health Stat).',
     glyph: 'shield',
     color: C.neutral,
     kind: 'toggle',
@@ -103,7 +106,7 @@ export const SOURCES = [
     cat: 'general',
     name: 'Health Stat',
     note: 'Shield HP against combatants',
-    info: 'Your Health stat raises shield HP against combatants: ≤100 = 130, 110 = 134, 120 = 137.3, 130 = 140.1, 140 = 142.4, 150 = 144.2, 160 = 145.8, 170 = 147, 180 = 148.1, 190 = 149.1, 200 = 150. Health itself stays at 70 HP with its built-in 34.5% damage resist; Health Stat does not change that.',
+    info: 'Your Health stat raises shield HP against combatants: anything up to 100 gives the base 130, then 110 = 134, 120 = 137.3, 130 = 140.1, 140 = 142.4, 150 = 144.2, 160 = 145.8, 170 = 147, 180 = 148.1, 190 = 149.1, 200 = 150. Health itself stays at 70 HP with its built-in 34.5% damage resist; Health Stat does not change that.',
     detail: 'Critical Health is the shield-depleted state. The 34.5% damage resist is intrinsic to the 70 HP health pool, so it is always included in health EHP rather than being a separate source.',
     glyph: 'vitals',
     color: C.neutral,
@@ -113,7 +116,7 @@ export const SOURCES = [
       labels: ['≤100', '110', '120', '130', '140', '150', '160', '170', '180', '190', '200'],
       shields: [130, 134, 137.3, 140.1, 142.4, 144.2, 145.8, 147, 148.1, 149.1, 150],
       initial: 100,
-      input: { min: 100, max: 200, step: 10, label: 'Value' },
+      input: { min: 0, max: 200, step: 10, label: 'Value' },
     },
   },
   {
@@ -126,17 +129,6 @@ export const SOURCES = [
     color: C.neutral,
     kind: 'toggle',
     dr: flat(0.25),
-  },
-  {
-    id: 'roaming-super',
-    cat: 'general',
-    name: 'Roaming / Instant Super',
-    note: 'Most roaming and instant Supers',
-    info: 'The generic Super damage resistance: 90% while most roaming and instant Supers are active. Supers with their own values (Golden Gun, Well, Song of Flame, Ward of Dawn) have separate entries.',
-    glyph: 'super',
-    color: C.neutral,
-    kind: 'toggle',
-    dr: flat(0.9),
   },
   {
     id: 'resist',
@@ -288,6 +280,39 @@ export const SOURCES = [
     kind: 'toggle',
     dr: flat(0.5),
   },
+  {
+    id: 'armorsmith',
+    cat: 'artifact',
+    name: 'Armorsmith',
+    note: 'Resist x1 after breaking a shield (6 s)',
+    info: 'Breaking a combatant shield or performing a finisher grants 10% damage resist (Resist x1) for 6 seconds, plus 100% increased melee damage. Resist sources do not stack with each other — the highest tier wins.',
+    icon: icon('f48754b849cbc1b813ea2d078e36ed0c.png'),
+    color: C.artifact,
+    kind: 'toggle',
+    resistGrant: 1,
+  },
+  {
+    id: 'sustained-fire',
+    cat: 'artifact',
+    name: 'Sustained Fire',
+    note: 'Resist x2 after 10 auto rifle hits (6 s)',
+    info: 'Scoring 10 auto rifle hits within 1.5 seconds of each against a single combatant grants 25% damage resist (Resist x2) for 6 seconds. Support autos trigger it by healing allies. Resist sources do not stack with each other — the highest tier wins.',
+    icon: icon('3485c4751f37951002170d05c4468a87.png'),
+    color: C.artifact,
+    kind: 'toggle',
+    resistGrant: 2,
+  },
+  {
+    id: 'heavy-ordnance',
+    cat: 'artifact',
+    name: 'Heavy Ordnance Regeneration',
+    note: 'Resist x2 after sustained heavy damage (10.5 s)',
+    info: 'Scoring 8 machine gun hits or 2 rocket launcher hits within 7 seconds grants 25% damage resist (Resist x2) for 10.5 seconds. Resist sources do not stack with each other — the highest tier wins.',
+    icon: icon('d1e477b155ded312541855d8dc482084.png'),
+    color: C.artifact,
+    kind: 'toggle',
+    resistGrant: 2,
+  },
 
   /* ---------------------------------------------------- Subclass & abilities */
   {
@@ -329,12 +354,14 @@ export const SOURCES = [
     cat: 'subclass',
     name: 'Flow State',
     element: 'arc',
-    note: 'During the dodge animation (10% in a Super)',
-    info: 'While Amplified, dodging grants 66% damage resistance during the dodge animation. This drops to 10% while a Super Ability is active.',
+    note: 'During the dodge animation while Amplified',
+    info: 'While Amplified, dodging grants 66% damage resistance during the dodge animation. It still works inside a Super Ability, but drops to 10%.',
+    detail: 'The Data Compendium line quotes 32% for the dodge animation, which is the PvP value; Clarity and light.gg list 66% [PvP: 32%] for PvE.',
     icon: icon('83c6b789cfbe88a92f1d247ebf4ff62f.jpg'),
     color: C.arc,
     kind: 'toggle',
-    dr: flat(0.66),
+    worksInSuper: true,
+    dr: (state) => (superActive(state) ? 0.1 : 0.66),
   },
   {
     id: 'juggernaut-enemy',
@@ -429,78 +456,6 @@ export const SOURCES = [
     dr: flat(0.25),
   },
   {
-    id: 'golden-gun',
-    cat: 'subclass',
-    name: 'Golden Gun',
-    element: 'solar',
-    note: 'Base Golden Gun Super DR',
-    info: 'Golden Gun grants 60% damage resistance while the Super is active.',
-    icon: icon('e19ebe4d56d6f95d582703f6b481813f.png'),
-    color: C.solar,
-    kind: 'toggle',
-    dr: flat(0.6),
-  },
-  {
-    id: 'knock-em-down',
-    cat: 'subclass',
-    name: "Golden Gun — Knock 'Em Down",
-    element: 'solar',
-    note: 'Deadshot Golden Gun only',
-    info: "Knock 'Em Down gives Deadshot Golden Gun 15% extra damage resist. Marksman Golden Gun instead gets a longer duration.",
-    icon: icon('01a74478066a61232e0eb0d71d56d89c.jpg'),
-    color: C.solar,
-    kind: 'toggle',
-    dr: flat(0.15),
-  },
-  {
-    id: 'song-of-flame',
-    cat: 'subclass',
-    name: 'Song of Flame (Allies)',
-    element: 'solar',
-    note: 'Near a Song of Flame Warlock',
-    info: 'Allies near a Song of Flame Warlock are more resistant to incoming damage and gain 30% damage resist. The caster has 90% damage resist while the Super is active.',
-    icon: icon('ed2e5deb9b67c0120468ee136f98f2b2.png'),
-    color: C.solar,
-    kind: 'toggle',
-    dr: flat(0.3),
-  },
-  {
-    id: 'well-of-radiance',
-    cat: 'subclass',
-    name: 'Well of Radiance',
-    element: 'solar',
-    note: 'While inside the Well',
-    info: 'Standing inside a Well of Radiance grants 20% damage resistance.',
-    icon: icon('a4647b0aac6c44819a83165fcff9e675.png'),
-    color: C.solar,
-    kind: 'toggle',
-    dr: flat(0.2),
-  },
-  {
-    id: 'well-vs-bosses',
-    cat: 'subclass',
-    name: 'Well of Radiance (Bosses)',
-    element: 'solar',
-    note: 'While inside the Well, against bosses',
-    info: 'The extra damage resistance Well of Radiance provides against bosses: 10%.',
-    icon: icon('a4647b0aac6c44819a83165fcff9e675.png'),
-    color: C.solar,
-    kind: 'toggle',
-    dr: flat(0.1),
-  },
-  {
-    id: 'armor-of-light',
-    cat: 'subclass',
-    name: 'Armor of Light',
-    element: 'void',
-    note: 'Standing inside Ward of Dawn',
-    info: 'Armor of Light grants 40% damage resistance while you stand inside the Ward of Dawn bubble. The glossary still marks the dome itself as needing testing.',
-    glyph: 'bubble',
-    color: C.void,
-    kind: 'toggle',
-    dr: flat(0.4),
-  },
-  {
     id: 'unbreakable',
     cat: 'subclass',
     name: 'Unbreakable',
@@ -531,16 +486,18 @@ export const SOURCES = [
     element: 'stasis',
     note: '1/7 of the maximum per stack; 6–7 need Whisper of Rime',
     info: 'Layered Stasis matter that grants up to 50% damage resist at 7 stacks. Each stack grants 1/7 of the maximum: 7.14% per stack, or 35.7% at 5 stacks. Whisper of Rime raises the cap from 5 to 7 stacks.',
-    detail: 'Resist stacks lower the 7-stack maximum by 8% each (x1 = 42%, x4 = 18%). While Woven Mail is active the maximum is 30%, reduced by a further 2% per Resist stack. A Super lowers the maximum to 30% (not modelled by the sheet).',
+    detail: 'Resist stacks lower the 7-stack maximum by 8% each (x1 = 42%, x4 = 18%). While Woven Mail is active the maximum is 30%, reduced by a further 2% per Resist stack. Frost Armor keeps working inside a Super Ability, where the maximum drops to 30% and loses 2.5% per Resist stack.',
     icon: icon('888b77538272ec7d76647865c3631d1b.png'),
     color: C.stasis,
     kind: 'stacks',
     stacks: { options: [1, 2, 3, 4, 5, 6, 7], initial: 5 },
     affectedBy: ['resist', 'woven-mail'],
+    worksInSuper: true,
     dr: (state, n) => {
-      const woven = Boolean(state['woven-mail']);
       const r = effectiveResist(state);
-      const max = (woven ? 30 : 50) - (woven ? 2 : 8) * r;
+      const max = superActive(state)
+        ? 30 - 2.5 * r
+        : (state['woven-mail'] ? 30 - 2 * r : 50 - 8 * r);
       return tidy(Math.max(0, (n * max) / 7) / 100);
     },
   },
@@ -555,6 +512,18 @@ export const SOURCES = [
     color: C.stasis,
     kind: 'toggle',
     dr: flat(0.5),
+  },
+  {
+    id: 'cryoclasm',
+    cat: 'subclass',
+    name: 'Cryoclasm',
+    element: 'stasis',
+    note: 'Shatter damage while sliding',
+    info: 'Sliding into Stasis crystals or frozen enemies shatters them. While sliding you take 95% less shatter damage.',
+    icon: icon('784d860ee0cf74b4afff93f2ffbd4d83.png'),
+    color: C.stasis,
+    kind: 'toggle',
+    dr: flat(0.95),
   },
   {
     id: 'flechette-storm',
@@ -634,6 +603,356 @@ export const SOURCES = [
     color: C.prismatic,
     kind: 'toggle',
     dr: flat(0.2),
+  },
+
+  /* ---------------------------------------------------------------- Supers */
+  {
+    id: 'super-fists-of-havoc',
+    cat: 'supers',
+    name: 'Fists of Havoc',
+    element: 'arc',
+    note: 'Arc · 90% Super DR',
+    info: 'Fists of Havoc grants 90% damage resistance against combatants while the Super is active.',
+    icon: icon('82b4516a8c90dd9f4ad0f8b48d737404.png'),
+    color: C.arc,
+    kind: 'toggle',
+    dr: flat(0.9),
+  },
+  {
+    id: 'super-thundercrash',
+    cat: 'supers',
+    name: 'Thundercrash',
+    element: 'arc',
+    note: 'Arc · 90% Super DR',
+    info: 'Thundercrash grants 90% damage resistance against combatants while the Super is active.',
+    icon: icon('adb140aba83a6c14345852531d4ee2e0.png'),
+    color: C.arc,
+    kind: 'toggle',
+    dr: flat(0.9),
+  },
+  {
+    id: 'super-storms-edge',
+    cat: 'supers',
+    name: "Storm's Edge",
+    element: 'arc',
+    note: 'Arc · 90% Super DR',
+    info: "Storm's Edge grants 90% damage resistance against combatants while the Super is active.",
+    icon: icon('515dafc7f95e310e26bf3189f640231c.png'),
+    color: C.arc,
+    kind: 'toggle',
+    dr: flat(0.9),
+  },
+  {
+    id: 'super-chaos-reach',
+    cat: 'supers',
+    name: 'Chaos Reach',
+    element: 'arc',
+    note: 'Arc · 80% Super DR',
+    info: 'Chaos Reach grants 80% damage resistance against combatants while the Super is active.',
+    icon: icon('b54195b2d82a31ae970ca85fb7fb0be7.png'),
+    color: C.arc,
+    kind: 'toggle',
+    dr: flat(0.8),
+  },
+  {
+    id: 'super-stormtrance',
+    cat: 'supers',
+    name: 'Stormtrance',
+    element: 'arc',
+    note: 'Arc · 80% Super DR',
+    info: 'Stormtrance grants 80% damage resistance against combatants while the Super is active.',
+    icon: icon('91babfb6e6c4a0c410ad510f6e17783b.png'),
+    color: C.arc,
+    kind: 'toggle',
+    dr: flat(0.8),
+  },
+  {
+    id: 'super-arc-staff',
+    cat: 'supers',
+    name: 'Arc Staff',
+    element: 'arc',
+    note: 'Arc · 90% Super DR',
+    info: 'Arc Staff grants 90% damage resistance against combatants while the Super is active.',
+    icon: icon('405818134f0a18fb09afb2dcae6714c3.png'),
+    color: C.arc,
+    kind: 'toggle',
+    dr: flat(0.9),
+  },
+  {
+    id: 'super-gathering-storm',
+    cat: 'supers',
+    name: 'Gathering Storm',
+    element: 'arc',
+    note: 'Arc · 90% Super DR',
+    info: 'Gathering Storm grants 90% damage resistance against combatants while the Super is active.',
+    icon: icon('edf23f2e6951efcab4c4b10630b6f7c4.png'),
+    color: C.arc,
+    kind: 'toggle',
+    dr: flat(0.9),
+  },
+  {
+    id: 'super-hammer-of-sol',
+    cat: 'supers',
+    name: 'Hammer of Sol',
+    element: 'solar',
+    note: 'Solar · 90% Super DR',
+    info: 'Hammer of Sol grants 90% damage resistance against combatants while the Super is active.',
+    icon: icon('9d1fd669f61cce4abd35dbefd22ba90c.png'),
+    color: C.solar,
+    kind: 'toggle',
+    dr: flat(0.9),
+  },
+  {
+    id: 'super-burning-maul',
+    cat: 'supers',
+    name: 'Burning Maul',
+    element: 'solar',
+    note: 'Solar · 90% Super DR',
+    info: 'Burning Maul grants 90% damage resistance against combatants while the Super is active.',
+    icon: icon('a0391bd2a8cf73c58cec261961db0136.png'),
+    color: C.solar,
+    kind: 'toggle',
+    dr: flat(0.9),
+  },
+  {
+    id: 'super-daybreak',
+    cat: 'supers',
+    name: 'Daybreak',
+    element: 'solar',
+    note: 'Solar · 90% Super DR',
+    info: 'Daybreak grants 90% damage resistance against combatants while the Super is active.',
+    icon: icon('e4957e5c8e58bc38e379105fc46d6b5f.png'),
+    color: C.solar,
+    kind: 'toggle',
+    dr: flat(0.9),
+  },
+  {
+    id: 'super-blade-barrage',
+    cat: 'supers',
+    name: 'Blade Barrage',
+    element: 'solar',
+    note: 'Solar · 90% Super DR',
+    info: 'Blade Barrage grants 90% damage resistance against combatants while the Super is active.',
+    icon: icon('268a6f8be45955e8bb698ae624f63eb3.png'),
+    color: C.solar,
+    kind: 'toggle',
+    dr: flat(0.9),
+  },
+  {
+    id: 'golden-gun',
+    cat: 'supers',
+    name: 'Golden Gun',
+    element: 'solar',
+    note: 'Solar · 60% Super DR',
+    info: 'Golden Gun grants 60% damage resistance while the Super is active.',
+    icon: icon('e19ebe4d56d6f95d582703f6b481813f.png'),
+    color: C.solar,
+    kind: 'toggle',
+    dr: flat(0.6),
+  },
+  {
+    id: 'knock-em-down',
+    cat: 'supers',
+    name: "Golden Gun — Knock 'Em Down",
+    element: 'solar',
+    note: 'Deadshot Golden Gun only',
+    info: "Knock 'Em Down gives Deadshot Golden Gun 15% extra damage resist (66% total). Marksman Golden Gun instead gets a longer duration.",
+    icon: icon('01a74478066a61232e0eb0d71d56d89c.jpg'),
+    color: C.solar,
+    kind: 'toggle',
+    dr: flat(0.15),
+  },
+  {
+    id: 'well-of-radiance',
+    cat: 'supers',
+    name: 'Well of Radiance',
+    element: 'solar',
+    note: 'Inside the Well',
+    info: 'Standing inside a Well of Radiance grants 20% damage resistance against rank-and-file, elite and champion combatants.',
+    icon: icon('a4647b0aac6c44819a83165fcff9e675.png'),
+    color: C.solar,
+    kind: 'toggle',
+    dr: flat(0.2),
+  },
+  {
+    id: 'well-vs-bosses',
+    cat: 'supers',
+    name: 'Well of Radiance — Bosses',
+    element: 'solar',
+    note: 'Inside the Well, against bosses',
+    info: 'The extra damage resistance Well of Radiance provides against minibosses and bosses: 10%.',
+    icon: icon('a4647b0aac6c44819a83165fcff9e675.png'),
+    color: C.solar,
+    kind: 'toggle',
+    dr: flat(0.1),
+  },
+  {
+    id: 'song-of-flame',
+    cat: 'supers',
+    name: 'Song of Flame — Allies',
+    element: 'solar',
+    note: 'Near a Song of Flame Warlock',
+    info: 'Allies near a Song of Flame Warlock gain 30% damage resist. The caster has 90% damage resistance while the Super is active.',
+    icon: icon('ed2e5deb9b67c0120468ee136f98f2b2.png'),
+    color: C.solar,
+    kind: 'toggle',
+    dr: flat(0.3),
+  },
+  {
+    id: 'super-nova-bomb-vortex',
+    cat: 'supers',
+    name: 'Nova Bomb: Vortex',
+    element: 'void',
+    note: 'Void · 90% Super DR',
+    info: 'Nova Bomb: Vortex grants 90% damage resistance against combatants while the Super is active.',
+    icon: icon('e9dc1cc0179cda4d2445845cf8992a7e.png'),
+    color: C.void,
+    kind: 'toggle',
+    dr: flat(0.9),
+  },
+  {
+    id: 'super-nova-bomb-cataclysm',
+    cat: 'supers',
+    name: 'Nova Bomb: Cataclysm',
+    element: 'void',
+    note: 'Void · 90% Super DR',
+    info: 'Nova Bomb: Cataclysm grants 90% damage resistance against combatants while the Super is active.',
+    icon: icon('b1efa0eaa710653d85e2fcf5321047fb.png'),
+    color: C.void,
+    kind: 'toggle',
+    dr: flat(0.9),
+  },
+  {
+    id: 'super-nova-warp',
+    cat: 'supers',
+    name: 'Nova Warp',
+    element: 'void',
+    note: 'Void · 90% Super DR',
+    info: 'Nova Warp grants 90% damage resistance against combatants while the Super is active.',
+    icon: icon('feb001db8e9776bc822007c74564c1b6.png'),
+    color: C.void,
+    kind: 'toggle',
+    dr: flat(0.9),
+  },
+  {
+    id: 'super-spectral-blades',
+    cat: 'supers',
+    name: 'Spectral Blades',
+    element: 'void',
+    note: 'Void · 90% Super DR',
+    info: 'Spectral Blades grants 90% damage resistance against combatants while the Super is active.',
+    icon: icon('1fbfacd5dfe847c5cd0262c5616653ff.png'),
+    color: C.void,
+    kind: 'toggle',
+    dr: flat(0.9),
+  },
+  {
+    id: 'super-shadowshot-deadfall',
+    cat: 'supers',
+    name: 'Shadowshot: Deadfall',
+    element: 'void',
+    note: 'Void · 90% Super DR',
+    info: 'Shadowshot: Deadfall grants 90% damage resistance against combatants while the Super is active.',
+    icon: icon('61feac4f1271ba6cecc29cc50e20ab5a.png'),
+    color: C.void,
+    kind: 'toggle',
+    dr: flat(0.9),
+  },
+  {
+    id: 'super-moebius-quiver',
+    cat: 'supers',
+    name: 'Shadowshot: Moebius Quiver',
+    element: 'void',
+    note: 'Void · 90% Super DR',
+    info: 'Shadowshot: Moebius Quiver grants 90% damage resistance against combatants while the Super is active.',
+    icon: icon('986e8f2dd0699371d605a331bb63742a.png'),
+    color: C.void,
+    kind: 'toggle',
+    dr: flat(0.9),
+  },
+  {
+    id: 'super-sentinel-shield',
+    cat: 'supers',
+    name: 'Sentinel Shield',
+    element: 'void',
+    note: 'Void · 90% Super DR',
+    info: 'Sentinel Shield grants 90% damage resistance against combatants while the Super is active.',
+    icon: icon('5a0c6b997d4498afb01470d55bb8c5a6.png'),
+    color: C.void,
+    kind: 'toggle',
+    dr: flat(0.9),
+  },
+  {
+    id: 'armor-of-light',
+    cat: 'supers',
+    name: 'Armor of Light',
+    element: 'void',
+    note: 'Ward of Dawn · 40% inside the bubble',
+    info: 'Armor of Light grants 40% damage resistance while you stand inside the Ward of Dawn bubble. The glossary still marks the dome itself as needing testing.',
+    icon: icon('1caf1eccf1072969ab93bd35fde62599.png'),
+    color: C.void,
+    kind: 'toggle',
+    dr: flat(0.4),
+  },
+  {
+    id: 'super-winters-wrath',
+    cat: 'supers',
+    name: "Winter's Wrath",
+    element: 'stasis',
+    note: 'Stasis · 90% Super DR',
+    info: "Winter's Wrath grants 90% damage resistance against combatants while the Super is active.",
+    icon: icon('c9f25c8f6d5e647366ffc4f71a825961.png'),
+    color: C.stasis,
+    kind: 'toggle',
+    dr: flat(0.9),
+  },
+  {
+    id: 'super-silence-and-squall',
+    cat: 'supers',
+    name: 'Silence & Squall',
+    element: 'stasis',
+    note: 'Stasis · 90% Super DR',
+    info: 'Silence & Squall grants 90% damage resistance against combatants while the Super is active.',
+    icon: icon('a8bbee32ce8f259e7b9e112c0c8a401a.png'),
+    color: C.stasis,
+    kind: 'toggle',
+    dr: flat(0.9),
+  },
+  {
+    id: 'super-glacial-quake',
+    cat: 'supers',
+    name: 'Glacial Quake',
+    element: 'stasis',
+    note: 'Stasis · 90% Super DR',
+    info: 'Glacial Quake grants 90% damage resistance against combatants while the Super is active.',
+    icon: icon('3c522f849a7d4d86d5224d7d5d5671a4.png'),
+    color: C.stasis,
+    kind: 'toggle',
+    dr: flat(0.9),
+  },
+  {
+    id: 'super-bladefury',
+    cat: 'supers',
+    name: 'Bladefury',
+    element: 'strand',
+    note: 'Strand · 90% Super DR',
+    info: 'Bladefury grants 90% damage resistance against combatants while the Super is active.',
+    icon: icon('228496331415f6854ef589f33c2a2622.png'),
+    color: C.strand,
+    kind: 'toggle',
+    dr: flat(0.9),
+  },
+  {
+    id: 'super-silkstrike',
+    cat: 'supers',
+    name: 'Silkstrike',
+    element: 'strand',
+    note: 'Strand · 90% Super DR',
+    info: 'Silkstrike grants 90% damage resistance against combatants while the Super is active.',
+    icon: icon('3da7e8684b09600e90ea5c16f1edebe0.png'),
+    color: C.strand,
+    kind: 'toggle',
+    dr: flat(0.9),
   },
 
   /* ------------------------------------------------------- Guards & blocking */
@@ -781,6 +1100,19 @@ export const SOURCES = [
     dr: flat(0.25),
   },
 
+  {
+    id: 'legions-bulwark',
+    cat: 'weapons',
+    name: "Legion's Bulwark (Heir Apparent)",
+    element: 'arc',
+    note: 'The Heir Apparent Arc shield only',
+    info: 'The catalyst gives the Arc shield 75% damage resistance against combatants and refills 50% of the magazine when the shield is destroyed. The resistance applies to the shield, not to you.',
+    icon: icon('7fa5222c025a19d0ef67f6e8bbf0bd84.png'),
+    color: C.weapon,
+    kind: 'toggle',
+    dr: flat(0.75),
+  },
+
   /* ------------------------------------------------------------- Armor sets */
   {
     id: 'aion-splash',
@@ -838,6 +1170,50 @@ export const SOURCES = [
     color: C.set,
     kind: 'toggle',
     dr: flat(0.15),
+  },
+  {
+    id: 'rapid-repair',
+    cat: 'sets',
+    name: 'Rapid Repair (Ferropotent 2 Set)',
+    note: 'Resist x1 when shields start regenerating (7 s)',
+    info: 'Healing shield HP grants 10% damage resist (Resist x1) and 10% flinch resist for 7 seconds. It can only trigger once per full heal. Resist sources do not stack with each other — the highest tier wins.',
+    icon: icon('a3ce83264ba9520c563cf6d621c66565.png'),
+    color: C.set,
+    kind: 'toggle',
+    resistGrant: 1,
+  },
+  {
+    id: 'shoot-to-scoot',
+    cat: 'sets',
+    name: 'Shoot to Scoot (Triumphal Anthem 4 Set)',
+    note: 'Resist x4 while scooting (3 s)',
+    info: 'Dealing weapon damage extends your slide distance for 3 seconds. While scooting you gain 50% damage resist (Resist x4). Resist sources do not stack with each other — the highest tier wins.',
+    icon: icon('69c0437e7a2926aeb72b0395f4b88beb.png'),
+    color: C.set,
+    kind: 'toggle',
+    resistGrant: 4,
+  },
+  {
+    id: 'so-very-thin',
+    cat: 'sets',
+    name: 'So Very Thin (CODA 4 Set)',
+    note: 'Resist x3 after alternating Light/Dark kills (5 s)',
+    info: 'Scoring a Light weapon kill within 10 seconds of a Dark or Kinetic kill (or vice versa) grants 40% damage resist (Resist x3) for 5 seconds. Resist sources do not stack with each other — the highest tier wins.',
+    icon: icon('e9dc45fc2e1f56748d5ddb414ebdf99d.png'),
+    color: C.set,
+    kind: 'toggle',
+    resistGrant: 3,
+  },
+  {
+    id: 'unfaltering-focus',
+    cat: 'sets',
+    name: 'Unfaltering Focus (Bushido 4 Set)',
+    note: 'Resist x1 after bow / shotgun / sword kills (7 s)',
+    info: 'Bow, shotgun or sword final blows grant 10% damage resist (Resist x1) for 7 seconds. Further weapon damage extends it by 2 seconds, up to 10 seconds. Resist sources do not stack with each other — the highest tier wins.',
+    icon: icon('533277959c64b90c06bdea0a6dbaa723.png'),
+    color: C.set,
+    kind: 'toggle',
+    resistGrant: 1,
   },
   {
     id: 'nezarecs-nightmare',
@@ -972,6 +1348,41 @@ export const SOURCES = [
     resistGrant: true,
   },
   {
+    id: 'glorious-charge',
+    cat: 'exotics',
+    name: 'Glorious Charge (Cuirass of the Falling Star)',
+    element: 'arc',
+    note: 'Resist x4 for 5 s after Thundercrash',
+    info: 'On Thundercrash deactivation you gain 50% damage resist (Resist x4) for 5 seconds. Melee kills while Amplified also grant extra Super energy. Resist sources do not stack with each other — the highest tier wins.',
+    icon: icon('bd423a4890e05228b89c0835f8b47633.png'),
+    color: C.exotic,
+    kind: 'toggle',
+    resistGrant: 4,
+  },
+  {
+    id: 'icefall-mantle',
+    cat: 'exotics',
+    name: 'Icefall Mantle',
+    element: 'stasis',
+    note: '80% during the Glacial Guard cast',
+    info: 'With a Stasis Super equipped, Glacial Guard grants maximum Frost Armor. During the cast animation you take 80% less damage from combatants.',
+    icon: icon('8c6e9159014b670c7e316aee4b1df3a8.jpg'),
+    color: C.exotic,
+    kind: 'toggle',
+    dr: flat(0.8),
+  },
+  {
+    id: 'the-stag',
+    cat: 'exotics',
+    name: 'The Stag',
+    note: '25% while standing in your Rift',
+    info: 'Guardians standing in a Rift you created gain 25% damage resist. The Solipsism perk Spirit of the Stag is the same effect.',
+    icon: icon('0a1199008a6bf59ab699612b7035d79f.jpg'),
+    color: C.exotic,
+    kind: 'toggle',
+    dr: flat(0.25),
+  },
+  {
     id: 'renewal-grasps',
     cat: 'exotics',
     name: 'Renewal Grasps (Duskfields)',
@@ -1030,7 +1441,54 @@ export const SOURCES = [
     dr: flat(0.15),
   },
 
-  /* ------------------------------------------------------- Activity & misc */
+  /* ------------------------------------------------- Activity modifiers */
+  {
+    id: 'dreambane',
+    cat: 'activity',
+    name: 'Dreambane Mods (Shadowkeep)',
+    note: '5% per mod against Nightmare bosses',
+    info: 'Each Dreambane mod reduces damage from Nightmare Hunt bosses by 5%, up to 25% with 5 mods.',
+    icon: icon('73646d8e7de35958aa7e99872168a716.png'),
+    color: C.activity,
+    kind: 'stacks',
+    stacks: { options: [1, 2, 3, 4, 5], initial: 1 },
+    dr: (_state, n) => (5 * n) / 100,
+  },
+  {
+    id: 'resistant-tether',
+    cat: 'activity',
+    name: 'Resistant Tether (Garden of Salvation)',
+    note: '5% per mod while tethered to a Vex cube',
+    info: 'While tethered to a Vex Cube each Resistant Tether mod grants 5% damage resist, up to 25% with 5 mods. Enhanced and regular copies do not stack together.',
+    icon: icon('c5397c2ef5b14e6458f18489e3729572.png'),
+    color: C.activity,
+    kind: 'stacks',
+    stacks: { options: [1, 2, 3, 4, 5], initial: 1 },
+    dr: (_state, n) => (5 * n) / 100,
+  },
+  {
+    id: 'taken-barrier',
+    cat: 'activity',
+    name: 'Taken Barrier (Last Wish)',
+    note: '20% for 10 s after Taken damage',
+    info: 'Taking damage from a Taken combatant grants 20% damage resist for 10 seconds.',
+    icon: icon('3f7a1d1700b425302439464cd7aa0c31.png'),
+    color: C.activity,
+    kind: 'toggle',
+    dr: flat(0.2),
+  },
+  {
+    id: 'old-gods-boon',
+    cat: 'activity',
+    name: "Old Gods' Boon (King's Fall)",
+    note: 'While carrying the relic',
+    info: "While carrying the King's Fall relic each copy of Old Gods' Boon grants 10% damage resist, up to 40% with 4 copies.",
+    icon: icon('8e04bb7e8289305c7da7fcf23dd65612.png'),
+    color: C.activity,
+    kind: 'stacks',
+    stacks: { options: [1, 2, 3, 4], initial: 1 },
+    dr: (_state, n) => (10 * n) / 100,
+  },
   {
     id: 'glass-cannon',
     cat: 'activity',
@@ -1076,17 +1534,6 @@ export const SOURCES = [
     kind: 'toggle',
     dr: flat(0.5),
   },
-  {
-    id: 'taking-cover',
-    cat: 'activity',
-    name: 'Taking Cover',
-    note: 'Not taking damage is 100% DR',
-    info: 'The easter egg row: hide behind a rock and take no damage at all. Effective HP becomes infinite.',
-    glyph: 'cover',
-    color: C.activity,
-    kind: 'toggle',
-    dr: flat(1),
-  },
 ];
 
 export const SOURCE_BY_ID = Object.fromEntries(SOURCES.map((source) => [source.id, source]));
@@ -1116,6 +1563,27 @@ export const isActive = (source, state) => {
   return Boolean(state[source.id]);
 };
 
+/** Sources that keep working while a Super Ability is active. */
+const SUPER_EXEMPT = new Set(['base-pve', 'flow-state', 'frost-armor']);
+
+export const isSuperSource = (source) => source.cat === 'supers';
+
+/** True while any Super Ability is selected. */
+export const superActive = (state) => SOURCES.some(
+  (source) => isSuperSource(source) && isActive(source, state),
+);
+
+/**
+ * Most damage resistance buffs stop working inside a Super Ability, so only
+ * the Super itself, the baseline PvE resist and the two explicitly quoted
+ * exceptions count. The raw selection is kept so it comes back afterwards.
+ */
+export const applies = (source, state) => {
+  if (!isActive(source, state)) return false;
+  if (source.kind === 'stat' || isSuperSource(source) || SUPER_EXEMPT.has(source.id)) return true;
+  return !superActive(state);
+};
+
 /** Resist stacks a single source grants while active. */
 export const resistGranted = (source, state) => {
   if (!source.resistGrant || !isActive(source, state)) return 0;
@@ -1130,7 +1598,7 @@ export const effectiveResist = (state) =>
   SOURCES.reduce((max, source) => Math.max(max, resistGranted(source, state)), stacksIn(state, 'resist'));
 
 export const drOf = (source, state) => {
-  if (!isActive(source, state) || !source.dr) return 0;
+  if (!source.dr || !applies(source, state)) return 0;
   return tidy(source.dr(state, stacksIn(state, source.id)));
 };
 
@@ -1170,8 +1638,8 @@ export const sanitizeState = (raw) => {
     if (source.kind === 'stat') {
       const n = Number(value);
       if (!Number.isFinite(n)) continue;
-      const { min, max, step } = source.stat.input;
-      state[source.id] = clampStep(n, min, max, step);
+      const { min, max } = source.stat.input;
+      state[source.id] = Math.min(max, Math.max(min, Math.round(n)));
     } else if (source.kind === 'stacks') {
       if (value === null || value === undefined || value === false || value === '') continue;
       const n = Number(value);
@@ -1195,11 +1663,15 @@ export const sanitizeState = (raw) => {
   return state;
 };
 
-/** Shield HP granted by the selected Health stat. */
+/** Shield HP granted by the selected Health stat (nearest tier at or below). */
 export const shieldHP = (state) => {
   const source = SOURCE_BY_ID['health-stat'];
-  const index = source.stat.options.indexOf(Number(state?.[source.id]));
-  return source.stat.shields[index >= 0 ? index : 0];
+  const value = Number(state?.[source.id]);
+  let index = 0;
+  source.stat.options.forEach((option, i) => {
+    if (option <= value) index = i;
+  });
+  return source.stat.shields[index];
 };
 
 /* -------------------------------------------------------------------------- *
@@ -1228,7 +1700,7 @@ export const compute = (state) => {
   const rows = SOURCES.map((source) => ({
     id: source.id,
     source,
-    active: isActive(source, state),
+    active: applies(source, state),
     dr: drOf(source, state),
   }));
 
@@ -1252,6 +1724,7 @@ export const compute = (state) => {
     rows,
     values,
     activeCount,
+    superActive: superActive(state),
     totalDR,
     multiplier,
     ehp: { health, shields, overshield, total },

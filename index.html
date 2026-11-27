@@ -117,7 +117,7 @@
           <h2 id="sourcesTitle">Damage resist sources</h2>
           <p class="browser__sub">PvE only. Toggle a source or pick its stacks. Values update live, including sources that react to each other.</p>
         </div>
-        <span class="pill pill--ghost" id="resultCount">81 sources</span>
+        <span class="pill pill--ghost" id="resultCount">118 sources</span>
       </div>
 
       <div class="toolbar">
@@ -128,6 +128,7 @@
         <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
       </div>
 
+      <p class="super-banner" id="superBanner" hidden></p>
       <div class="list" id="list"></div>
       <p class="empty" id="empty" hidden>No sources match that search.</p>
     </section>
@@ -158,13 +159,18 @@
           Resist sources do not stack with each other — the highest tier wins. Frost Armor, Woven Mail,
           Transcendence, Spark of Resistance and Facet of Protection react to each other and are flagged on the affected cards.
         </p>
+        <p>
+          Most resistance stops working inside a Super Ability. Only the Super's own DR, the baseline PvE resist
+          and the two exceptions the glossary names — Frost Armor and Flow State — are counted, and your other
+          picks come back when the Super ends.
+        </p>
       </section>
       <section>
         <h3>Effective HP</h3>
         <p>
           70 health with its built-in 34.5% damage resist, plus shield HP from the Health Stat selector
-          (130 at ≤100, up to 150 at 200). The Void Overshield's 70% only protects its own 40 HP, and a
-          100% source (or Taking Cover) reports infinite EHP instead of an error.
+          (130 up to 100, then 134–150 from 110 to 200). The Void Overshield's 70% only protects its own
+          40 HP, and a 100% source reports infinite EHP instead of an error.
         </p>
         <p>
           Frost Armor uses the compendium's per-stack math (1/7 of the maximum per stack), which matches the
@@ -194,7 +200,6 @@
     <p class="dialog__value" id="dialogValue"></p>
     <p class="dialog__info" id="dialogInfo"></p>
     <p class="dialog__detail" id="dialogDetail"></p>
-    <p class="dialog__meta" id="dialogMeta"></p>
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

@@ -1155,6 +1155,25 @@ html[data-theme='light'] .dialog__icon {
   cursor: not-allowed;
 }
 
+.super-banner {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--text);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.card.is-super-locked {
+  opacity: 0.55;
+}
+
+.card.is-super-locked .switch {
+  opacity: 0.5;
+}
+
 .select {
   height: 26px;
   padding: 0 26px 0 8px;

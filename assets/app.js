@@ -2,15 +2,18 @@ import {
   CATEGORIES,
   SOURCES,
   SOURCE_BY_ID,
+  applies,
   compute,
   decodeShare,
   defaults,
   effectiveResist,
   encodeShare,
   isActive,
+  isSuperSource,
   resistGranted,
   shieldHP,
   stacksIn,
+  superActive,
   valueAt,
 } from './sources.js';
 
@@ -61,6 +64,7 @@ const GLYPHS = {
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/>',
   moon: '<path d="M20 14.4A8.4 8.4 0 0 1 9.6 4a8.4 8.4 0 1 0 10.4 10.4Z"/>',
   chevron: '<path d="m6 9 6 6 6-6"/>',
+  spark: '<path d="M12 3.2 13.7 9l5.8 1.7-5.8 1.7L12 18.2 10.3 12.4 4.5 10.7 10.3 9z"/>',
 };
 
 const svg = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GLYPHS[name] ?? GLYPHS.shield}</svg>`;
@@ -210,7 +214,7 @@ const highestProvider = (sourceState) => SOURCES.reduce(
 const resistCount = () => effectiveResist(state);
 const cardActive = (source) => {
   if (source.kind === 'stat') return false;
-  return source.id === 'resist' ? resistCount() > 0 : isActive(source, state);
+  return applies(source, state);
 };
 
 const displayCount = (source) => {
@@ -229,7 +233,7 @@ const displayCount = (source) => {
 const stackLabel = (source) => {
   if (source.kind === 'stat') return source.stat.input.label;
   if (source.stacks.input) return source.stacks.input.label;
-  if (source.stacks.unit === 'stat') return 'Guard Res';
+  if (source.stacks.unit === 'stat') return 'Guard stat';
   if (source.stacks.unit === 'charge') return 'Armor Charge';
   if (source.stacks.unit === 'tier') return 'Resist tier';
   return 'Stacks';
@@ -413,12 +417,12 @@ const interactionText = (source) => {
   if (!source.affectedBy) return '';
   const causes = [];
   const resist = resistCount();
-  if (source.affectedBy.includes('resist') && resist > 0) causes.push(`Resist x${resist}`);
-  if (source.affectedBy.includes('frost-armor') && stacksIn(state, 'frost-armor') > 0) {
+  const inSuper = superActive(state);
+  if (source.affectedBy.includes('resist') && resist > 0) causes.push(`Resist x${resist}`);  if (source.affectedBy.includes('frost-armor') && stacksIn(state, 'frost-armor') > 0) {
     causes.push(`Frost Armor x${stacksIn(state, 'frost-armor')}`);
   }
-  if (source.affectedBy.includes('woven-mail') && state['woven-mail']) causes.push('Woven Mail');
-  if (source.affectedBy.includes('transcendence') && state.transcendence) causes.push('Transcendence');
+  if (source.affectedBy.includes('woven-mail') && state['woven-mail'] && !inSuper) causes.push('Woven Mail');
+  if (source.affectedBy.includes('transcendence') && state.transcendence && !inSuper) causes.push('Transcendence');
   if (!causes.length) return '';
   return `Adjusted by <strong>${causes.join('</strong>, <strong>')}</strong>`;
 };
@@ -474,11 +478,19 @@ const updateCard = (source) => {
   });
 
   let chip = '';
-  if (source.id === 'resist') chip = resistChip();
+  if (!active && isActive(source, state) && source.kind !== 'stat') {
+    chip = `Inactive in <strong>${esc(superName())}</strong>`;
+  } else if (source.id === 'resist') chip = resistChip();
   else if (source.resistGrant) chip = providerChip(source);
   else chip = interactionText(source);
   ref.chip.hidden = !chip;
   ref.chip.innerHTML = chip;
+  ref.el.classList.toggle('is-super-locked', !active && isActive(source, state) && source.kind !== 'stat');
+};
+
+const superName = () => {
+  const active = SOURCES.find((source) => isSuperSource(source) && isActive(source, state));
+  return active ? active.name : 'a Super';
 };
 
 const updateGroup = (category) => {
@@ -509,6 +521,14 @@ const renderResults = (result) => {
   } else {
     pill.textContent = `${result.activeCount} ${result.activeCount === 1 ? 'source' : 'sources'} active`;
     pill.classList.add('is-live');
+  }
+
+  const banner = document.getElementById('superBanner');
+  if (banner) {
+    banner.hidden = !result.superActive;
+    if (result.superActive) {
+      banner.innerHTML = `<strong>${esc(superName())}</strong> is active — other damage resistance is ignored, except the baseline PvE resist, Frost Armor and Flow State. Your picks are kept and come back when the Super ends.`;
+    }
   }
 };
 
@@ -584,6 +604,15 @@ const toggleSource = (source) => {
     }
   } else {
     state[source.id] = true;
+    // Only one Super Ability can be active at a time.
+    if (isSuperSource(source)) {
+      for (const other of SOURCES) {
+        if (other.id !== source.id && isSuperSource(other) && isActive(other, state)) {
+          memory[other.id] = displayCount(other);
+          state[other.id] = false;
+        }
+      }
+    }
   }
   updateAll();
 };
@@ -600,16 +629,19 @@ const setStack = (source, value) => {
 
 const setNumber = (source, raw) => {
   const input = source.kind === 'stat' ? source.stat.input : source.stacks.input;
-  const value = Number(raw);
-  if (!Number.isFinite(value) || value <= 0) {
+  const value = Math.round(Number(raw));
+  if (!Number.isFinite(value) || value < input.min) {
     state[source.id] = source.kind === 'stat' ? source.stat.initial : 0;
     updateAll();
     return;
   }
+  // Health Stat is free-form; the other fields snap to their step.
   const clamped = Math.min(input.max, Math.max(input.min, value));
-  const snapped = Math.min(input.max, input.min + Math.round((clamped - input.min) / input.step) * input.step);
-  state[source.id] = snapped;
-  memory[source.id] = snapped;
+  const next = source.kind === 'stat'
+    ? clamped
+    : Math.min(input.max, input.min + Math.round((clamped - input.min) / input.step) * input.step);
+  state[source.id] = next;
+  memory[source.id] = next;
   updateAll();
 };
 
@@ -621,7 +653,7 @@ const toggleGroup = (head) => {
 
 const stackText = (source, count) => {
   if (source.kind !== 'stacks') return '';
-  if (source.stacks.unit === 'stat') return ` · Guard Resistance ${count}`;
+  if (source.stacks.unit === 'stat') return ` · Guard stat ${count}`;
   if (source.stacks.unit === 'charge') return ` · ${count} Armor Charge`;
   if (source.stacks.unit === 'tier') return ` · Resist x${count}`;
   return ` · ${count} ${count === 1 ? 'stack' : 'stacks'}`;
@@ -667,7 +699,6 @@ const openInfo = (id) => {
   document.getElementById('dialogValue').innerHTML = valueText;
   document.getElementById('dialogInfo').textContent = source.info ?? source.note ?? '';
   document.getElementById('dialogDetail').textContent = source.detail ?? '';
-  document.getElementById('dialogMeta').textContent = `Source: Damage Resist Calculator by Kaio But Stupid · ${category.name}`;
 
   if (typeof dialog.showModal === 'function') dialog.showModal();
   else dialog.setAttribute('open', '');
