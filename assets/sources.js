@@ -63,6 +63,24 @@ const poly15 = (f) => (0.625 * f ** 4 - 5 * f ** 3 + 10.625 * f * f + 1.25 * f) 
 const flat = (value) => () => value;
 const tidy = (n) => (Math.abs(n) < 1e-12 ? 0 : n);
 
+// Techeun's cubic is fitted over 0-999 stacks. Normalise to x = stacks / 999
+// so the coefficients stay O(1) instead of around 4e-8, and use Horner's
+// method to limit cancellation. Reproduces the sheet's anchors:
+// 250 = 3.75%, 500 = 7.5%, 750 = 10%, 999 = 15%.
+const techeunDr = (stacks) => {
+  const x = stacks / 999;
+  const percent = ((40.2009555250782 * x - 70.3418050827) * x + 50.1710787) * x - 5.03017;
+  return Math.max(0, percent / 100);
+};
+
+// The sheet's Yearning Echo quartic uses rounded repeating decimals. Its exact
+// integer form is (-n^4 + 70n^3 - 1775n^2 + 25250n) / 1,500,000, which avoids
+// tiny coefficients entirely and is exact for integer stack counts.
+const yearningEchoDr = (stacks) => {
+  const numerator = (((-stacks + 70) * stacks - 1775) * stacks + 25250) * stacks;
+  return Math.max(0, numerator / 1500000);
+};
+
 /* -------------------------------------------------------------------------- *
  * Sources
  * -------------------------------------------------------------------------- */
@@ -876,7 +894,7 @@ export const SOURCES = [
     color: C.set,
     kind: 'stacks',
     stacks: { options: [250, 500, 750, 999], initial: 250, input: { min: 1, max: 999, step: 1, label: 'Stacks' } },
-    dr: (_state, n) => Math.max(0, (4.03218e-8 * n ** 3 - 0.0000704827 * n * n + 0.0502213 * n - 5.03017) / 100),
+    dr: (_state, n) => techeunDr(n),
   },
   {
     id: 'thunderhead',
@@ -900,7 +918,7 @@ export const SOURCES = [
     color: C.set,
     kind: 'stacks',
     stacks: { options: [5, 10, 15, 20, 25], initial: 5, input: { min: 1, max: 25, step: 1, label: 'Stacks' } },
-    dr: (_state, n) => Math.max(0, (-0.0000666667 * n ** 4 + 0.00466667 * n ** 3 - 0.118333 * n * n + 1.68333 * n) / 100),
+    dr: (_state, n) => yearningEchoDr(n),
   },
 
   /* ------------------------------------------------------------ Exotic armor */

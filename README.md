@@ -70,6 +70,10 @@ reference](https://owlsector.net/mechanics), which states: “Guardians possess,
 by default, 70 Health Points with 34.5 % Damage Resist against Combatants and
 130 Shield Points, totalling ~237 effective HP.”
 
+The fitted Techeun's Regalia and Yearning Echo curves are evaluated in
+normalised/Horner form (or exact integer-rational form) so no tiny coefficients
+or avoidable cancellation are involved.
+
 ### Deliberate corrections and deviations
 
 The glossary and in-game values are leading where they disagree with the sheet:
