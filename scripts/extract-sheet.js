@@ -94,6 +94,44 @@ const parseCellValue = (type, raw, shared) => {
   return Number.isFinite(number) ? number : decodeXml(raw);
 };
 
+const colToNum = (col) => {
+  let value = 0;
+  for (const character of col.toUpperCase()) value = value * 26 + character.charCodeAt(0) - 64;
+  return value;
+};
+
+const numToCol = (value) => {
+  let column = '';
+  let rest = value;
+  while (rest > 0) {
+    rest -= 1;
+    column = String.fromCharCode(65 + (rest % 26)) + column;
+    rest = Math.floor(rest / 26);
+  }
+  return column;
+};
+
+const cellRef = (ref) => {
+  const match = ref.match(/^([A-Za-z]+)(\d+)$/);
+  return match ? { col: colToNum(match[1]), row: Number(match[2]) } : null;
+};
+
+const translateFormula = (formula, fromRef, toRef) => {
+  const from = cellRef(fromRef);
+  const to = cellRef(toRef);
+  if (!from || !to) return formula;
+  const deltaRow = to.row - from.row;
+  const deltaCol = to.col - from.col;
+  return formula.split(/("(?:[^"]|"")*")/).map((part, index) => {
+    if (index % 2 === 1) return part;
+    return part.replace(/(?<![A-Za-z0-9_.$])(\$?)([A-Za-z]{1,3})(\$?)(\d+)/g, (whole, anchorCol, col, anchorRow, row) => {
+      const nextCol = anchorCol ? colToNum(col) : colToNum(col) + deltaCol;
+      const nextRow = anchorRow ? Number(row) : Number(row) + deltaRow;
+      return nextCol > 0 && nextRow > 0 ? `${anchorCol}${numToCol(nextCol)}${anchorRow}${nextRow}` : whole;
+    });
+  }).join('');
+};
+
 const parseSheet = (xml, shared) => {
   const cells = {};
   // Empty cells are self-closing (<c r="A1" s="1"/>); drop them first so the
@@ -103,14 +141,31 @@ const parseSheet = (xml, shared) => {
     const attrs = attributes(match[1]);
     if (!attrs.r) continue;
     const inner = match[2];
-    const formula = inner.match(/<f\b[^>]*>([\s\S]*?)<\/f>/)?.[1];
+    const formulaMatch = inner.match(/<f\b([^>]*?)(?:\/>|>([\s\S]*?)<\/f>)/);
     const value = inner.match(/<v\b[^>]*>([\s\S]*?)<\/v>/)?.[1];
     const inline = inner.match(/<is\b[^>]*>([\s\S]*?)<\/is>/)?.[1];
-    cells[attrs.r] = {
-      f: formula == null ? null : decodeXml(formula),
-      v: inline != null ? textOf(inline) : parseCellValue(attrs.t, value, shared),
-    };
+    const cell = { f: null, v: inline != null ? textOf(inline) : parseCellValue(attrs.t, value, shared) };
+    if (formulaMatch) {
+      const formulaAttrs = attributes(formulaMatch[1]);
+      const text = formulaMatch[2] ? decodeXml(formulaMatch[2]) : null;
+      cell.f = text;
+      if (formulaAttrs.t === 'shared') cell.shared = { si: formulaAttrs.si, text };
+    }
+    cells[attrs.r] = cell;
   }
+
+  const masters = new Map();
+  for (const [ref, cell] of Object.entries(cells)) {
+    if (cell.shared?.text) masters.set(cell.shared.si, { ref, formula: cell.shared.text });
+  }
+  for (const [ref, cell] of Object.entries(cells)) {
+    if (cell.shared && !cell.shared.text && masters.has(cell.shared.si)) {
+      const master = masters.get(cell.shared.si);
+      cell.f = translateFormula(master.formula, master.ref, ref);
+    }
+    if (cell.shared) delete cell.shared;
+  }
+
   return cells;
 };
 
