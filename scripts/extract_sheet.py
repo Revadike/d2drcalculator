@@ -5,11 +5,11 @@ Stdlib only - no pip install needed. Works on a Google Sheets export
 (File > Download > Microsoft Excel), which preserves formulas.
 
 Usage:
-    python scripts/extract_sheet.py data/sheet.xlsx
+    python scripts/extract_sheet.py docs/sheet.xlsx
     python scripts/extract_sheet.py https://docs.google.com/spreadsheets/d/<id>/edit
     python scripts/extract_sheet.py https://docs.google.com/spreadsheets/d/<id>/edit --sheet Calc
 
-A Google Sheets URL/ID is downloaded as data/source.xlsx first (the sheet must be
+A Google Sheets URL/ID is downloaded as docs/sheet.xlsx first (the sheet must be
 shared as "Anyone with the link"; private sheets must be exported manually).
 Table[Column] references are rewritten to plain ranges in "fr" (formula_resolved),
 so a single file is enough to read every formula - no join with the tables block.
@@ -304,14 +304,14 @@ def download_xlsx(sheet_id, dest):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("source", help="path to a .xlsx, or a Google Sheets URL/ID")
-    ap.add_argument("--out", help="output basename (default: data/source for URLs)")
+    ap.add_argument("--out", help="output basename (default: docs/sheet for URLs)")
     ap.add_argument("--sheet", action="append", help="only this sheet (repeatable)")
     ap.add_argument("--csv", action="store_true", help="also write a flat .csv")
     args = ap.parse_args()
 
     sheet_id = sheet_id_from(args.source)
     if sheet_id:
-        base = args.out or os.path.join("data", "source")
+        base = args.out or os.path.join("docs", "sheet")
         xlsx = base + ".xlsx"
         download_xlsx(sheet_id, xlsx)
     else:

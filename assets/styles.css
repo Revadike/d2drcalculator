@@ -209,8 +209,16 @@ button {
 .brand__sub {
   font-size: 0.72rem;
   color: var(--muted);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.brand__sub:hover {
+  color: var(--text);
+  text-decoration: none;
+}
+
+html[data-theme='light'] .brand__mark {
+  color: #fff;
 }
 
 .topnav {
@@ -283,6 +291,7 @@ button {
   grid-area: results;
   position: sticky;
   top: calc(var(--topbar) + 20px);
+  z-index: 35;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--panel);
@@ -300,12 +309,8 @@ button {
   margin-bottom: 16px;
 }
 
-.results__head h2 {
-  font-size: 0.8rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-  font-weight: 600;
+.results__head--end {
+  justify-content: flex-end;
 }
 
 .pill {
@@ -663,17 +668,6 @@ button {
   filter: grayscale(1) opacity(0.6);
 }
 
-.search__kbd {
-  flex: none;
-  padding: 1px 7px;
-  border-radius: 6px;
-  border: 1px solid var(--line);
-  background: var(--panel-raised);
-  color: var(--muted);
-  font-family: inherit;
-  font-size: 0.72rem;
-}
-
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -815,7 +809,7 @@ button {
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(318px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 10px;
 }
 
@@ -825,8 +819,21 @@ button {
 
 /* Cards */
 
+.card,
+.group,
+.chip-filter,
+.dialog__icon {
+  --cat: var(--cat-dark, var(--accent));
+}
+
+html[data-theme='light'] .card,
+html[data-theme='light'] .group,
+html[data-theme='light'] .chip-filter,
+html[data-theme='light'] .dialog__icon {
+  --cat: var(--cat-light, var(--accent));
+}
+
 .card {
-  --cat: var(--accent);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -896,30 +903,12 @@ button {
   border-radius: 11px;
   border: 1px solid var(--line);
   background:
-    radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--el, var(--cat)) 32%, transparent), transparent 70%),
+    radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--cat) 32%, transparent), transparent 70%),
     var(--panel-raised);
-  color: var(--el, var(--cat));
+  color: var(--cat);
   overflow: hidden;
   flex: none;
   transition: border-color 0.16s ease, box-shadow 0.16s ease;
-}
-
-.card[data-element] .card__icon {
-  border-color: color-mix(in srgb, var(--el) 48%, var(--line));
-}
-
-.card[data-element] .card__icon::after {
-  content: '';
-  position: absolute;
-  top: 3px;
-  right: 3px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--el);
-  border: 1px solid rgba(0, 0, 0, 0.55);
-  box-shadow: 0 0 8px var(--el);
-  z-index: 2;
 }
 
 .card.is-active .card__icon {
@@ -984,6 +973,13 @@ button {
 .card__value.is-negative {
   color: var(--bad);
   border-color: color-mix(in srgb, var(--bad) 45%, var(--line));
+}
+
+.card__value.is-grant {
+  font-size: 0.7rem;
+  letter-spacing: 0.01em;
+  background: color-mix(in srgb, var(--cat) 18%, transparent);
+  border-color: color-mix(in srgb, var(--cat) 42%, var(--line));
 }
 
 .switch {
@@ -1100,6 +1096,11 @@ button {
   background: color-mix(in srgb, var(--cat) 22%, transparent);
 }
 
+.seg__btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
 .select {
   height: 26px;
   padding: 0 26px 0 8px;
@@ -1139,19 +1140,6 @@ button {
 .chip strong {
   color: var(--text);
   font-weight: 600;
-}
-
-.chip--rime {
-  border-style: solid;
-  cursor: pointer;
-}
-
-.chip--rime input {
-  accent-color: var(--cat);
-}
-
-.chip--rime label {
-  cursor: pointer;
 }
 
 .empty {
@@ -1258,9 +1246,9 @@ button {
   width: 52px;
   height: 52px;
   border-radius: 13px;
-  border: 1px solid var(--line);
-  background: var(--panel-raised);
-  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--cat) 38%, var(--line));
+  background: color-mix(in srgb, var(--cat) 13%, transparent);
+  color: var(--cat);
   overflow: hidden;
   flex: none;
 }
@@ -1363,14 +1351,6 @@ button {
   text-align: center;
 }
 
-/* Element tints */
-
-[data-element='arc'] { --el: #6fd0f5; }
-[data-element='solar'] { --el: #f2a15c; }
-[data-element='void'] { --el: #b48cf7; }
-[data-element='stasis'] { --el: #8cc9f5; }
-[data-element='strand'] { --el: #5fd694; }
-[data-element='prismatic'] { --el: #f0dfa0; }
 
 .group.has-active .group__mark {
   box-shadow: 0 0 16px -7px var(--cat);
@@ -1461,8 +1441,8 @@ button {
 }
 
 @media (max-width: 520px) {
-  .brand__sub {
-    display: none;
+  .brand__title {
+    font-size: 0.92rem;
   }
   .results {
     padding: 16px;
@@ -1507,9 +1487,6 @@ button {
   }
   .card__note {
     -webkit-line-clamp: 3;
-  }
-  .search__kbd {
-    display: none;
   }
   .footer__grid {
     padding: 28px 18px 16px;

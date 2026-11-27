@@ -1,864 +1,1330 @@
-/*
- * Destiny 2 Damage Resist Calculator - data & math.
+/**
+ * Damage Resist Calculator — data, formulas and state helpers.
  *
- * Every number here is transcribed from the original spreadsheet by
- * "Kaio But Stupid" (see README). Each source carries the sheet row it came
- * from (`row`) so it can be audited against data/source.json.
- *
- * UMD so the browser gets window.DR and node:test can require() it.
+ * This file is the site's source of truth. Values and interactions were
+ * transcribed from the community "Destiny 2 Damage Resist Calculator" sheet
+ * and corrected against `docs/glossary.md`. Both files in `docs/` are reference
+ * material only; the website never reads them.
  */
-(function (root, factory) {
-  if (typeof module === 'object' && module.exports) {
-    module.exports = factory();
-  } else {
-    root.DR = factory();
-  }
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
-  'use strict';
 
-  var ICON = 'https://www.bungie.net/common/destiny2_content/icons/';
+const ICON_BASE = 'https://www.bungie.net/common/destiny2_content/icons/';
+const icon = (file) => `${ICON_BASE}${file}`;
 
-  /* ------------------------------------------------------------------ *
-   * Categories                                                          *
-   * ------------------------------------------------------------------ */
+/** Colours sampled from the public sheet (colors.csv). */
+const C = {
+  neutral: '#999999',
+  mod: '#666666',
+  artifact: '#434343',
+  resist: '#1E1E1E',
+  arc: '#82E9F7',
+  solar: '#FF9900',
+  void: '#9255BA',
+  stasis: '#0B5394',
+  strand: '#34A853',
+  prismatic: '#F8AAF8',
+  guard: '#E377AC',
+  origin: '#434343',
+  weapon: '#FFF2CC',
+  set: '#DD7E6B',
+  exotic: '#FFFF00',
+  activity: '#6D9EEB',
+};
 
-  var CATEGORIES = [
-    { id: 'general', name: 'General', color: '#9aa6bd', glyph: 'shield', blurb: 'Global PvE rules and enemy debuffs' },
-    { id: 'mods', name: 'Armor Mods', color: '#f0b45c', glyph: 'mod', blurb: 'Chest and artifact-style damage resistance mods' },
-    { id: 'artifact', name: 'Artifact Perks', color: '#e8836b', glyph: 'artifact', blurb: 'Seasonal artifact resistance perks' },
-    { id: 'resist', name: 'Resist Stacks', color: '#e0c36a', glyph: 'resist', blurb: 'The generic Resist x1-x4 tiers many buffs grant' },
-    { id: 'subclass', name: 'Subclass & Abilities', color: '#b28cf5', glyph: 'super', blurb: 'Fragments, aspects, Supers and class abilities' },
-    { id: 'guard', name: 'Frontal Guards', color: '#6fd3e8', glyph: 'guard', blurb: 'Blocking with a glaive, sword or shield' },
-    { id: 'origin', name: 'Origin Traits', color: '#6fd39a', glyph: 'trait', blurb: 'Weapon origin traits' },
-    { id: 'weapons', name: 'Exotic Weapons', color: '#ef7d8c', glyph: 'weapon', blurb: 'Weapon-granted resistance' },
-    { id: 'sets', name: 'Set Bonuses', color: '#7fc6c9', glyph: 'set', blurb: 'Armor 2-piece and 4-piece bonuses' },
-    { id: 'armor', name: 'Exotic Armor', color: '#7fa8f0', glyph: 'armor', blurb: 'Exotic armor perks' },
-    { id: 'activity', name: 'Activity & Misc', color: '#c78fe8', glyph: 'activity', blurb: 'Activity modifiers and other oddities' }
-  ];
+export const CATEGORIES = [
+  { id: 'general', name: 'General', glyph: 'shield', color: C.neutral, blurb: 'Global PvE rules, enemy debuffs and Resist stacks' },
+  { id: 'mods', name: 'Armor Mods', glyph: 'mod', color: C.mod, blurb: 'Chest resistance mods' },
+  { id: 'artifact', name: 'Artifact Perks', glyph: 'artifact', color: C.artifact, blurb: 'Seasonal artifact resistance perks' },
+  { id: 'subclass', name: 'Subclass & Abilities', glyph: 'super', color: C.arc, blurb: 'Supers, aspects, fragments and class abilities' },
+  { id: 'guards', name: 'Guards & Blocking', glyph: 'guard', color: C.guard, blurb: 'Glaive, sword and shield guards' },
+  { id: 'origin', name: 'Origin Traits', glyph: 'trait', color: C.origin, blurb: 'Weapon origin traits' },
+  { id: 'weapons', name: 'Exotic Weapons', glyph: 'weapon', color: C.weapon, blurb: 'Weapon-granted resistance' },
+  { id: 'sets', name: 'Armor Sets', glyph: 'set', color: C.set, blurb: '2-piece and 4-piece set bonuses' },
+  { id: 'exotics', name: 'Exotic Armor', glyph: 'armor', color: C.exotic, blurb: 'Exotic armor perks' },
+  { id: 'activity', name: 'Activity & Misc', glyph: 'activity', color: C.activity, blurb: 'Activity modifiers, Artifact perks and oddities' },
+];
 
-  /* ------------------------------------------------------------------ *
-   * Sheet formulas (the sheet works in percent, we work in fractions)    *
-   * ------------------------------------------------------------------ */
+/* -------------------------------------------------------------------------- *
+ * Formulas (the sheet works in percent, we work in fractions)
+ * -------------------------------------------------------------------------- */
 
-  function modPoly(f) {
-    // =((-2.5*F^2)+17.5*F)%  -> 15 / 25 / 30
-    return (-2.5 * f * f + 17.5 * f) / 100;
-  }
+// =((-2.5*F^2)+17.5*F)% -> 15 / 25 / 30
+const modPoly = (f) => (-2.5 * f * f + 17.5 * f) / 100;
 
-  function resistPoly(f) {
-    // =(-(0.833333*F^3)+(5*F^2)+(5.83333*F))%  -> 10 / 25 / 40 / 50
-    return (-0.833333 * Math.pow(f, 3) + 5 * f * f + 5.83333 * f) / 100;
-  }
+// =(-(0.833333*F^3)+(5*F^2)+(5.83333*F))% -> 10 / 25 / 40 / 50
+const resistPoly = (f) => (-0.833333 * f ** 3 + 5 * f * f + 5.83333 * f) / 100;
 
-  // Spark of Resistance / Facet of Protection residuals from the sheet.
-  function poly25(f) {
-    // 1.45833F^4 - 12.08333F^3 + 28.54167F^2 - 7.91667F -> 10 / 25 / 25 / 25
-    return (1.45833 * Math.pow(f, 4) - 12.08333 * Math.pow(f, 3) +
-      28.54167 * f * f - 7.91667 * f) / 100;
-  }
+// Residual curves used by Spark of Resistance and Facet of Protection.
+// 1.45833F^4 - 12.08333F^3 + 28.54167F^2 - 7.91667F -> 10 / 25 / 25 / 25
+const poly25 = (f) => (1.45833 * f ** 4 - 12.08333 * f ** 3 + 28.54167 * f * f - 7.91667 * f) / 100;
 
-  function poly15(f) {
-    // 0.625F^4 - 5F^3 + 10.625F^2 + 1.25F -> 7.5 / 15 / 15 / 15
-    return (0.625 * Math.pow(f, 4) - 5 * Math.pow(f, 3) +
-      10.625 * f * f + 1.25 * f) / 100;
-  }
+// 0.625F^4 - 5F^3 + 10.625F^2 + 1.25F -> 7.5 / 15 / 15 / 15
+const poly15 = (f) => (0.625 * f ** 4 - 5 * f ** 3 + 10.625 * f * f + 1.25 * f) / 100;
 
-  function flat(v) {
-    return function () { return v; };
-  }
+const flat = (value) => () => value;
+const tidy = (n) => (Math.abs(n) < 1e-12 ? 0 : n);
 
-  function tidy(n) {
-    return Math.abs(n) < 1e-12 ? 0 : n;
-  }
+/* -------------------------------------------------------------------------- *
+ * Sources
+ * -------------------------------------------------------------------------- */
 
-  /* ------------------------------------------------------------------ *
-   * Sources                                                            *
-   * ------------------------------------------------------------------ */
+export const SOURCES = [
+  /* ---------------------------------------------------------------- General */
+  {
+    id: 'base-pve',
+    cat: 'general',
+    name: 'Base PvE DR',
+    note: 'Always active in PvE instances',
+    info: 'Every PvE activity applies a flat 30% reduction to incoming combatant damage. It is the floor every build starts from.',
+    glyph: 'shield',
+    color: C.neutral,
+    kind: 'toggle',
+    dr: flat(0.3),
+  },
+  {
+    id: 'critical-health',
+    cat: 'general',
+    name: 'Critical Health',
+    note: 'While shields are depleted',
+    info: 'Once your shields break you gain 34.5% damage reduction. It ends as soon as shields start regenerating, so it never protects shield HP.',
+    glyph: 'vitals',
+    color: C.neutral,
+    kind: 'toggle',
+    dr: flat(0.345),
+  },
+  {
+    id: 'exhaust',
+    cat: 'general',
+    name: 'Exhaust',
+    note: 'Exhausted combatants deal 25% less damage',
+    info: 'Exhausted targets deal reduced outgoing damage. Exhaust from perks and weapons reduces combatant damage output by 25%.',
+    glyph: 'skull',
+    color: C.neutral,
+    kind: 'toggle',
+    dr: flat(0.25),
+  },
+  {
+    id: 'roaming-super',
+    cat: 'general',
+    name: 'Roaming / Instant Super',
+    note: 'Most roaming and instant Supers',
+    info: 'The generic Super damage resistance: 90% while most roaming and instant Supers are active. Supers with their own values (Golden Gun, Well, Song of Flame, Ward of Dawn) have separate entries.',
+    glyph: 'super',
+    color: C.neutral,
+    kind: 'toggle',
+    dr: flat(0.9),
+  },
+  {
+    id: 'resist',
+    cat: 'general',
+    name: 'Resist',
+    note: 'Generic Resist stacks (x1–x4)',
+    info: 'The generic Resist tiers shared by many abilities and armor sets: x1 = 10%, x2 = 25%, x3 = 40%, x4 = 50%. Sources that grant Resist do not stack with each other — the highest tier wins. Resist also lowers Spark of Resistance, Facet of Protection and Frost Armor.',
+    glyph: 'resist',
+    color: C.resist,
+    kind: 'stacks',
+    stacks: { options: [1, 2, 3, 4], initial: 1 },
+    dr: (state) => tidy(resistPoly(effectiveResist(state))),
+  },
 
-  var SOURCES = [
-    /* ---------------------------------------------------------------- *
-     * General
-     * ---------------------------------------------------------------- */
-    {
-      id: 'base-pve', row: 11, cat: 'general', name: 'Base PvE DR',
-      note: 'Always active within PvE instances',
-      info: 'Every PvE activity applies a flat 30% reduction to incoming combatant damage. Think of it as the floor every build starts from.',
-      glyph: 'shield', kind: 'toggle', dr: flat(0.3)
-    },
-    {
-      id: 'critical-health', row: 12, cat: 'general', name: 'Critical Health DR',
-      note: 'While shields are depleted',
-      info: 'Once your shields break you gain 34.5% damage reduction. It stops the moment shields start regenerating, so it never helps your shield HP.',
-      glyph: 'vitals', kind: 'toggle', dr: flat(0.345)
-    },
-    {
-      id: 'exhaust', row: 13, cat: 'general', name: 'Exhaust',
-      note: 'Enemy damage reduction',
-      info: 'Exhausted combatants deal 25% less outgoing damage. The source calls this buff "my mortal enemy".',
-      glyph: 'skull', kind: 'toggle', dr: flat(0.25)
-    },
-    {
-      id: 'roaming-super', row: 14, cat: 'general', name: 'Roaming / Instant Super',
-      note: 'Consists of the majority of the Supers in-game',
-      info: 'The generic Super damage resistance: 90% while most roaming and instant Supers are active. Supers with their own values (Golden Gun, Well) have separate rows.',
-      glyph: 'super', kind: 'toggle', dr: flat(0.9)
-    },
+  /* ------------------------------------------------------------- Armor mods */
+  {
+    id: 'concussive',
+    cat: 'mods',
+    name: 'Concussive Dampener',
+    note: 'Splash damage; 3 max stacks',
+    info: 'Reduces incoming splash-tagged damage from combatants by 15% / 25% / 30% with 1 / 2 / 3 mods equipped. Different resistance mods stack multiplicatively.',
+    icon: icon('6df50890b5e91f346630ab461cd78388.png'),
+    color: C.mod,
+    kind: 'stacks',
+    stacks: { options: [1, 2, 3], initial: 1 },
+    dr: (_state, n) => modPoly(n),
+  },
+  {
+    id: 'emergency-reinforcement',
+    cat: 'mods',
+    name: 'Emergency Reinforcement',
+    note: 'Resist x1 when shields break (3+ Armor Charge)',
+    info: 'When your shields break at 3 or more Armor Charge, you gain Resist x1 (10% damage reduction) for 6–15 seconds depending on the charges spent. Resist sources do not stack with each other — the highest tier wins.',
+    icon: icon('270088b5b11f0bf479e9c86ec8730c84.png'),
+    color: C.mod,
+    kind: 'toggle',
+    resistGrant: 1,
+  },
+  {
+    id: 'melee-res',
+    cat: 'mods',
+    name: 'Melee Resistance',
+    note: 'Point-blank damage (<4 m); 3 max stacks',
+    info: 'Reduces incoming damage from combatants less than 4 metres away by 15% / 25% / 30% with 1 / 2 / 3 mods equipped.',
+    icon: icon('46520f0b4fefc0270823d0b968270142.png'),
+    color: C.mod,
+    kind: 'stacks',
+    stacks: { options: [1, 2, 3], initial: 1 },
+    dr: (_state, n) => modPoly(n),
+  },
+  {
+    id: 'sniper-res',
+    cat: 'mods',
+    name: 'Sniper Resistance',
+    note: 'Long-range damage (>29 m); 3 max stacks',
+    info: 'Reduces incoming damage from combatants more than 29 metres away by 15% / 25% / 30% with 1 / 2 / 3 mods equipped.',
+    icon: icon('940545b1b27bab39eb6fbf059d26b0bc.png'),
+    color: C.mod,
+    kind: 'stacks',
+    stacks: { options: [1, 2, 3], initial: 1 },
+    dr: (_state, n) => modPoly(n),
+  },
+  {
+    id: 'arc-res',
+    cat: 'mods',
+    name: 'Arc Resistance',
+    element: 'arc',
+    note: 'Arc damage; 3 max stacks',
+    info: 'Reduces incoming Arc damage from combatants by 15% / 25% / 30% with 1 / 2 / 3 mods equipped.',
+    icon: icon('0c4e6d5a8075541730cd1cfc9f51d743.png'),
+    color: C.arc,
+    kind: 'stacks',
+    stacks: { options: [1, 2, 3], initial: 1 },
+    dr: (_state, n) => modPoly(n),
+  },
+  {
+    id: 'solar-res',
+    cat: 'mods',
+    name: 'Solar Resistance',
+    element: 'solar',
+    note: 'Solar damage; 3 max stacks',
+    info: 'Reduces incoming Solar damage from combatants by 15% / 25% / 30% with 1 / 2 / 3 mods equipped.',
+    icon: icon('fe0331978affdc68f1825a8a94e444c9.png'),
+    color: C.solar,
+    kind: 'stacks',
+    stacks: { options: [1, 2, 3], initial: 1 },
+    dr: (_state, n) => modPoly(n),
+  },
+  {
+    id: 'void-res',
+    cat: 'mods',
+    name: 'Void Resistance',
+    element: 'void',
+    note: 'Void damage; 3 max stacks',
+    info: 'Reduces incoming Void damage from combatants by 15% / 25% / 30% with 1 / 2 / 3 mods equipped.',
+    icon: icon('8853c3d7173e560ba83042c7f7530f62.png'),
+    color: C.void,
+    kind: 'stacks',
+    stacks: { options: [1, 2, 3], initial: 1 },
+    dr: (_state, n) => modPoly(n),
+  },
+  {
+    id: 'stasis-res',
+    cat: 'mods',
+    name: 'Stasis Resistance',
+    element: 'stasis',
+    note: 'Stasis damage; 3 max stacks',
+    info: 'Reduces incoming Stasis damage from combatants by 15% / 25% / 30% with 1 / 2 / 3 mods equipped.',
+    icon: icon('56282a5ac5bee149d290efd6307ce145.png'),
+    color: C.stasis,
+    kind: 'stacks',
+    stacks: { options: [1, 2, 3], initial: 1 },
+    dr: (_state, n) => modPoly(n),
+  },
+  {
+    id: 'strand-res',
+    cat: 'mods',
+    name: 'Strand Resistance',
+    element: 'strand',
+    note: 'Strand damage; 3 max stacks',
+    info: 'Reduces incoming Strand damage from combatants by 15% / 25% / 30% with 1 / 2 / 3 mods equipped.',
+    icon: icon('edafced0aeee7c1c9c2a6bd7b16b31ed.png'),
+    color: C.strand,
+    kind: 'stacks',
+    stacks: { options: [1, 2, 3], initial: 1 },
+    dr: (_state, n) => modPoly(n),
+  },
 
-    /* ---------------------------------------------------------------- *
-     * Armor mods
-     * ---------------------------------------------------------------- */
-    {
-      id: 'concussive', row: 15, cat: 'mods', name: 'Concussive Dampener',
-      note: 'Reduces all incoming AoE damage (3 max stacks)',
-      info: 'Reduces all Splash-tagged incoming damage. Stacks on the chest piece: 15% / 25% / 30%.',
-      icon: ICON + '6df50890b5e91f346630ab461cd78388.png', kind: 'stacks',
-      stacks: { options: [1, 2, 3], initial: 1 }, dr: function (s, n) { return modPoly(n); }
-    },
-    {
-      id: 'emergency-reinforcement', row: 16, cat: 'mods', name: 'Emergency Reinforcement',
-      note: 'Duration increases with Armor Charge stacks consumed',
-      info: 'Grants 10% damage resistance for a short time after your shields break. Longer duration the more Armor Charge you spend.',
-      icon: ICON + '270088b5b11f0bf479e9c86ec8730c84.png', kind: 'toggle', dr: flat(0.1)
-    },
-    {
-      id: 'melee-res', row: 17, cat: 'mods', name: 'Melee Resistance',
-      note: 'Reduces all incoming damage from <4m (3 max stacks)',
-      info: 'Chest mod against point-blank combatants (under 4 metres). 15% / 25% / 30%.',
-      icon: ICON + '46520f0b4fefc0270823d0b968270142.png', kind: 'stacks',
-      stacks: { options: [1, 2, 3], initial: 1 }, dr: function (s, n) { return modPoly(n); }
-    },
-    {
-      id: 'sniper-res', row: 18, cat: 'mods', name: 'Sniper Resistance',
-      note: 'Reduces all incoming damage from >29m (x3)',
-      info: 'Chest mod against long-range combatants (over 29 metres). 15% / 25% / 30%.',
-      icon: ICON + '940545b1b27bab39eb6fbf059d26b0bc.png', kind: 'stacks',
-      stacks: { options: [1, 2, 3], initial: 1 }, dr: function (s, n) { return modPoly(n); }
-    },
-    {
-      id: 'arc-res', row: 19, cat: 'mods', name: 'Arc Resistance', element: 'arc',
-      note: 'All incoming Arc damage (3 max stacks)',
-      info: 'Chest mod against Arc damage. 15% / 25% / 30%.',
-      icon: ICON + '0c4e6d5a8075541730cd1cfc9f51d743.png', kind: 'stacks',
-      stacks: { options: [1, 2, 3], initial: 1 }, dr: function (s, n) { return modPoly(n); }
-    },
-    {
-      id: 'solar-res', row: 20, cat: 'mods', name: 'Solar Resistance', element: 'solar',
-      note: 'All incoming Solar damage (3 max stacks)',
-      info: 'Chest mod against Solar damage. 15% / 25% / 30%.',
-      icon: ICON + 'fe0331978affdc68f1825a8a94e444c9.png', kind: 'stacks',
-      stacks: { options: [1, 2, 3], initial: 1 }, dr: function (s, n) { return modPoly(n); }
-    },
-    {
-      id: 'void-res', row: 21, cat: 'mods', name: 'Void Resistance', element: 'void',
-      note: 'All incoming Void damage (3 max stacks)',
-      info: 'Chest mod against Void damage. 15% / 25% / 30%.',
-      icon: ICON + '8853c3d7173e560ba83042c7f7530f62.png', kind: 'stacks',
-      stacks: { options: [1, 2, 3], initial: 1 }, dr: function (s, n) { return modPoly(n); }
-    },
-    {
-      id: 'stasis-res', row: 22, cat: 'mods', name: 'Stasis Resistance', element: 'stasis',
-      note: 'All incoming Stasis damage (3 max stacks)',
-      info: 'Chest mod against Stasis damage. 15% / 25% / 30%.',
-      icon: ICON + '56282a5ac5bee149d290efd6307ce145.png', kind: 'stacks',
-      stacks: { options: [1, 2, 3], initial: 1 }, dr: function (s, n) { return modPoly(n); }
-    },
-    {
-      id: 'strand-res', row: 23, cat: 'mods', name: 'Strand Resistance', element: 'strand',
-      note: 'All incoming Strand damage (3 max stacks)',
-      info: 'Chest mod against Strand damage. 15% / 25% / 30%.',
-      icon: ICON + 'edafced0aeee7c1c9c2a6bd7b16b31ed.png', kind: 'stacks',
-      stacks: { options: [1, 2, 3], initial: 1 }, dr: function (s, n) { return modPoly(n); }
-    },
+  /* --------------------------------------------------------------- Artifact */
+  {
+    id: 'energy-diffusion',
+    cat: 'artifact',
+    name: 'Energy Diffusion Substrate',
+    note: '10% resistance from all combatants',
+    info: 'Artifact perk that grants a small amount of resistance to all damage dealt to you by combatants: 10% damage resist against combatants.',
+    icon: icon('2be15755a79c3795e2cca85341c8db62.png'),
+    color: C.artifact,
+    kind: 'toggle',
+    dr: flat(0.1),
+  },
+  {
+    id: 'passive-aggressive',
+    cat: 'artifact',
+    name: 'Passive Aggressive Guard',
+    note: '50% while wielding a loaded glaive (within 20 m)',
+    info: 'While a glaive is readied and loaded, you take 50% less damage from combatants within 20 metres.',
+    icon: icon('c2b8daf574576911a89ae85dccaf67d3.png'),
+    color: C.artifact,
+    kind: 'toggle',
+    dr: flat(0.5),
+  },
 
-    /* ---------------------------------------------------------------- *
-     * Artifact
-     * ---------------------------------------------------------------- */
-    {
-      id: 'energy-diffusion', row: 24, cat: 'artifact', name: 'Energy Diffusion Substrate',
-      note: 'Damage resist against all combatants',
-      info: 'Artifact perk granting a small 5% resistance to all combatant damage.',
-      icon: ICON + '2be15755a79c3795e2cca85341c8db62.png', kind: 'toggle', dr: flat(0.05)
+  /* ---------------------------------------------------- Subclass & abilities */
+  {
+    id: 'barricade-cast',
+    cat: 'subclass',
+    name: 'Barricade / Rift — Cast Animation',
+    note: 'Only during the cast animation',
+    info: 'Barricade and Rift grant 20% damage reduction while their cast animation plays.',
+    icon: icon('44389de78b61efe84346a87ed55a5f80.jpg'),
+    color: C.neutral,
+    kind: 'toggle',
+    dr: flat(0.2),
+  },
+  {
+    id: 'barricade-splash',
+    cat: 'subclass',
+    name: 'Barricade — Splash Damage',
+    note: 'While behind a barricade',
+    info: 'Standing behind a Barricade reduces incoming splash damage by 80%.',
+    icon: icon('44389de78b61efe84346a87ed55a5f80.jpg'),
+    color: C.neutral,
+    kind: 'toggle',
+    dr: flat(0.8),
+  },
+  {
+    id: 'amplified',
+    cat: 'subclass',
+    name: 'Amplified',
+    element: 'arc',
+    note: 'Combatants are less accurate',
+    info: 'While Amplified, combatants are less accurate at targeting you and you gain 15% damage resist against combatants.',
+    icon: icon('cc6ce294e996af1310981de31b45fcdd.png'),
+    color: C.arc,
+    kind: 'toggle',
+    dr: flat(0.15),
+  },
+  {
+    id: 'flow-state',
+    cat: 'subclass',
+    name: 'Flow State',
+    element: 'arc',
+    note: 'During the dodge animation (10% in a Super)',
+    info: 'While Amplified, dodging grants 66% damage resistance during the dodge animation. This drops to 10% while a Super Ability is active.',
+    icon: icon('83c6b789cfbe88a92f1d247ebf4ff62f.jpg'),
+    color: C.arc,
+    kind: 'toggle',
+    dr: flat(0.66),
+  },
+  {
+    id: 'juggernaut-enemy',
+    cat: 'subclass',
+    name: 'Juggernaut Shield — Enemy DR',
+    element: 'arc',
+    note: 'While the Juggernaut shield is active',
+    info: 'The Juggernaut frontal shield grants 10% damage resist against combatants while it is active.',
+    icon: icon('046dc9f5d7a897b38d12a05ab837f5c7.jpg'),
+    color: C.arc,
+    kind: 'toggle',
+    dr: flat(0.1),
+  },
+  {
+    id: 'juggernaut-splash',
+    cat: 'subclass',
+    name: 'Juggernaut Shield — Splash DR',
+    element: 'arc',
+    note: 'While the Juggernaut shield is active',
+    info: 'The Juggernaut frontal shield grants 60% splash damage resist while it is active.',
+    icon: icon('046dc9f5d7a897b38d12a05ab837f5c7.jpg'),
+    color: C.arc,
+    kind: 'toggle',
+    dr: flat(0.6),
+  },
+  {
+    id: 'spark',
+    cat: 'subclass',
+    name: 'Spark of Resistance',
+    element: 'arc',
+    note: 'Within 15 m of 3 enemies (2 s linger)',
+    info: 'Arc fragment: up to 25% damage resist while within 15 metres of at least 3 enemies. It drops to 15% with Frost Armor or Woven Mail, and Resist stacks lower it further: x1 = 15%, x2+ = disabled.',
+    detail: 'With both Frost Armor and Woven Mail active the lower curve applies (7.5% at Resist x1); otherwise the higher curve applies (15% at Resist x1). Disabled in a Super Ability.',
+    icon: icon('d92e1a6770ebbb509ceda1c6ab545e43.jpg'),
+    color: C.arc,
+    kind: 'toggle',
+    affectedBy: ['resist', 'frost-armor', 'woven-mail'],
+    dr: (state) => {
+      const r = effectiveResist(state);
+      const frost = stacksIn(state, 'frost-armor') > 0;
+      const woven = Boolean(state['woven-mail']);
+      if (!r) return frost || woven ? 0.15 : 0.25;
+      return tidy(frost && woven ? 0.15 - poly15(r) : 0.25 - poly25(r));
     },
-    {
-      id: 'iron-lords-vigor', row: 25, cat: 'artifact', name: "Iron Lord's Vigor",
-      note: 'While wielding a sword',
-      info: 'Artifact perk: 25% damage resistance while wielding a sword.',
-      icon: ICON + '08493ea0baf9f657c82c5a7e32e0ff66.png', kind: 'toggle', dr: flat(0.25)
+  },
+  {
+    id: 'speed-booster',
+    cat: 'subclass',
+    name: 'Speed Booster',
+    element: 'arc',
+    note: 'Sprinting while Amplified (2 s linger)',
+    info: 'While Amplified, sprinting for 2.5 seconds grants Speed Booster: 15% damage resist against combatants. It lingers for 2 seconds after you stop sprinting.',
+    glyph: 'wind',
+    color: C.arc,
+    kind: 'toggle',
+    dr: flat(0.15),
+  },
+  {
+    id: 'tempest-strike',
+    cat: 'subclass',
+    name: 'Tempest Strike',
+    element: 'arc',
+    note: 'Lingers for 4 s after use',
+    info: 'Using your charged melee while sliding grants 75% damage resist against combatants for 4 seconds after the uppercut.',
+    icon: icon('e216e32eaf026208ef4638f2f274e2dc.jpg'),
+    color: C.arc,
+    kind: 'toggle',
+    dr: flat(0.75),
+  },
+  {
+    id: 'thunderclap',
+    cat: 'subclass',
+    name: 'Thunderclap',
+    element: 'arc',
+    note: 'During the charge animation',
+    info: 'Thunderclap grants 80% damage resist against combatants during the charge animation and for a short time after use.',
+    icon: icon('45e77f67fbb1e12c36972cd923f7b9e0.jpg'),
+    color: C.arc,
+    kind: 'toggle',
+    dr: flat(0.8),
+  },
+  {
+    id: 'consecration',
+    cat: 'subclass',
+    name: 'Consecration',
+    element: 'solar',
+    note: 'During the animation',
+    info: 'Consecration grants 25% damage resistance against combatants during the slide and slam animation.',
+    icon: icon('5c71b63e8b653cd63a2ae0d8a8c64979.jpg'),
+    color: C.solar,
+    kind: 'toggle',
+    dr: flat(0.25),
+  },
+  {
+    id: 'golden-gun',
+    cat: 'subclass',
+    name: 'Golden Gun',
+    element: 'solar',
+    note: 'Base Golden Gun Super DR',
+    info: 'Golden Gun grants 60% damage resistance while the Super is active.',
+    icon: icon('e19ebe4d56d6f95d582703f6b481813f.png'),
+    color: C.solar,
+    kind: 'toggle',
+    dr: flat(0.6),
+  },
+  {
+    id: 'knock-em-down',
+    cat: 'subclass',
+    name: "Golden Gun — Knock 'Em Down",
+    element: 'solar',
+    note: 'Deadshot Golden Gun only',
+    info: "Knock 'Em Down gives Deadshot Golden Gun 15% extra damage resist. Marksman Golden Gun instead gets a longer duration.",
+    icon: icon('01a74478066a61232e0eb0d71d56d89c.jpg'),
+    color: C.solar,
+    kind: 'toggle',
+    dr: flat(0.15),
+  },
+  {
+    id: 'song-of-flame',
+    cat: 'subclass',
+    name: 'Song of Flame (Allies)',
+    element: 'solar',
+    note: 'Near a Song of Flame Warlock',
+    info: 'Allies near a Song of Flame Warlock are more resistant to incoming damage and gain 30% damage resist. The caster has 90% damage resist while the Super is active.',
+    icon: icon('ed2e5deb9b67c0120468ee136f98f2b2.png'),
+    color: C.solar,
+    kind: 'toggle',
+    dr: flat(0.3),
+  },
+  {
+    id: 'well-of-radiance',
+    cat: 'subclass',
+    name: 'Well of Radiance',
+    element: 'solar',
+    note: 'While inside the Well',
+    info: 'Standing inside a Well of Radiance grants 20% damage resistance.',
+    icon: icon('a4647b0aac6c44819a83165fcff9e675.png'),
+    color: C.solar,
+    kind: 'toggle',
+    dr: flat(0.2),
+  },
+  {
+    id: 'well-vs-bosses',
+    cat: 'subclass',
+    name: 'Well of Radiance (Bosses)',
+    element: 'solar',
+    note: 'While inside the Well, against bosses',
+    info: 'The extra damage resistance Well of Radiance provides against bosses: 10%.',
+    icon: icon('a4647b0aac6c44819a83165fcff9e675.png'),
+    color: C.solar,
+    kind: 'toggle',
+    dr: flat(0.1),
+  },
+  {
+    id: 'armor-of-light',
+    cat: 'subclass',
+    name: 'Armor of Light',
+    element: 'void',
+    note: 'Standing inside Ward of Dawn',
+    info: 'Armor of Light grants 40% damage resistance while you stand inside the Ward of Dawn bubble. The glossary still marks the dome itself as needing testing.',
+    glyph: 'bubble',
+    color: C.void,
+    kind: 'toggle',
+    dr: flat(0.4),
+  },
+  {
+    id: 'unbreakable',
+    cat: 'subclass',
+    name: 'Unbreakable',
+    element: 'void',
+    note: 'Blocked damage only',
+    info: 'The Unbreakable Void Shield grants 95% damage resistance against blocked damage and taunts combatants in front of you.',
+    icon: icon('717e2702d16fb2175f81b54c2d62b7be.jpg'),
+    color: C.void,
+    kind: 'toggle',
+    dr: flat(0.95),
+  },
+  {
+    id: 'void-overshield',
+    cat: 'subclass',
+    name: 'Void Overshield',
+    element: 'void',
+    note: 'Overshield HP only',
+    info: 'A Void Overshield has up to 45 HP, and its HP takes 70% less damage from combatants. The sheet models 40 HP. This resistance protects only the overshield, so it is excluded from Health and Shield EHP.',
+    icon: icon('9aa4002a8b199d7b8c1444d6f0aec030.png'),
+    color: C.void,
+    kind: 'toggle',
+    dr: flat(0.7),
+  },
+  {
+    id: 'frost-armor',
+    cat: 'subclass',
+    name: 'Frost Armor',
+    element: 'stasis',
+    note: '1/7 of the maximum per stack; 6–7 need Whisper of Rime',
+    info: 'Layered Stasis matter that grants up to 50% damage resist at 7 stacks. Each stack grants 1/7 of the maximum: 7.14% per stack, or 35.7% at 5 stacks. Whisper of Rime raises the cap from 5 to 7 stacks.',
+    detail: 'Resist stacks lower the 7-stack maximum by 8% each (x1 = 42%, x4 = 18%). While Woven Mail is active the maximum is 30%, reduced by a further 2% per Resist stack. A Super lowers the maximum to 30% (not modelled by the sheet).',
+    icon: icon('888b77538272ec7d76647865c3631d1b.png'),
+    color: C.stasis,
+    kind: 'stacks',
+    stacks: { options: [1, 2, 3, 4, 5, 6, 7], initial: 5 },
+    affectedBy: ['resist', 'woven-mail'],
+    dr: (state, n) => {
+      const woven = Boolean(state['woven-mail']);
+      const r = effectiveResist(state);
+      const max = (woven ? 30 : 50) - (woven ? 2 : 8) * r;
+      return tidy(Math.max(0, (n * max) / 7) / 100);
     },
-    {
-      id: 'passive-aggressive', row: 26, cat: 'artifact', name: 'Passive Aggressive Guard',
-      note: 'While wielding a glaive',
-      info: 'Artifact perk: 50% damage resistance while wielding a glaive.',
-      icon: ICON + 'c2b8daf574576911a89ae85dccaf67d3.png', kind: 'toggle', dr: flat(0.5)
+  },
+  {
+    id: 'winters-shroud',
+    cat: 'subclass',
+    name: "Winter's Shroud",
+    element: 'stasis',
+    note: '4 s after dodging',
+    info: 'Dodging slows nearby targets and grants 50% damage resist against combatants for 4 seconds.',
+    icon: icon('edf787affb7089495610e8f8c770d323.png'),
+    color: C.stasis,
+    kind: 'toggle',
+    dr: flat(0.5),
+  },
+  {
+    id: 'flechette-storm',
+    cat: 'subclass',
+    name: 'Flechette Storm',
+    element: 'strand',
+    note: 'During the melee animation (non-melee damage)',
+    info: 'Flechette Storm grants 25% damage resist against non-melee damage while you are in the melee animation.',
+    icon: icon('106bf863f701bf09ac51fe023f477bb6.jpg'),
+    color: C.strand,
+    kind: 'toggle',
+    dr: flat(0.25),
+  },
+  {
+    id: 'sever',
+    cat: 'subclass',
+    name: 'Sever',
+    element: 'strand',
+    note: 'Severed combatants deal 40% less damage',
+    info: 'Severed combatants deal reduced outgoing damage, effectively granting 40% damage reduction against their attacks.',
+    icon: icon('DestinyDamageTypeDefinition_b2fe51a94f3533f97079dfa0d27a4096.png'),
+    color: C.strand,
+    kind: 'toggle',
+    dr: flat(0.4),
+  },
+  {
+    id: 'weavewalk',
+    cat: 'subclass',
+    name: 'Weavewalk',
+    element: 'strand',
+    note: 'Cannot interact or act while active',
+    info: 'Weavewalk grants 90% damage resistance against combatants and players while you are inside the weave. You cannot interact with the world while it is active.',
+    icon: icon('b736858e50cbf0ffcdfe9a2d3d70e839.jpg'),
+    color: C.strand,
+    kind: 'toggle',
+    dr: flat(0.9),
+  },
+  {
+    id: 'woven-mail',
+    cat: 'subclass',
+    name: 'Woven Mail',
+    element: 'strand',
+    note: '45% to non-precision damage',
+    info: 'Woven Mail grants 45% damage resist for 10 seconds. Precision hits and melee attacks from Guardians bypass it. It lowers Frost Armor’s maximum and drops Spark of Resistance to its 15% tier.',
+    icon: icon('4e86fbbeaf00f584a93e231dd2e36421.png'),
+    color: C.strand,
+    kind: 'toggle',
+    dr: flat(0.45),
+  },
+  {
+    id: 'facet-of-protection',
+    cat: 'subclass',
+    name: 'Facet of Protection',
+    element: 'prismatic',
+    note: 'Within 15 m of 3 enemies (2 s linger)',
+    info: 'Prismatic fragment: 15% damage resist while within 15 metres of 3 enemies, or 25% while Transcendent. Resist stacks lower it: x1 = 7.5% / 15%, x2+ = disabled.',
+    detail: 'The 25% value applies while Transcendent. It is not an extra stack on top of Transcendence in the sheet, but the two multiply like every other source.',
+    icon: icon('b6d90ee669fc1fef2e22ff95188be313.png'),
+    color: C.prismatic,
+    kind: 'toggle',
+    affectedBy: ['resist', 'transcendence'],
+    dr: (state) => {
+      const r = effectiveResist(state);
+      const transcendent = Boolean(state.transcendence);
+      if (!r) return transcendent ? 0.25 : 0.15;
+      return tidy(transcendent ? 0.25 - poly25(r) : 0.15 - poly15(r));
     },
+  },
+  {
+    id: 'transcendence',
+    cat: 'subclass',
+    name: 'Transcendence',
+    element: 'prismatic',
+    note: 'While Transcendent',
+    info: 'Transcendence grants increased ability regeneration, weapon damage and 20% damage resistance against combatants. It also raises Facet of Protection to 25%.',
+    icon: icon('4647800a51389db133279a8ccf87f8be.png'),
+    color: C.prismatic,
+    kind: 'toggle',
+    dr: flat(0.2),
+  },
 
-    /* ---------------------------------------------------------------- *
-     * Resist stacks
-     * ---------------------------------------------------------------- */
-    {
-      id: 'resist', row: 27, cat: 'resist', name: 'Resist',
-      note: 'Generic Resist x1-x4 buffs',
-      info: 'The generic "Resist" tiers shared by many abilities. Resist x1 = 10%, x2 = 25%, x3 = 40%, x4 = 50%. Resist stacks also lower the value of Spark of Resistance, Facet of Protection and Frost Armor.',
-      glyph: 'resist', kind: 'stacks',
-      stacks: { options: [1, 2, 3, 4], initial: 1 },
-      dr: function (s, n) { return tidy(resistPoly(n)); }
-    },
+  /* ------------------------------------------------------- Guards & blocking */
+  {
+    id: 'glaive-guard',
+    cat: 'guards',
+    name: 'Glaive Guard',
+    note: 'Frontal shield only',
+    info: 'Blocking with a glaive blocks 97.5% of damage that hits the shield.',
+    glyph: 'guard',
+    color: C.guard,
+    kind: 'toggle',
+    dr: flat(0.975),
+  },
+  {
+    id: 'praxic-guard',
+    cat: 'guards',
+    name: 'Praxic Blade Guard',
+    element: 'solar',
+    note: 'Frontal cone only',
+    info: 'While guarding, Praxic Blade grants 100% damage resistance against attacks inside its frontal cone.',
+    icon: icon('d63292c9248c5e3ae823605307140199.jpg'),
+    color: C.guard,
+    kind: 'toggle',
+    dr: flat(1),
+  },
+  {
+    id: 'sword-guard',
+    cat: 'guards',
+    name: 'Sword Guard',
+    note: 'Frontal shield only; scales with Guard Resistance',
+    info: 'Sword guard damage resistance scales with Guard Resistance from 82.5% at 0 to 95% at 100. Guard Resistance is internally the Stability stat, so Stability buffs such as Rally Barricade also increase it.',
+    glyph: 'sword',
+    color: C.guard,
+    kind: 'stacks',
+    stacks: { options: [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100], initial: 0, zeroActive: true, unit: 'stat' },
+    dr: (_state, n) => 0.825 + 0.00125 * n,
+  },
+  {
+    id: 'transmutation-sphere',
+    cat: 'guards',
+    name: 'Transmutation Sphere',
+    note: 'While guarding with a Transmutation Sphere',
+    info: 'Guarding with a Transmutation Sphere projects a draining field that grants 80% damage resistance along with knockback immunity.',
+    glyph: 'sphere',
+    color: C.guard,
+    kind: 'toggle',
+    dr: flat(0.8),
+  },
 
-    /* ---------------------------------------------------------------- *
-     * Subclass & abilities
-     * ---------------------------------------------------------------- */
-    {
-      id: 'barricade-cast', row: 9, cat: 'subclass', name: 'Barricade / Rift - Cast Animation',
-      note: 'Only during cast animation',
-      info: 'Barricade and Rift grant 20% damage reduction while the cast animation plays.',
-      icon: ICON + '44389de78b61efe84346a87ed55a5f80.jpg', kind: 'toggle', dr: flat(0.2)
-    },
-    {
-      id: 'barricade-splash', row: 10, cat: 'subclass', name: 'Barricade - Splash Damage Resist',
-      note: 'While behind barricade',
-      info: 'Standing behind a Barricade reduces splash damage by 80%.',
-      icon: ICON + '44389de78b61efe84346a87ed55a5f80.jpg', kind: 'toggle', dr: flat(0.8)
-    },
-    {
-      id: 'amplified', row: 28, cat: 'subclass', name: 'Amplified', element: 'arc',
-      note: 'Enemies become less accurate',
-      info: 'Amplified grants 15% damage resistance against combatants.',
-      icon: ICON + 'cc6ce294e996af1310981de31b45fcdd.png', kind: 'toggle', dr: flat(0.15)
-    },
-    {
-      id: 'flow-state', row: 29, cat: 'subclass', name: 'Flow State', element: 'arc',
-      note: 'Only during dodge animation',
-      info: 'Arc Hunter aspect: 66% damage resistance during the dodge animation.',
-      icon: ICON + '83c6b789cfbe88a92f1d247ebf4ff62f.jpg', kind: 'toggle', dr: flat(0.66)
-    },
-    {
-      id: 'juggernaut-enemy', row: 30, cat: 'subclass', name: 'Juggernaut Shield - Enemy DR', element: 'arc',
-      note: 'While Juggernaut shield is active',
-      info: 'The Juggernaut shield reduces combatant damage by 10%.',
-      icon: ICON + '046dc9f5d7a897b38d12a05ab837f5c7.jpg', kind: 'toggle', dr: flat(0.1)
-    },
-    {
-      id: 'juggernaut-splash', row: 31, cat: 'subclass', name: 'Juggernaut Shield - Splash DR', element: 'arc',
-      note: 'While Juggernaut shield is active',
-      info: 'The Juggernaut shield reduces splash damage by 60%.',
-      icon: ICON + '046dc9f5d7a897b38d12a05ab837f5c7.jpg', kind: 'toggle', dr: flat(0.6)
-    },
-    {
-      id: 'spark', row: 32, cat: 'subclass', name: 'Spark of Resistance', element: 'arc',
-      note: 'When near 3 enemies (2s linger)',
-      info: 'Arc fragment: 25% resistance while within 15 metres of 3+ combatants. It drops to 15% with Frost Armor or Woven Mail, and is reduced further by each Resist stack (x1 = 15%, x2+ = disabled).',
-      detail: 'Sheet rule: with Frost Armor and Woven Mail both active it uses the lower curve (7.5% at Resist x1, 0% at x2+); otherwise the higher curve (15% at x1, 0% at x2+).',
-      icon: ICON + 'd92e1a6770ebbb509ceda1c6ab545e43.jpg', kind: 'toggle',
-      affectedBy: ['resist', 'frost-armor', 'woven-mail'],
-      dr: function (s) {
-        var r = stacksIn(s, 'resist');
-        var fa = stacksIn(s, 'frost-armor') > 0;
-        var wm = !!s['woven-mail'];
-        if (!r) return (fa || wm) ? 0.15 : 0.25;
-        return tidy(fa && wm ? 0.15 - poly15(r) : 0.25 - poly25(r));
-      }
-    },
-    {
-      id: 'speed-booster', row: 33, cat: 'subclass', name: 'Speed Booster', element: 'arc',
-      note: 'While sprinting (2s linger)',
-      info: 'While Amplified, sprinting for 2.5 seconds grants Speed Booster: 15% damage resistance.',
-      glyph: 'wind', kind: 'toggle', dr: flat(0.15)
-    },
-    {
-      id: 'tempest-strike', row: 34, cat: 'subclass', name: 'Tempest Strike', element: 'arc',
-      note: 'Lingers for 4s after usage',
-      info: 'Arcstrider melee: 75% damage resistance for 4 seconds after use.',
-      icon: ICON + 'e216e32eaf026208ef4638f2f274e2dc.jpg', kind: 'toggle', dr: flat(0.75)
-    },
-    {
-      id: 'thunderclap', row: 35, cat: 'subclass', name: 'Thunderclap', element: 'arc',
-      note: 'Only during charge time animation',
-      info: 'Striker melee: 80% damage resistance while charging Thunderclap.',
-      icon: ICON + '45e77f67fbb1e12c36972cd923f7b9e0.jpg', kind: 'toggle', dr: flat(0.8)
-    },
-    {
-      id: 'consecration', row: 36, cat: 'subclass', name: 'Consecration', element: 'solar',
-      note: 'Only during animation',
-      info: 'Solar Titan aspect: 25% damage resistance during the animation.',
-      icon: ICON + '5c71b63e8b653cd63a2ae0d8a8c64979.jpg', kind: 'toggle', dr: flat(0.25)
-    },
-    {
-      id: 'golden-gun', row: 37, cat: 'subclass', name: 'Golden Gun', element: 'solar',
-      note: 'Base Golden Gun Super DR',
-      info: 'Golden Gun grants 60% damage resistance while it is active.',
-      icon: ICON + 'e19ebe4d56d6f95d582703f6b481813f.png', kind: 'toggle', dr: flat(0.6)
-    },
-    {
-      id: 'knock-em-down', row: 38, cat: 'subclass', name: "Golden Gun - Knock 'Em Down", element: 'solar',
-      note: 'Affects Golden Gun: Deadshot only',
-      info: 'Knock \'Em Down adds 15% damage resistance, but only to Deadshot Golden Gun.',
-      icon: ICON + '01a74478066a61232e0eb0d71d56d89c.jpg', kind: 'toggle', dr: flat(0.15)
-    },
-    {
-      id: 'song-of-flame', row: 39, cat: 'subclass', name: 'Song of Flame - (Allies)', element: 'solar',
-      note: 'When near a Song of Flame Warlock',
-      info: 'Allies near a Song of Flame Warlock gain 30% damage resistance.',
-      icon: ICON + 'ed2e5deb9b67c0120468ee136f98f2b2.png', kind: 'toggle', dr: flat(0.3)
-    },
-    {
-      id: 'well-of-radiance', row: 40, cat: 'subclass', name: 'Well of Radiance', element: 'solar',
-      note: 'While inside Well',
-      info: 'Standing inside a Well of Radiance grants 20% damage resistance.',
-      icon: ICON + 'a4647b0aac6c44819a83165fcff9e675.png', kind: 'toggle', dr: flat(0.2)
-    },
-    {
-      id: 'well-vs-bosses', row: 41, cat: 'subclass', name: 'Well of Radiance - (vs Bosses)', element: 'solar',
-      note: 'While inside Well (against Bosses)',
-      info: 'The extra damage resistance Well provides against bosses: 10%.',
-      icon: ICON + 'a4647b0aac6c44819a83165fcff9e675.png', kind: 'toggle', dr: flat(0.1)
-    },
-    {
-      id: 'armor-of-light', row: 42, cat: 'subclass', name: 'Armor of Light', element: 'void',
-      note: 'While standing inside bubble',
-      info: 'Ward of Dawn grants 40% damage resistance while you stand inside the bubble.',
-      glyph: 'bubble', kind: 'toggle', dr: flat(0.4)
-    },
-    {
-      id: 'unbreakable', row: 43, cat: 'subclass', name: 'Unbreakable', element: 'void',
-      note: 'Only on blocked damage',
-      info: 'The Void Shield blocks 95% of blocked damage.',
-      icon: ICON + '717e2702d16fb2175f81b54c2d62b7be.jpg', kind: 'toggle', dr: flat(0.95)
-    },
-    {
-      id: 'void-overshield', row: 44, cat: 'subclass', name: 'Void Overshield', element: 'void',
-      note: 'DR only affects Overshield',
-      info: 'A Void Overshield has 40 HP and takes 70% less damage. That resistance applies to the overshield only, so it is left out of the Health and Shield EHP numbers.',
-      icon: ICON + '9aa4002a8b199d7b8c1444d6f0aec030.png', kind: 'toggle', dr: flat(0.7)
-    },
-    {
-      id: 'frost-armor', row: 45, cat: 'subclass', name: 'Frost Armor', element: 'stasis',
-      note: 'Stasis Shard pickup; x5 base, x7 with Whisper of Rime',
-      info: 'Each stack grants 1/7 of the maximum 50% resistance (7.14% per stack). Resist stacks lower the 7-stack maximum by 8% each; Woven Mail lowers it to 30% (2% per Resist stack).',
-      detail: 'Without Whisper of Rime Frost Armor caps at 5 stacks (35.7%). With the fragment it reaches 7 stacks (50%). While a Super is active the cap drops to 30%, which the sheet does not model.',
-      icon: ICON + '888b77538272ec7d76647865c3631d1b.png', kind: 'stacks',
-      stacks: { options: [1, 2, 3, 4, 5, 6, 7], initial: 5, rimeCap: true },
-      affectedBy: ['resist', 'woven-mail'],
-      dr: function (s, n) {
-        var wm = !!s['woven-mail'];
-        var r = stacksIn(s, 'resist');
-        var max = (wm ? 30 : 50) - (wm ? 2 : 8) * r;
-        return tidy(Math.max(0, (n * max) / 7) / 100);
-      }
-    },
-    {
-      id: 'winters-shroud', row: 46, cat: 'subclass', name: "Winter's Shroud", element: 'stasis',
-      note: 'Lingers for 4s after dodge',
-      info: 'Dodging slows nearby combatants and grants 50% damage resistance for 4 seconds.',
-      icon: ICON + 'edf787affb7089495610e8f8c770d323.png', kind: 'toggle', dr: flat(0.5)
-    },
-    {
-      id: 'flechette-storm', row: 47, cat: 'subclass', name: 'Flechette Storm', element: 'strand',
-      note: 'Only during animation',
-      info: 'Strand Titan melee: 25% damage resistance during the animation.',
-      icon: ICON + '106bf863f701bf09ac51fe023f477bb6.jpg', kind: 'toggle', dr: flat(0.25)
-    },
-    {
-      id: 'sever', row: 48, cat: 'subclass', name: 'Sever', element: 'strand',
-      note: 'Enemy damage reduction',
-      info: 'Severed combatants deal 40% less outgoing damage.',
-      icon: ICON + 'DestinyDamageTypeDefinition_b2fe51a94f3533f97079dfa0d27a4096.png', kind: 'toggle', dr: flat(0.4)
-    },
-    {
-      id: 'weavewalk', row: 49, cat: 'subclass', name: 'Weavewalk', element: 'strand',
-      note: 'Cannot interact nor perform actions while active',
-      info: 'Weavewalk grants 90% damage resistance while you are inside the weave.',
-      icon: ICON + 'b736858e50cbf0ffcdfe9a2d3d70e839.jpg', kind: 'toggle', dr: flat(0.9)
-    },
-    {
-      id: 'woven-mail', row: 50, cat: 'subclass', name: 'Woven Mail', element: 'strand',
-      note: '45% resistance to non-precision damage',
-      info: 'Woven Mail grants 45% damage resistance. It also lowers Frost Armor\'s maximum and reduces Spark of Resistance to its 15% tier.',
-      icon: ICON + '4e86fbbeaf00f584a93e231dd2e36421.png', kind: 'toggle',
-      dr: flat(0.45)
-    },
-    {
-      id: 'facet-of-protection', row: 51, cat: 'subclass', name: 'Facet of Protection', element: 'prismatic',
-      note: 'When near 3 enemies',
-      info: 'Prismatic fragment: 15% resistance while within 15 metres of 3+ combatants, or 25% while Transcendent. Each Resist stack lowers it (x1 = 7.5% / 15%, x2+ = disabled).',
-      detail: 'Sheet rule: 15% minus the lower curve normally (7.5% at Resist x1, 0% at x2+), or 25% minus the higher curve while Transcendent (15% at x1, 0% at x2+).',
-      icon: ICON + 'b6d90ee669fc1fef2e22ff95188be313.png', kind: 'toggle',
-      affectedBy: ['resist', 'transcendence'],
-      dr: function (s) {
-        var r = stacksIn(s, 'resist');
-        var tr = !!s['transcendence'];
-        if (!r) return tr ? 0.25 : 0.15;
-        return tidy(tr ? 0.25 - poly25(r) : 0.15 - poly15(r));
-      }
-    },
-    {
-      id: 'transcendence', row: 52, cat: 'subclass', name: 'Transcendence', element: 'prismatic',
-      note: 'While Transcendent',
-      info: 'Transcendence grants 20% damage resistance. It also raises Facet of Protection to 25%.',
-      icon: ICON + '4647800a51389db133279a8ccf87f8be.png', kind: 'toggle',
-      dr: flat(0.2)
-    },
+  /* ---------------------------------------------------------- Origin traits */
+  {
+    id: 'land-tank',
+    cat: 'origin',
+    name: 'Land Tank',
+    note: 'Weapon kills; 5 s, 3 max stacks',
+    info: 'Kills with the weapon grant a stack of Land Tank: +10 Health stat and 5% damage resist against combatants per stack for 5 seconds, up to 3 stacks.',
+    icon: icon('9fe0aad515097193ec6371c25fb5b81d.png'),
+    color: C.origin,
+    kind: 'stacks',
+    stacks: { options: [1, 2, 3], initial: 1 },
+    dr: (_state, n) => (5 * n) / 100,
+  },
+  {
+    id: 'vanguards-determination',
+    cat: 'origin',
+    name: "Vanguard's Determination",
+    note: 'Weapon kill after a class ability (10–12.5 s)',
+    info: "A weapon kill within 20 seconds of using your class ability grants a stack of Vanguard's Determination for 10–12.5 seconds, up to 3 stacks: 2% / 4% / 6% damage resist.",
+    icon: icon('0eac4566f9f8eb2179d2734e886f958e.png'),
+    color: C.origin,
+    kind: 'stacks',
+    stacks: { options: [1, 2, 3], initial: 1 },
+    dr: (_state, n) => (2 * n) / 100,
+  },
 
-    /* ---------------------------------------------------------------- *
-     * Frontal guards
-     * ---------------------------------------------------------------- */
-    {
-      id: 'glaive-guard', row: 53, cat: 'guard', name: 'Glaive Guard',
-      note: 'Frontal shield only',
-      info: 'Blocking with a glaive blocks 97.5% of damage that hits the shield.',
-      glyph: 'guard', kind: 'toggle', dr: flat(0.975)
-    },
-    {
-      id: 'praxic-guard', row: 54, cat: 'guard', name: 'Praxic Blade Guard', element: 'solar',
-      note: 'DR only applied in a cone in front of player',
-      info: 'The Praxic Blade guard blocks 100% of damage inside its frontal cone.',
-      icon: ICON + 'd63292c9248c5e3ae823605307140199.jpg', kind: 'toggle', dr: flat(1)
-    },
-    {
-      id: 'sword-guard', row: 55, cat: 'guard', name: 'Sword Guard',
-      note: 'Frontal shield only; scales with Guard Resistance',
-      info: 'Sword guard resistance scales from 82.5% at 0 Guard Resistance to 95% at 100: 82.5 + 0.125 x stat.',
-      detail: 'Guard Resistance is internally the Stability stat, so Stability buffs (e.g. Rally Barricade) also increase it.',
-      glyph: 'sword', kind: 'stacks',
-      stacks: { options: [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100], initial: 0, zeroActive: true, unit: 'stat' },
-      dr: function (s, n) { return 0.825 + 0.00125 * n; }
-    },
-    {
-      id: 'transmutation-sphere', row: 61, cat: 'guard', name: 'Transmutation Sphere',
-      note: 'While blocking with Transmutation Sphere',
-      info: 'Blocking with a Transmutation Sphere reduces incoming damage by 80%.',
-      glyph: 'sphere', kind: 'toggle', dr: flat(0.8)
-    },
+  /* ----------------------------------------------------------- Exotic weapons */
+  {
+    id: 'arc-conductor',
+    cat: 'weapons',
+    name: 'Arc Conductor',
+    element: 'arc',
+    note: 'Arc damage only',
+    info: "Ergo Sum's Arc Conductor grants 50% damage resistance to Arc damage for 6 seconds after a powered heavy attack, and chains lightning to nearby targets.",
+    icon: icon('a4961c9b9db1aa3e14cc4953d497bbce.png'),
+    color: C.weapon,
+    kind: 'toggle',
+    dr: flat(0.5),
+  },
+  {
+    id: 'ravenous-beast',
+    cat: 'weapons',
+    name: 'Ravenous Beast',
+    element: 'solar',
+    note: 'Solar damage only',
+    info: "Unleashing Tarrabah's Ravenous Beast grants 50% Solar damage resistance for 8 seconds alongside its damage bonus.",
+    icon: icon('b948a2cbfdadce05ba0abfea7ccc61bc.png'),
+    color: C.weapon,
+    kind: 'toggle',
+    dr: flat(0.5),
+  },
+  {
+    id: 'soulfire-zeal',
+    cat: 'weapons',
+    name: 'Soulfire Zeal',
+    element: 'solar',
+    note: 'Within 15 m of a Soulfire crystal explosion (20 s)',
+    info: 'Being within 15 metres of a Soulfire crystal explosion grants 20% damage resistance for 20 seconds.',
+    glyph: 'flame',
+    color: C.weapon,
+    kind: 'toggle',
+    dr: flat(0.2),
+  },
+  {
+    id: 'wolfsbane-unyielding',
+    cat: 'weapons',
+    name: 'Wolfsbane — Unyielding Handle',
+    note: '2 light attack hits (5 s)',
+    info: 'Wolfsbane grants 15% damage resistance for 5 seconds after scoring 2 light attack hits within 3 seconds.',
+    icon: icon('ed978951c1296fb4e6a55e5de2706ed5.png'),
+    color: C.weapon,
+    kind: 'toggle',
+    dr: flat(0.15),
+  },
+  {
+    id: 'wolfsbane-rampagers',
+    cat: 'weapons',
+    name: "Wolfsbane — Rampager's Handle",
+    note: '3 light attack hits (5 s)',
+    info: 'Wolfsbane grants 20% damage resistance for 5 seconds after scoring 3 light attack hits within 3 seconds.',
+    icon: icon('7333a20bed143a7bf5f2063b1d0ad32b.png'),
+    color: C.weapon,
+    kind: 'toggle',
+    dr: flat(0.2),
+  },
+  {
+    id: 'wolfsbane-tenacious',
+    cat: 'weapons',
+    name: 'Wolfsbane — Tenacious Handle',
+    note: '4 light attack hits (5 s)',
+    info: 'Wolfsbane grants 25% damage resistance for 5 seconds after scoring 4 light attack hits within 3 seconds.',
+    icon: icon('8c9f90f8b2ccfcb94d919b66af976db7.png'),
+    color: C.weapon,
+    kind: 'toggle',
+    dr: flat(0.25),
+  },
 
-    /* ---------------------------------------------------------------- *
-     * Origin traits
-     * ---------------------------------------------------------------- */
-    {
-      id: 'land-tank', row: 56, cat: 'origin', name: 'Land Tank',
-      note: '10 bonus health stat per stack (5s linger)',
-      info: 'Kills with the weapon grant 5% damage resistance and +10 Health per stack, up to 3 stacks (5 seconds).',
-      icon: ICON + '9fe0aad515097193ec6371c25fb5b81d.png', kind: 'stacks',
-      stacks: { options: [1, 2, 3], initial: 1 }, dr: function (s, n) { return (5 * n) / 100; }
-    },
-    {
-      id: 'vanguards-vindication', row: 57, cat: 'origin', name: "Vanguard's Vindication",
-      note: 'Killing after casting class ability (10s/12.5s linger)',
-      info: 'Kills shortly after casting your class ability grant 2% damage resistance per stack, up to 3 stacks.',
-      icon: ICON + '0eac4566f9f8eb2179d2734e886f958e.png', kind: 'stacks',
-      stacks: { options: [1, 2, 3], initial: 1 }, dr: function (s, n) { return (2 * n) / 100; }
-    },
+  /* ------------------------------------------------------------- Armor sets */
+  {
+    id: 'aion-splash',
+    cat: 'sets',
+    name: 'AION Adapter 4 Set — Splash',
+    note: 'Splash damage after a missile / rocket / GL kill (16 s)',
+    info: 'Force Absorption: scoring a missile, Rocket Launcher or Grenade Launcher kill grants 20% splash damage resist and 60% explosive self-damage resist for 16 seconds.',
+    icon: icon('93c69df9a8c648602b10844524e8a0e6.png'),
+    color: C.set,
+    kind: 'toggle',
+    dr: flat(0.2),
+  },
+  {
+    id: 'aion-self',
+    cat: 'sets',
+    name: 'AION Adapter 4 Set — Self-Damage',
+    note: 'Explosive self-damage only',
+    info: 'Force Absorption reduces your own explosive self-damage by 60% for 16 seconds after a qualifying kill.',
+    icon: icon('93c69df9a8c648602b10844524e8a0e6.png'),
+    color: C.set,
+    kind: 'toggle',
+    dr: flat(0.6),
+  },
+  {
+    id: 'crotas-memory',
+    cat: 'sets',
+    name: "Crota's Memory 4 Set",
+    note: 'In combat for 12 / 24 s',
+    info: 'Power of the Son: staying in combat for 12 seconds grants x1 (15% damage resist against combatants), and 24 seconds grants x2 (25%).',
+    icon: icon('63000cbeef61981c3efe32992739789b.png'),
+    color: C.set,
+    kind: 'stacks',
+    stacks: { options: [1, 2], initial: 1 },
+    dr: (_state, n) => (10 * n + 5) / 100,
+  },
+  {
+    id: 'exodus-down',
+    cat: 'sets',
+    name: 'Exodus Down 4 Set',
+    note: '1–6 Armor Charge gained, lost or spent',
+    info: 'Repurposed Charge: gaining, losing or spending Armor Charge grants damage reduction for a short time, scaling with the amount: 13% / 21% / 29.5% / 31% / 33% / 35%.',
+    icon: icon('98a8854b4477cb8a722024a7015dcf89.png'),
+    color: C.set,
+    kind: 'stacks',
+    stacks: { options: [1, 2, 3, 4, 5, 6], initial: 1, unit: 'charge' },
+    dr: (_state, n) => [0.13, 0.21, 0.295, 0.31, 0.33, 0.35][n - 1],
+  },
+  {
+    id: 'iron-panoply',
+    cat: 'sets',
+    name: 'Iron Panoply 4 Set',
+    note: 'At critical health, within 10 m (7 s)',
+    info: 'Iron Conviction: when your shields break you gain 15% damage resist against combatants within 10 metres for 7 seconds. Final blows extend the effect.',
+    icon: icon('729f24f6efeca3f59162885c8eddbaf3.png'),
+    color: C.set,
+    kind: 'toggle',
+    dr: flat(0.15),
+  },
+  {
+    id: 'nezarecs-nightmare',
+    cat: 'sets',
+    name: "Nezarec's Nightmare 4 Set",
+    note: 'While Devour is active',
+    info: 'Dream-Devourer: performing an Elite+ finisher grants Devour. While Devour is active you gain 20% damage resist against combatants.',
+    icon: icon('7c6a982de9632a3a04dbe1c9a51fc150.png'),
+    color: C.set,
+    kind: 'toggle',
+    dr: flat(0.2),
+  },
+  {
+    id: 'promised',
+    cat: 'sets',
+    name: 'Promised 2 Piece',
+    note: 'Resist x2 after an Elite+ kill (12.5 s)',
+    info: 'Stable Resonance: defeating a powerful combatant grants 7% increased weapon damage and Resist x2 (25% damage resist) for 12.5 seconds. Resist sources do not stack with each other — the highest tier wins.',
+    icon: icon('f49ca4f83e2c2f9bc8b8fb331ccf58d7.png'),
+    color: C.set,
+    kind: 'toggle',
+    resistGrant: 2,
+  },
+  {
+    id: 'smoke-jumper',
+    cat: 'sets',
+    name: 'Smoke Jumper 2 Set',
+    note: 'Orb pickup (3 s, rapidly decaying)',
+    info: 'Ride Together, Die Together: picking up an Orb of Power grants a burst of damage resist that starts at 60% and decays rapidly over 3 seconds. The sheet models three tiers for the decay.',
+    icon: icon('e752466e7923c7137927722f38f18550.png'),
+    color: C.set,
+    kind: 'stacks',
+    stacks: { options: [1, 2, 3], initial: 1, unit: 'tier' },
+    dr: (_state, n) => 0.017778 * n ** 3 - 0.1244444 * n * n + 0.3466667 * n,
+  },
+  {
+    id: 'swordmaster',
+    cat: 'sets',
+    name: 'Swordmaster 4 Piece',
+    note: 'Resist x4 after blocking (3 s)',
+    info: 'Stesso Tempo: blocking damage with a glaive or sword grants Resist x4 (50% damage resist) for 3 seconds once you drop your guard. Resist sources do not stack with each other — the highest tier wins.',
+    icon: icon('837bdc2b437d0ed6da5d665b59af7ebc.png'),
+    color: C.set,
+    kind: 'toggle',
+    resistGrant: 4,
+  },
+  {
+    id: 'techeuns-regalia',
+    cat: 'sets',
+    name: "Techeun's Regalia 4 Set",
+    note: 'Stacks from damage, defeats and finishers (999 max)',
+    info: 'Truth to Power: damage, defeats and finishers build stacks that grant damage resist, up to 15% at 999 stacks. 250 = 3.75%, 500 = 7.5%, 750 = 10%.',
+    icon: icon('4449e9beedbec136551849b5a8802b35.png'),
+    color: C.set,
+    kind: 'stacks',
+    stacks: { options: [250, 500, 750, 999], initial: 250 },
+    dr: (_state, n) => (4.03218e-8 * n ** 3 - 0.0000704827 * n * n + 0.0502213 * n - 5.03017) / 100,
+  },
+  {
+    id: 'thunderhead',
+    cat: 'sets',
+    name: 'Thunderhead 2 Set',
+    note: 'Close range (<5 m); 1–10 stacks',
+    info: 'License to Thrill: using a grenade or triggering a missile origin trait grants a stack for 15 seconds, up to 10 stacks. It grants 12% damage resist against enemies within 5 metres at x1, +2% per stack, up to 30% at x10.',
+    icon: icon('41f83623b1974e71b4e008b6baeb6269.png'),
+    color: C.set,
+    kind: 'stacks',
+    stacks: { options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], initial: 1 },
+    dr: (_state, n) => (10 + n * 2) / 100,
+  },
+  {
+    id: 'yearning-echo',
+    cat: 'sets',
+    name: 'Yearning Echo 2 Set',
+    note: '5–25 stacks; DR caps at 25',
+    info: 'Untold Greed: picking up ammo, Orbs, Elemental pickups or destroying a Tangle grants a stack, up to 100. Damage resist caps at 25 stacks: x5 = 6%, x10 = 9%, x15 = 11%, x20 = 13%, x25 = 15%. Reaching critical health removes 5 stacks.',
+    icon: icon('e5e74b200fa0ca8c0a9edc63e62a4559.png'),
+    color: C.set,
+    kind: 'stacks',
+    stacks: { options: [5, 10, 15, 20, 25], initial: 5 },
+    dr: (_state, n) => (-0.0000666667 * n ** 4 + 0.00466667 * n ** 3 - 0.118333 * n * n + 1.68333 * n) / 100,
+  },
 
-    /* ---------------------------------------------------------------- *
-     * Exotic weapons
-     * ---------------------------------------------------------------- */
-    {
-      id: 'arc-conductor', row: 58, cat: 'weapons', name: 'Arc Conductor', element: 'arc',
-      note: 'Only reduces Arc damage taken',
-      info: 'Riskrunner\'s Arc Conductor reduces incoming Arc damage by 50%.',
-      icon: ICON + 'a4961c9b9db1aa3e14cc4953d497bbce.png', kind: 'toggle', dr: flat(0.5)
-    },
-    {
-      id: 'ravenous-beast', row: 59, cat: 'weapons', name: 'Ravenous Beast', element: 'solar',
-      note: 'Only reduces Solar damage taken',
-      info: 'Ticuu\'s Divination / solar exotic perk: 50% resistance against Solar damage.',
-      icon: ICON + 'b948a2cbfdadce05ba0abfea7ccc61bc.png', kind: 'toggle', dr: flat(0.5)
-    },
-    {
-      id: 'soulfire-zeal', row: 60, cat: 'weapons', name: 'Soulfire Zeal', element: 'solar',
-      note: 'Within 15m of a Soulfire crystal explosion (20s linger)',
-      info: 'Being within 15 metres of a Soulfire crystal explosion grants 20% damage resistance for 20 seconds.',
-      glyph: 'flame', kind: 'toggle', dr: flat(0.2)
-    },
-    {
-      id: 'wolfsbane-unyielding', row: 62, cat: 'weapons', name: 'Wolfsbane - Unyielding Handle',
-      note: 'After 2 light attack hits (5s linger)',
-      info: 'Wolfsbane: after 2 light attack hits, gain 15% damage resistance for 5 seconds.',
-      icon: ICON + 'ed978951c1296fb4e6a55e5de2706ed5.png', kind: 'toggle', dr: flat(0.15)
-    },
-    {
-      id: 'wolfsbane-rampagers', row: 63, cat: 'weapons', name: "Wolfsbane - Rampager's Handle",
-      note: 'After 3 light attack hits (5s linger)',
-      info: 'Wolfsbane: after 3 light attack hits, gain 20% damage resistance for 5 seconds.',
-      icon: ICON + '7333a20bed143a7bf5f2063b1d0ad32b.png', kind: 'toggle', dr: flat(0.2)
-    },
-    {
-      id: 'wolfsbane-tenacious', row: 64, cat: 'weapons', name: 'Wolfsbane - Tenacious Handle',
-      note: 'After 4 light attack hits (5s linger)',
-      info: 'Wolfsbane: after 4 light attack hits, gain 25% damage resistance for 5 seconds.',
-      icon: ICON + '8c9f90f8b2ccfcb94d919b66af976db7.png', kind: 'toggle', dr: flat(0.25)
-    },
+  /* ------------------------------------------------------------ Exotic armor */
+  {
+    id: 'acd0-feedback',
+    cat: 'exotics',
+    name: 'ACD/0 Feedback Fence',
+    note: 'Melee damage only; scales with Armor Charge',
+    info: 'Melee hits grant Armor Charge. While you have Armor Charge, you take less melee damage from combatants: 23.3% / 46.7% / 70% / 73.3% / 76.7% / 80% at 1–6 charges.',
+    icon: icon('d1bef80d66094bfc54384417aac74b04.jpg'),
+    color: C.exotic,
+    kind: 'stacks',
+    stacks: { options: [1, 2, 3, 4, 5, 6], initial: 1, unit: 'charge' },
+    dr: (_state, n) => [0.233, 0.467, 0.7, 0.733, 0.767, 0.8][n - 1],
+  },
+  {
+    id: 'blastwave-striders',
+    cat: 'exotics',
+    name: 'Blastwave Striders',
+    element: 'stasis',
+    note: 'Explosive self-damage only',
+    info: 'Blastwave Striders passively grant 75% damage resistance against explosive self-damage.',
+    icon: icon('2867edb179061ac96f92d4eed1ceffdb.jpg'),
+    color: C.exotic,
+    kind: 'toggle',
+    dr: flat(0.75),
+  },
+  {
+    id: 'contraverse-hold',
+    cat: 'exotics',
+    name: 'Contraverse Hold',
+    element: 'void',
+    note: 'While overcharging a Void grenade',
+    info: 'While overcharging a Void grenade with Chaos Accelerant, Contraverse Hold grants 20% damage resistance.',
+    icon: icon('b667fa414b7d70ed4fe8b34296c76cbb.jpg'),
+    color: C.exotic,
+    kind: 'toggle',
+    dr: flat(0.2),
+  },
+  {
+    id: 'gifted-conviction',
+    cat: 'exotics',
+    name: 'Gifted Conviction',
+    element: 'arc',
+    note: 'Resist x2–x4 after Jolting enemies (10 s)',
+    info: 'The Gift of Certainty: applying Jolt to enemies within 18 metres grants a Resist stack for 10 seconds, up to 3 times. The buff is Resist x2 / x3 / x4 (25% / 40% / 50%). Resist sources do not stack with each other — the highest tier wins.',
+    icon: icon('4365fd49261fb81d069d0db10acb9fd4.jpg'),
+    color: C.exotic,
+    kind: 'stacks',
+    stacks: { options: [2, 3, 4], initial: 2, unit: 'tier' },
+    resistGrant: true,
+  },
+  {
+    id: 'renewal-grasps',
+    cat: 'exotics',
+    name: 'Renewal Grasps (Duskfields)',
+    element: 'stasis',
+    note: 'Combatants inside your Duskfield',
+    info: 'Combatants inside your Duskfield deal less damage, effectively granting 50% damage reduction against their attacks.',
+    glyph: 'duskfield',
+    color: C.exotic,
+    kind: 'toggle',
+    dr: flat(0.5),
+  },
+  {
+    id: 'stomp-ee5',
+    cat: 'exotics',
+    name: 'St0mp-EE5',
+    note: 'While airborne',
+    info: 'St0mp-EE5 passively grants 30% damage resistance against combatants while airborne.',
+    icon: icon('24e61da37158d8c105650edb74ae2bac.jpg'),
+    color: C.exotic,
+    kind: 'toggle',
+    dr: flat(0.3),
+  },
+  {
+    id: 'sect-vigor-critical',
+    cat: 'exotics',
+    name: 'Sect of Vigor — Critical Health',
+    note: 'Allies at critical health within 10 m (1 s linger)',
+    info: 'Allies at critical health within 10 metres receive 25% damage resistance. The buff lingers for 1 second.',
+    icon: icon('c0b21d0520ccaf3db9f6d90d917723d6.jpg'),
+    color: C.exotic,
+    kind: 'toggle',
+    dr: flat(0.25),
+  },
+  {
+    id: 'sect-vigor-revive',
+    cat: 'exotics',
+    name: 'Sect of Vigor — Death / Revive',
+    note: 'Ally death 15 s, revive 10 s',
+    info: 'When an ally dies you gain 40% damage resistance for 15 seconds; reviving an ally grants 40% for 10 seconds.',
+    icon: icon('c0b21d0520ccaf3db9f6d90d917723d6.jpg'),
+    color: C.exotic,
+    kind: 'toggle',
+    dr: flat(0.4),
+  },
+  {
+    id: 'wings-of-sacred-dawn',
+    cat: 'exotics',
+    name: 'Wings of Sacred Dawn',
+    element: 'solar',
+    note: 'While airborne',
+    info: 'Wings of Sacred Dawn grants 15% damage resistance while airborne.',
+    icon: icon('97eadd6736bd5146bc28ff6d14bb2d8e.jpg'),
+    color: C.exotic,
+    kind: 'toggle',
+    dr: flat(0.15),
+  },
 
-    /* ---------------------------------------------------------------- *
-     * Set bonuses
-     * ---------------------------------------------------------------- */
-    {
-      id: 'aion-aoe', row: 65, cat: 'sets', name: 'AION Adapter 4 Set - AoE Resist',
-      note: 'Defeat with a micro-missile, rocket or GL shot (15s linger)',
-      info: 'A 4-piece AION Adapter bonus granting 20% AoE resistance after a qualifying defeat.',
-      glyph: 'set', kind: 'toggle', dr: flat(0.2)
-    },
-    {
-      id: 'aion-self', row: 66, cat: 'sets', name: 'AION Adapter 4 Set - Self Damage',
-      note: 'Explosive self-damage only',
-      info: '60% reduction to your own explosive self-damage.',
-      glyph: 'set', kind: 'toggle', dr: flat(0.6)
-    },
-    {
-      id: 'crotas-memory', row: 67, cat: 'sets', name: "Crota's Memory 4 Set",
-      note: 'While being in combat for a period of time',
-      info: 'Grants 5% plus 10% per stack while in combat, up to 2 stacks (15% / 25%).',
-      glyph: 'set', kind: 'stacks',
-      stacks: { options: [1, 2], initial: 1 }, dr: function (s, n) { return (10 * n + 5) / 100; }
-    },
-    {
-      id: 'exodus-x2', row: 68, cat: 'sets', name: 'Exodus Down 4 Set - x2',
-      note: 'Gaining, losing or spending 1 Armor Charge',
-      info: 'Exodus Down 4-piece scales with Armor Charge spent: x2 = 13%.',
-      glyph: 'set', kind: 'toggle', dr: flat(0.13)
-    },
-    {
-      id: 'exodus-x3', row: 69, cat: 'sets', name: 'Exodus Down 4 Set - x3',
-      note: 'Gaining, losing or spending 2 Armor Charges',
-      info: 'Exodus Down 4-piece: x3 = 21%.',
-      glyph: 'set', kind: 'toggle', dr: flat(0.21)
-    },
-    {
-      id: 'exodus-x4', row: 70, cat: 'sets', name: 'Exodus Down 4 Set - x4',
-      note: 'Gaining, losing or spending 3 Armor Charges',
-      info: 'Exodus Down 4-piece: x4 = 29.5%.',
-      glyph: 'set', kind: 'toggle', dr: flat(0.295)
-    },
-    {
-      id: 'exodus-x5', row: 71, cat: 'sets', name: 'Exodus Down 4 Set - x5',
-      note: 'Gaining, losing or spending 4 Armor Charges',
-      info: 'Exodus Down 4-piece: x5 = 31%.',
-      glyph: 'set', kind: 'toggle', dr: flat(0.31)
-    },
-    {
-      id: 'exodus-x6', row: 72, cat: 'sets', name: 'Exodus Down 4 Set - x6',
-      note: 'Gaining, losing or spending 5 Armor Charges',
-      info: 'Exodus Down 4-piece: x6 = 33%.',
-      glyph: 'set', kind: 'toggle', dr: flat(0.33)
-    },
-    {
-      id: 'exodus-x7', row: 73, cat: 'sets', name: 'Exodus Down 4 Set - x7',
-      note: 'Gaining, losing or spending 6 Armor Charges',
-      info: 'Exodus Down 4-piece: x7 = 35%.',
-      glyph: 'set', kind: 'toggle', dr: flat(0.35)
-    },
-    {
-      id: 'iron-panoply', row: 74, cat: 'sets', name: 'Iron Panoply 4 Set',
-      note: 'While shields are depleted; DR applies to enemies within 15m (7s linger)',
-      info: '15% damage resistance while shields are depleted against combatants within 15 metres.',
-      glyph: 'set', kind: 'toggle', dr: flat(0.15)
-    },
-    {
-      id: 'nezarecs-nightmare', row: 75, cat: 'sets', name: "Nezarec's Nightmare 4 Set",
-      note: 'While Devour is active',
-      info: '20% damage resistance while Devour is active.',
-      icon: ICON + '7c6a982de9632a3a04dbe1c9a51fc150.png', kind: 'toggle', dr: flat(0.2)
-    },
-    {
-      id: 'smoke-jumper', row: 76, cat: 'sets', name: 'Smoke Jumper 2 Set',
-      note: 'Upon Orb pickup (3s linger; DR scales down over time)',
-      info: 'Orb pickup grants 24% / 40% / 40% damage resistance for 3 seconds, fading over time.',
-      glyph: 'set', kind: 'stacks',
-      stacks: { options: [1, 2, 3], initial: 1 },
-      dr: function (s, n) { return 0.017778 * Math.pow(n, 3) - 0.1244444 * n * n + 0.3466667 * n; }
-    },
-    {
-      id: 'techeuns-regalia', row: 77, cat: 'sets', name: "Techeun's Regalia 4 Set",
-      note: 'Stacks from damage, defeats and finishers (999 max)',
-      info: 'Damage, defeats and finishers build stacks that grant a small amount of damage resistance.',
-      glyph: 'set', kind: 'stacks',
-      stacks: { options: [250, 500, 750, 999], initial: 250 },
-      dr: function (s, n) {
-        return (4.03218e-8 * Math.pow(n, 3) - 0.0000704827 * n * n + 0.0502213 * n - 5.03017) / 100;
-      }
-    },
-    {
-      id: 'thunderhead', row: 78, cat: 'sets', name: 'Thunderhead 2 Set',
-      note: 'Reduces damage from combatants within <5m (x3)',
-      info: 'Reduces incoming damage from combatants within 5 metres: 10% plus 2% per stack. In practice it caps at 3 stacks.',
-      glyph: 'set', kind: 'stacks',
-      stacks: { options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], initial: 1 },
-      dr: function (s, n) { return (10 + n * 2) / 100; }
-    },
-    {
-      id: 'yearning-echo', row: 79, cat: 'sets', name: 'Yearning Echo 2 Set',
-      note: 'DR caps at 25 stacks; lose 10 stacks at critical health',
-      info: 'Build stacks from damage to gain up to 15% damage resistance at 25 stacks.',
-      glyph: 'set', kind: 'stacks',
-      stacks: { options: [5, 10, 15, 20, 25], initial: 5 },
-      dr: function (s, n) {
-        return (-0.0000666667 * Math.pow(n, 4) + 0.00466667 * Math.pow(n, 3) -
-          0.118333 * n * n + 1.68333 * n) / 100;
-      }
-    },
+  /* ------------------------------------------------------- Activity & misc */
+  {
+    id: 'glass-cannon',
+    cat: 'activity',
+    name: 'Glass Cannon',
+    note: 'Bugged: reduces damage instead of increasing it',
+    info: 'Intended to make you take 50% more damage; currently it grants 50% damage resistance. Bugged, but unlikely to be patched.',
+    glyph: 'glass',
+    color: C.activity,
+    kind: 'toggle',
+    dr: flat(0.5),
+  },
+  {
+    id: 'grit',
+    cat: 'activity',
+    name: 'Grit',
+    note: 'Dying grants a stack (30 max)',
+    info: 'Each stack of Grit grants 3% damage resistance, up to 30 stacks (90%).',
+    glyph: 'grit',
+    color: C.activity,
+    kind: 'stacks',
+    stacks: { options: Array.from({ length: 30 }, (_, i) => i + 1), initial: 1 },
+    dr: (_state, n) => (3 * n) / 100,
+  },
+  {
+    id: 'shot-caller',
+    cat: 'activity',
+    name: 'Shot Caller',
+    note: '3 rapid precision hits (15 s)',
+    info: 'Three rapid precision hits grant 20% damage resistance for 15 seconds.',
+    glyph: 'caller',
+    color: C.activity,
+    kind: 'toggle',
+    dr: flat(0.2),
+  },
+  {
+    id: 'stunning-emotes',
+    cat: 'activity',
+    name: 'Stunning Emotes',
+    note: 'Getting 57 kills',
+    info: 'The sheet’s own joke entry: getting 57 kills grants 50% damage resistance.',
+    glyph: 'emote',
+    color: C.activity,
+    kind: 'toggle',
+    dr: flat(0.5),
+  },
+  {
+    id: 'taking-cover',
+    cat: 'activity',
+    name: 'Taking Cover',
+    note: 'Not taking damage is 100% DR',
+    info: 'The easter egg row: hide behind a rock and take no damage at all. Effective HP becomes infinite.',
+    glyph: 'cover',
+    color: C.activity,
+    kind: 'toggle',
+    dr: flat(1),
+  },
+];
 
-    /* ---------------------------------------------------------------- *
-     * Exotic armor
-     * ---------------------------------------------------------------- */
-    {
-      id: 'acd0-x1', row: 80, cat: 'armor', name: 'ACD/0 Feedback Fence - x1',
-      note: 'Melee damage only',
-      info: 'Melee hits build Reactive Armor; each stack reduces melee damage taken (23.3% / 46.7% / 70% ...).',
-      icon: ICON + 'd1bef80d66094bfc54384417aac74b04.jpg', kind: 'toggle', dr: flat(0.233)
-    },
-    {
-      id: 'acd0-x2', row: 81, cat: 'armor', name: 'ACD/0 Feedback Fence - x2',
-      note: 'Melee damage only',
-      info: 'ACD/0 Feedback Fence with 2 stacks: 46.7% melee resistance.',
-      icon: ICON + 'd1bef80d66094bfc54384417aac74b04.jpg', kind: 'toggle', dr: flat(0.467)
-    },
-    {
-      id: 'acd0-x3', row: 82, cat: 'armor', name: 'ACD/0 Feedback Fence - x3',
-      note: 'Melee damage only',
-      info: 'ACD/0 Feedback Fence with 3 stacks: 70% melee resistance.',
-      icon: ICON + 'd1bef80d66094bfc54384417aac74b04.jpg', kind: 'toggle', dr: flat(0.7)
-    },
-    {
-      id: 'acd0-x4', row: 83, cat: 'armor', name: 'ACD/0 Feedback Fence - x4',
-      note: 'Melee damage only',
-      info: 'ACD/0 Feedback Fence with 4 stacks: 73.3% melee resistance.',
-      icon: ICON + 'd1bef80d66094bfc54384417aac74b04.jpg', kind: 'toggle', dr: flat(0.733)
-    },
-    {
-      id: 'acd0-x5', row: 84, cat: 'armor', name: 'ACD/0 Feedback Fence - x5',
-      note: 'Melee damage only',
-      info: 'ACD/0 Feedback Fence with 5 stacks: 76.7% melee resistance.',
-      icon: ICON + 'd1bef80d66094bfc54384417aac74b04.jpg', kind: 'toggle', dr: flat(0.767)
-    },
-    {
-      id: 'acd0-x6', row: 85, cat: 'armor', name: 'ACD/0 Feedback Fence - x6',
-      note: 'Melee damage only',
-      info: 'ACD/0 Feedback Fence with 6 stacks: 80% melee resistance.',
-      icon: ICON + 'd1bef80d66094bfc54384417aac74b04.jpg', kind: 'toggle', dr: flat(0.8)
-    },
-    {
-      id: 'blastwave-striders', row: 86, cat: 'armor', name: 'Blastwave Striders', element: 'stasis',
-      note: 'Explosive self-damage only',
-      info: 'Reduces your own explosive self-damage by 75%.',
-      icon: ICON + '2867edb179061ac96f92d4eed1ceffdb.jpg', kind: 'toggle', dr: flat(0.75)
-    },
-    {
-      id: 'contraverse-hold', row: 87, cat: 'armor', name: 'Contraverse Hold',
-      note: 'While overcharging grenade',
-      info: 'Overcharging a Vortex grenade grants 20% damage resistance.',
-      icon: ICON + 'b667fa414b7d70ed4fe8b34296c76cbb.jpg', kind: 'toggle', dr: flat(0.2)
-    },
-    {
-      id: 'renewal-grasps', row: 88, cat: 'armor', name: 'Renewal Grasps - Duskfields', element: 'stasis',
-      note: 'Enemy damage reduction',
-      info: 'Combatants inside your Duskfield deal 50% less damage.',
-      glyph: 'duskfield', kind: 'toggle', dr: flat(0.5)
-    },
-    {
-      id: 'stomp-ee5', row: 89, cat: 'armor', name: 'St0mp-EE5',
-      note: 'While airborne',
-      info: 'St0mp-EE5 grants 30% damage resistance while airborne.',
-      icon: ICON + '24e61da37158d8c105650edb74ae2bac.jpg', kind: 'toggle', dr: flat(0.3)
-    },
-    {
-      id: 'sect-vigor-critical', row: 90, cat: 'armor', name: 'Sect of Vigor - Critical Health',
-      note: 'Applies to allies at critical health (1s linger)',
-      info: 'Allies at critical health gain 25% damage resistance.',
-      icon: ICON + 'c0b21d0520ccaf3db9f6d90d917723d6.jpg', kind: 'toggle', dr: flat(0.25)
-    },
-    {
-      id: 'sect-vigor-revive', row: 91, cat: 'armor', name: 'Sect of Vigor - Death / Revive',
-      note: 'Upon ally dying or being revived (15s/10s linger)',
-      info: 'When an ally dies or is revived you gain 40% damage resistance.',
-      icon: ICON + 'c0b21d0520ccaf3db9f6d90d917723d6.jpg', kind: 'toggle', dr: flat(0.4)
-    },
-    {
-      id: 'wings-of-sacred-dawn', row: 92, cat: 'armor', name: 'Wings of Sacred Dawn', element: 'solar',
-      note: 'While airborne',
-      info: 'Wings of Sacred Dawn grants 15% damage resistance while airborne.',
-      icon: ICON + '97eadd6736bd5146bc28ff6d14bb2d8e.jpg', kind: 'toggle', dr: flat(0.15)
-    },
+export const SOURCE_BY_ID = Object.fromEntries(SOURCES.map((source) => [source.id, source]));
 
-    /* ---------------------------------------------------------------- *
-     * Activity & misc
-     * ---------------------------------------------------------------- */
-    {
-      id: 'glass-cannon', row: 93, cat: 'activity', name: 'Glass Cannon',
-      note: 'Bugged: reduces 50% damage instead of increasing it',
-      info: 'Intended to make you take 50% more damage; currently it grants 50% damage resistance. Bugged, but unlikely to be patched.',
-      glyph: 'glass', kind: 'toggle', dr: flat(0.5)
-    },
-    {
-      id: 'grit', row: 94, cat: 'activity', name: 'Grit',
-      note: 'Dying grants a stack of Grit (30 max stacks)',
-      info: 'Each stack of Grit grants 3% damage resistance, up to 30 stacks (90%).',
-      glyph: 'grit', kind: 'stacks',
-      stacks: { options: Array.from({ length: 30 }, function (_, i) { return i + 1; }), initial: 1 },
-      dr: function (s, n) { return (3 * n) / 100; }
-    },
-    {
-      id: 'shot-caller', row: 95, cat: 'activity', name: 'Shot Caller',
-      note: '3 rapid precision hits (15s linger)',
-      info: 'Three rapid precision hits grant 20% damage resistance for 15 seconds.',
-      glyph: 'caller', kind: 'toggle', dr: flat(0.2)
-    },
-    {
-      id: 'stunning-emotes', row: 96, cat: 'activity', name: 'Stunning Emotes',
-      note: 'Getting 57 kills',
-      info: 'The sheet\'s own joke entry: getting 57 kills grants 50% damage resistance.',
-      glyph: 'emote', kind: 'toggle', dr: flat(0.5)
-    },
-    {
-      id: 'taking-cover', row: 97, cat: 'activity', name: 'Taking Cover',
-      note: "Who would've thought, not taking damage does give you 100% DR",
-      info: 'The easter egg row: hide behind a rock and take no damage at all. Effective HP becomes infinite.',
-      glyph: 'cover', kind: 'toggle', dr: flat(1)
+/* -------------------------------------------------------------------------- *
+ * State helpers
+ * -------------------------------------------------------------------------- */
+
+export const stacksIn = (state, id) => {
+  const value = state?.[id];
+  return typeof value === 'number' && Number.isFinite(value) ? value : value ? 1 : 0;
+};
+
+export const isActive = (source, state) => {
+  if (!state) return false;
+  // The Resist card is on whenever any source grants Resist, even if the
+  // manual stack selector is at zero.
+  if (source.id === 'resist') return effectiveResist(state) > 0;
+  if (source.kind === 'stacks') {
+    // Sword Guard is active at 0 Guard Resistance, so "off" is null there.
+    if (source.stacks.zeroActive) {
+      return typeof state[source.id] === 'number' && Number.isFinite(state[source.id]);
     }
-  ];
-
-  var SOURCE_BY_ID = {};
-  SOURCES.forEach(function (src) { SOURCE_BY_ID[src.id] = src; });
-
-  /* ------------------------------------------------------------------ *
-   * State helpers                                                       *
-   * ------------------------------------------------------------------ */
-
-  function stacksIn(state, id) {
-    var v = state ? state[id] : 0;
-    return typeof v === 'number' && isFinite(v) ? v : (v ? 1 : 0);
+    return stacksIn(state, source.id) > 0;
   }
+  return Boolean(state[source.id]);
+};
 
-  function isActive(source, state) {
-    if (!state) return false;
+/** Resist stacks a single source grants while active. */
+export const resistGranted = (source, state) => {
+  if (!source.resistGrant || !isActive(source, state)) return 0;
+  return source.kind === 'stacks' ? stacksIn(state, source.id) : source.resistGrant;
+};
+
+/**
+ * Resist sources do not stack with each other: the highest tier wins.
+ * Manual Resist stacks are included in the comparison.
+ */
+export const effectiveResist = (state) =>
+  SOURCES.reduce((max, source) => Math.max(max, resistGranted(source, state)), stacksIn(state, 'resist'));
+
+export const drOf = (source, state) => {
+  if (!isActive(source, state) || !source.dr) return 0;
+  return tidy(source.dr(state, stacksIn(state, source.id)));
+};
+
+/** The value a card shows, whether or not it is toggled on. */
+export const valueAt = (source, state, count) => {
+  if (!source.dr) return 0;
+  const n = count ?? stacksIn(state, source.id);
+  return tidy(source.dr(state, n));
+};
+
+export const defaults = () => {
+  const state = {};
+  for (const source of SOURCES) {
+    if (source.kind === 'stacks') state[source.id] = source.stacks.zeroActive ? null : 0;
+    else state[source.id] = false;
+  }
+  return state;
+};
+
+export const sanitizeState = (raw) => {
+  const state = defaults();
+  if (!raw || typeof raw !== 'object') return state;
+
+  for (const source of SOURCES) {
+    const value = raw[source.id];
     if (source.kind === 'stacks') {
-      // Sword Guard is active at 0 Guard Resistance, so "off" is null there.
-      if (source.stacks.zeroActive) {
-        return typeof state[source.id] === 'number' && isFinite(state[source.id]);
-      }
-      return stacksIn(state, source.id) > 0;
+      if (value === null || value === undefined || value === false || value === '') continue;
+      const n = Number(value);
+      if (!Number.isFinite(n) || (!source.stacks.zeroActive && n <= 0)) continue;
+      state[source.id] = source.stacks.options.reduce(
+        (best, option) => (Math.abs(option - n) < Math.abs(best - n) ? option : best),
+        source.stacks.options[0],
+      );
+    } else if (value === true || value === 1 || value === '1' || value === 'true') {
+      state[source.id] = true;
     }
-    return !!state[source.id];
   }
 
-  function drOf(source, state) {
-    if (!isActive(source, state)) return 0;
-    return tidy(source.dr(state, stacksIn(state, source.id)));
+  return state;
+};
+
+/* -------------------------------------------------------------------------- *
+ * Calculation
+ * -------------------------------------------------------------------------- */
+
+// The sheet leaves Void Overshield out of Health EHP and both Void Overshield
+// and Critical Health out of Shield EHP.
+const EHP_EXCLUDE = {
+  health: new Set(['void-overshield']),
+  shields: new Set(['void-overshield', 'critical-health']),
+  overshield: new Set(),
+};
+
+const productOf = (rows, exclude) => {
+  let product = 1;
+  for (const row of rows) {
+    if (!row.active || exclude.has(row.id)) continue;
+    product *= 1 - row.dr;
   }
+  return product;
+};
 
-  // The value a card shows, whether or not it is toggled on.
-  function valueAt(source, state, count) {
-    var n = count == null ? stacksIn(state, source.id) : count;
-    return tidy(source.dr(state, n));
-  }
+const divide = (hp, product) => (product === 0 ? Infinity : hp / product);
 
-  function defaults() {
-    var state = {};
-    SOURCES.forEach(function (src) {
-      if (src.kind !== 'stacks') state[src.id] = false;
-      else state[src.id] = src.stacks.zeroActive ? null : 0;
-    });
-    state.whisperOfRime = false;
-    return state;
-  }
+export const compute = (state) => {
+  const rows = SOURCES.map((source) => ({
+    id: source.id,
+    source,
+    active: isActive(source, state),
+    dr: drOf(source, state),
+  }));
 
-  function sanitizeState(raw) {
-    var state = defaults();
-    if (!raw || typeof raw !== 'object') return state;
-    SOURCES.forEach(function (src) {
-      var v = raw[src.id];
-      if (src.kind === 'stacks') {
-        if (v === null || v === undefined || v === false || v === '') return;
-        var n = Number(v);
-        if (!isFinite(n) || (!src.stacks.zeroActive && n <= 0)) return;
-        var opts = src.stacks.options;
-        var best = opts[0];
-        var bestDist = Infinity;
-        opts.forEach(function (o) {
-          var d = Math.abs(o - n);
-          if (d < bestDist) { bestDist = d; best = o; }
-        });
-        state[src.id] = best;
-      } else if (v === true || v === 1 || v === '1' || v === 'true') {
-        state[src.id] = true;
-      }
-    });
-    state.whisperOfRime = raw.whisperOfRime === true || raw.whisperOfRime === 1 || raw.whisperOfRime === 'true';
-    return state;
-  }
+  const multiplier = productOf(rows, EHP_EXCLUDE.overshield);
+  const totalDR = tidy(1 - multiplier);
+  const health = divide(70, productOf(rows, EHP_EXCLUDE.health));
+  const shields = divide(130, productOf(rows, EHP_EXCLUDE.shields));
+  const overshieldActive = rows.some((row) => row.id === 'void-overshield' && row.active);
+  const overshield = overshieldActive ? divide(40, productOf(rows, EHP_EXCLUDE.overshield)) : 0;
+  const total = health + shields + overshield;
 
-  /* ------------------------------------------------------------------ *
-   * Calculation                                                         *
-   * ------------------------------------------------------------------ */
-
-  // Rows the sheet leaves out of the Health (A4) and Shield (D4) pools.
-  // The sheet also excludes Taking Cover, but that only hides the div/0 it
-  // would cause; keeping it in makes 100% DR report infinite EHP.
-  var EHP_EXCLUDE = {
-    health: ['void-overshield'],
-    shields: ['void-overshield', 'critical-health'],
-    overshield: []
-  };
-
-  function productOf(rows, exclude) {
-    var product = 1;
-    for (var i = 0; i < rows.length; i++) {
-      var row = rows[i];
-      if (!row.active || exclude.indexOf(row.id) !== -1) continue;
-      product *= 1 - row.dr;
-    }
-    return product;
-  }
-
-  function divide(hp, product) {
-    if (product === 0) return Infinity;
-    return hp / product;
-  }
-
-  function compute(state) {
-    var rows = SOURCES.map(function (src) {
-      return { id: src.id, source: src, active: isActive(src, state), dr: drOf(src, state) };
-    });
-
-    var multiplier = productOf(rows, []);
-    var totalDR = tidy(1 - multiplier);
-
-    var health = divide(70, productOf(rows, EHP_EXCLUDE.health));
-    var shields = divide(130, productOf(rows, EHP_EXCLUDE.shields));
-    var overshieldActive = rows.some(function (r) { return r.id === 'void-overshield' && r.active; });
-    var overshield = overshieldActive
-      ? divide(40, productOf(rows, EHP_EXCLUDE.overshield))
-      : 0;
-    var total = health + shields + overshield;
-
-    var values = {};
-    var activeCount = 0;
-    rows.forEach(function (row) {
-      if (row.active) {
-        values[row.id] = row.dr;
-        activeCount += 1;
-      }
-    });
-
-    return {
-      rows: rows,
-      values: values,
-      activeCount: activeCount,
-      totalDR: totalDR,
-      multiplier: multiplier,
-      ehp: { health: health, shields: shields, overshield: overshield, total: total }
-    };
+  const values = {};
+  let activeCount = 0;
+  for (const row of rows) {
+    if (!row.active) continue;
+    values[row.id] = row.dr;
+    activeCount += 1;
   }
 
   return {
-    ICON: ICON,
-    CATEGORIES: CATEGORIES,
-    SOURCES: SOURCES,
-    SOURCE_BY_ID: SOURCE_BY_ID,
-    defaults: defaults,
-    sanitizeState: sanitizeState,
-    isActive: isActive,
-    stacksIn: stacksIn,
-    drOf: drOf,
-    valueAt: valueAt,
-    compute: compute,
-    formulas: { modPoly: modPoly, resistPoly: resistPoly, poly25: poly25, poly15: poly15 }
+    rows,
+    values,
+    activeCount,
+    totalDR,
+    multiplier,
+    ehp: { health, shields, overshield, total },
   };
-});
+};
+
+/* -------------------------------------------------------------------------- *
+ * Compact share tokens
+ *
+ * Sparse: 1s<source index base36>[-<option index base36>].[next source]...
+ * Dense:  1d<base64url bitfield> — one active bit per source, followed by the
+ *         option index bits for active stack sources. Bits are written LSB
+ *         first, so trailing zero padding is harmless.
+ * -------------------------------------------------------------------------- */
+
+const bitWidth = (count) => Math.max(1, Math.ceil(Math.log2(count)));
+
+const activeEntries = (state) => {
+  const entries = [];
+  SOURCES.forEach((source, index) => {
+    if (!isActive(source, state)) return;
+    const option = source.kind === 'stacks'
+      ? Math.max(0, source.stacks.options.indexOf(stacksIn(state, source.id)))
+      : null;
+    entries.push([index, option]);
+  });
+  return entries;
+};
+
+const toBase64Url = (big) => {
+  if (big === 0n) return '';
+  let hex = big.toString(16);
+  if (hex.length % 2) hex = `0${hex}`;
+  let binary = '';
+  for (let i = 0; i < hex.length; i += 2) binary += String.fromCharCode(parseInt(hex.slice(i, i + 2), 16));
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
+
+const fromBase64Url = (token) => {
+  let base64 = token.replace(/-/g, '+').replace(/_/g, '/');
+  while (base64.length % 4) base64 += '=';
+  const binary = atob(base64);
+  let big = 0n;
+  for (let i = 0; i < binary.length; i += 1) big = (big << 8n) | BigInt(binary.charCodeAt(i));
+  return big;
+};
+
+const encodeSparse = (entries) => entries
+  .map(([index, option]) => (option == null ? index.toString(36) : `${index.toString(36)}-${option.toString(36)}`))
+  .join('.');
+
+const encodeDense = (state) => {
+  let bits = 0n;
+  let position = 0n;
+  for (const source of SOURCES) {
+    const active = isActive(source, state);
+    if (active) bits |= 1n << position;
+    position += 1n;
+    if (!active || source.kind !== 'stacks') continue;
+    const option = Math.max(0, source.stacks.options.indexOf(stacksIn(state, source.id)));
+    const width = BigInt(bitWidth(source.stacks.options.length));
+    bits |= BigInt(option) << position;
+    position += width;
+  }
+  return toBase64Url(bits);
+};
+
+const decodeSparse = (payload) => {
+  const state = defaults();
+  if (!payload) return state;
+  for (const entry of payload.split('.')) {
+    if (!entry) continue;
+    const [rawIndex, rawOption] = entry.split('-');
+    const source = SOURCES[parseInt(rawIndex, 36)];
+    if (!source) continue;
+    if (source.kind === 'stacks') {
+      const option = rawOption == null ? 0 : parseInt(rawOption, 36);
+      state[source.id] = source.stacks.options[Math.min(option, source.stacks.options.length - 1)];
+    } else {
+      state[source.id] = true;
+    }
+  }
+  return state;
+};
+
+const decodeDense = (payload) => {
+  const state = defaults();
+  if (!payload) return state;
+  const bits = fromBase64Url(payload);
+  let position = 0n;
+  for (const source of SOURCES) {
+    const active = ((bits >> position) & 1n) === 1n;
+    position += 1n;
+    if (!active) continue;
+    if (source.kind === 'stacks') {
+      const width = BigInt(bitWidth(source.stacks.options.length));
+      const option = Number((bits >> position) & ((1n << width) - 1n));
+      state[source.id] = source.stacks.options[Math.min(option, source.stacks.options.length - 1)];
+      position += width;
+    } else {
+      state[source.id] = true;
+    }
+  }
+  return state;
+};
+
+/** Encode the active state as the shortest of the two token formats. */
+export const encodeShare = (state) => {
+  const entries = activeEntries(state);
+  if (!entries.length) return '';
+  const sparse = `1s${encodeSparse(entries)}`;
+  const dense = `1d${encodeDense(state)}`;
+  return dense.length <= sparse.length ? dense : sparse;
+};
+
+/** Decode a compact token, or a legacy JSON-base64 token. Null when invalid. */
+export const decodeShare = (token) => {
+  if (!token) return defaults();
+  if (token.startsWith('1s')) return sanitizeState(decodeSparse(token.slice(2)));
+  if (token.startsWith('1d')) return sanitizeState(decodeDense(token.slice(2)));
+
+  try {
+    const base64 = token.replace(/-/g, '+').replace(/_/g, '/');
+    const payload = JSON.parse(atob(base64));
+    if (payload?.s) return sanitizeState(payload.s);
+  } catch {
+    // Not a legacy token.
+  }
+  return null;
+};
+
+export const formulas = { modPoly, resistPoly, poly25, poly15 };

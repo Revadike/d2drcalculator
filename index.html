@@ -3,14 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Destiny 2 Damage Resist Calculator</title>
-  <meta name="description" content="A user-friendly Destiny 2 PvE damage resistance calculator: stack mods, fragments, Frost Armor, Woven Mail and more, with live damage reduction and effective HP. Based on the community Damage Resist Calculator spreadsheet.">
+  <title>Damage Resist Calculator</title>
+  <meta name="description" content="A user-friendly Destiny 2 PvE damage resistance calculator: stack mods, fragments, Frost Armor, Woven Mail and more, with live damage reduction and effective HP.">
+  <meta name="author" content="Revadike">
   <meta name="theme-color" content="#07080d">
   <meta name="color-scheme" content="dark light">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="modulepreload" href="assets/sources.js">
   <link rel="stylesheet" href="assets/styles.css">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Destiny 2 Damage Resist Calculator">
+  <meta property="og:title" content="Damage Resist Calculator">
   <meta property="og:description" content="Stack every source of PvE damage resistance and see your live DR and effective HP.">
   <meta property="og:url" content="https://revadike.github.io/d2drcalculator/">
 </head>
@@ -19,18 +21,18 @@
 
   <header class="topbar">
     <div class="topbar__inner">
-      <a class="brand" href="./">
+      <div class="brand">
         <span class="brand__mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 2.8 19.2 6v5.6c0 4.6-3 8.2-7.2 10.6-4.2-2.4-7.2-6-7.2-10.6V6z"/>
             <path d="M12 7.2v7.6M9 10.4h6"/>
           </svg>
         </span>
         <span class="brand__text">
-          <span class="brand__title">Damage Resist</span>
-          <span class="brand__sub">Destiny 2 · PvE calculator</span>
+          <span class="brand__title">Damage Resist Calculator</span>
+          <a class="brand__sub" href="https://github.com/Revadike" target="_blank" rel="noopener">By Revadike</a>
         </span>
-      </a>
+      </div>
 
       <nav class="topnav" aria-label="External links">
         <a href="https://docs.google.com/spreadsheets/d/12MW36h6eL8hmvYe5OcKPjadXVRcJvJuPKFgGOv3-4po/edit" target="_blank" rel="noopener" title="Original spreadsheet by Kaio But Stupid">Original sheet</a>
@@ -44,9 +46,8 @@
   </header>
 
   <main class="layout">
-    <aside class="results" aria-labelledby="resultsTitle">
-      <div class="results__head">
-        <h2 id="resultsTitle">Live results</h2>
+    <aside class="results" aria-label="Results">
+      <div class="results__head results__head--end">
         <span class="pill" id="activeCount">no sources active</span>
       </div>
 
@@ -98,7 +99,7 @@
       </div>
 
       <p class="results__note">
-        Every active source multiplies together, exactly like the spreadsheet:
+        Every active source multiplies together:
         <span class="mono">damage × (1 − DR₁) × (1 − DR₂) …</span>
         Void Overshield DR is included in the total, but only protects the overshield itself.
       </p>
@@ -115,14 +116,13 @@
           <h2 id="sourcesTitle">Damage resist sources</h2>
           <p class="browser__sub">PvE only. Toggle a source or pick its stacks. Values update live, including sources that react to each other.</p>
         </div>
-        <span class="pill pill--ghost" id="resultCount">89 sources</span>
+        <span class="pill pill--ghost" id="resultCount">81 sources</span>
       </div>
 
       <div class="toolbar">
         <label class="search" for="search">
           <span class="search__glyph" data-glyph="search" aria-hidden="true"></span>
           <input id="search" type="search" placeholder="Search sources, notes or categories…" autocomplete="off" spellcheck="false">
-          <kbd class="search__kbd" aria-hidden="true">/</kbd>
         </label>
         <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
       </div>
@@ -138,11 +138,11 @@
         <h3>Credits</h3>
         <p>
           Built on the <a href="https://docs.google.com/spreadsheets/d/12MW36h6eL8hmvYe5OcKPjadXVRcJvJuPKFgGOv3-4po/edit" target="_blank" rel="noopener">Destiny 2 Damage Resist Calculator</a>
-          spreadsheet by <strong>Kaio But Stupid</strong> — all values, stacking rules and interactions are taken from it
+          spreadsheet by <strong>Kaio But Stupid</strong> — the values, stacking rules and interactions started there
           (updated for <em>Monuments of Triumph</em>).
         </p>
         <p>
-          Source data comes from the <a href="https://docs.google.com/spreadsheets/d/1WaxvbLx7UoSZaBqdFr1u32F2uWVLo-CJunJB4nlGUE4/edit" target="_blank" rel="noopener">Destiny Data Compendium</a>.
+          Reference data comes from the <a href="https://docs.google.com/spreadsheets/d/1WaxvbLx7UoSZaBqdFr1u32F2uWVLo-CJunJB4nlGUE4/edit" target="_blank" rel="noopener">Destiny Data Compendium</a>.
           Item icons are served from bungie.net.
         </p>
       </section>
@@ -153,8 +153,8 @@
           <span class="mono">∏ (1 − DR)</span>. That is why 50% + 50% is 75%, not 100%.
         </p>
         <p>
-          Resist stacks, Frost Armor, Woven Mail, Transcendence, Spark of Resistance and Facet of Protection
-          are not independent: the sheet's interaction rules are applied and flagged on the affected cards.
+          Resist sources do not stack with each other — the highest tier wins. Frost Armor, Woven Mail,
+          Transcendence, Spark of Resistance and Facet of Protection react to each other and are flagged on the affected cards.
         </p>
       </section>
       <section>
@@ -165,7 +165,7 @@
         </p>
         <p>
           Frost Armor uses the compendium's per-stack math (1/7 of the maximum per stack), which matches the
-          sheet at 7 stacks. Maximum stacks are 5, or 7 with Whisper of Rime.
+          sheet at 7 stacks. Six and seven stacks require Whisper of Rime.
         </p>
       </section>
     </div>
@@ -200,7 +200,6 @@
     <p class="noscript">This calculator needs JavaScript enabled.</p>
   </noscript>
 
-  <script src="assets/sources.js"></script>
-  <script src="assets/app.js"></script>
+  <script type="module" src="assets/app.js"></script>
 </body>
 </html>
