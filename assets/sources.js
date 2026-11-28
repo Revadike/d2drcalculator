@@ -418,18 +418,19 @@ export const SOURCES = [
     name: 'Spark of Resistance',
     element: 'arc',
     note: 'Within 15 m of 3 enemies (2 s linger)',
-    info: 'Arc fragment: up to 25% damage resist while within 15 metres of at least 3 enemies. It drops to 15% with Frost Armor or Woven Mail, and Resist stacks lower it further: x1 = 15%, x2+ = disabled.',
-    detail: 'With both Frost Armor and Woven Mail active the lower curve applies (7.5% at Resist x1); otherwise the higher curve applies (15% at Resist x1). Disabled in a Super Ability.',
+    info: 'Arc fragment: up to 25% damage resist while within 15 metres of at least 3 enemies. Resist x1 lowers it to 15% and x2+ disables it. With Frost Armor or Woven Mail the baseline drops to 15%, and Resist x1 to 7.5%. Disabled in a Super Ability.',
+    detail: 'Either Frost Armor or Woven Mail is enough to use the reduced curve.',
     icon: icon('d92e1a6770ebbb509ceda1c6ab545e43.jpg'),
     color: C.arc,
     kind: 'toggle',
     affectedBy: ['resist', 'frost-armor', 'woven-mail'],
+    disabledInSuper: true,
     dr: (state) => {
+      if (superActive(state)) return 0;
       const r = effectiveResist(state);
-      const frost = stacksIn(state, 'frost-armor') > 0;
-      const woven = Boolean(state['woven-mail']);
-      if (!r) return frost || woven ? 0.15 : 0.25;
-      return tidy(frost && woven ? 0.15 - poly15(r) : 0.25 - poly25(r));
+      const weakened = stacksIn(state, 'frost-armor') > 0 || Boolean(state['woven-mail']);
+      if (!r) return weakened ? 0.15 : 0.25;
+      return tidy(weakened ? 0.15 - poly15(r) : 0.25 - poly25(r));
     },
   },
   {
@@ -617,13 +618,15 @@ export const SOURCES = [
     name: 'Facet of Protection',
     element: 'prismatic',
     note: 'Within 15 m of 3 enemies (2 s linger)',
-    info: 'Prismatic fragment: 15% damage resist while within 15 metres of 3 enemies, or 25% while Transcendent. Resist stacks lower it: x1 = 7.5% / 15%, x2+ = disabled.',
+    info: 'Prismatic fragment: 15% damage resist while within 15 metres of 3 enemies, or 25% while Transcendent. Resist stacks lower it: x1 = 7.5% / 15%, x2+ = disabled. Disabled in a Super Ability.',
     detail: 'The 25% value applies while Transcendent. It is not an extra stack on top of Transcendence in the sheet, but the two multiply like every other source.',
     icon: icon('b6d90ee669fc1fef2e22ff95188be313.png'),
     color: C.prismatic,
     kind: 'toggle',
     affectedBy: ['resist', 'transcendence'],
+    disabledInSuper: true,
     dr: (state) => {
+      if (superActive(state)) return 0;
       const r = effectiveResist(state);
       const transcendent = Boolean(state.transcendence);
       if (!r) return transcendent ? 0.25 : 0.15;

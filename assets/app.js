@@ -466,7 +466,10 @@ const updateCard = (source) => {
   });
 
   let chip = '';
-  if (removedBySuper(source)) chip = `Removed by <strong>${esc(superName())}</strong>`;
+  if (removedBySuper(source)) {
+    const verb = source.id === 'woven-mail' ? 'Removed' : 'Disabled';
+    chip = `${verb} by <strong>${esc(superName())}</strong>`;
+  }
   else if (source.id === 'resist') chip = resistChip();
   else if (source.resistGrant) chip = providerChip(source);
   else chip = interactionText(source);
@@ -479,9 +482,11 @@ const superName = () => {
   return active ? active.name : 'a Super';
 };
 
-/** Woven Mail is the one known buff that a Super removes outright. */
+/** Woven Mail is removed by a Super; the surround fragments are disabled by one. */
 const removedBySuper = (source) =>
-  source.id === 'woven-mail' && isActive(source, state) && superActive(state);
+  (source.id === 'woven-mail' || source.disabledInSuper)
+  && isActive(source, state)
+  && superActive(state);
 
 const updateGroup = (category) => {
   const group = groupRefs[category.id];
