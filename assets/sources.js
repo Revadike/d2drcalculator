@@ -1208,7 +1208,13 @@ export const SOURCES = [
     icon: icon('fd2ab299fe25b09697aaa7d46f2ed540.png'),
     color: C.guard,
     kind: 'stacks',
-    stacks: { options: [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100], initial: 0, zeroActive: true, unit: 'stat' },
+    stacks: {
+      options: [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100],
+      initial: 0,
+      zeroActive: true,
+      unit: 'stat',
+      input: { min: 0, max: 100, step: 1, label: 'Guard stat' },
+    },
     dr: (_state, n) => 0.825 + 0.00125 * n,
   },
   {
