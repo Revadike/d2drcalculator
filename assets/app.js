@@ -515,7 +515,7 @@ const updateCard = (source) => {
   }
   else if (source.id === 'resist') chip = resistChip();
   else if (source.resistGrant) chip = providerChip(source);
-  else if (modLocked(source)) chip = `Locked — <strong>${MOD_CAP} mods</strong> equipped`;
+  else if (modLocked(source)) chip = `Locked (<strong>${MOD_CAP} mods</strong> equipped)`;
   else if (supersededElementalMod(source)) {
     const best = supersededElementalMod(source);
     chip = best.value > valueAt(source, state)
@@ -771,7 +771,7 @@ const fallbackCopy = (text) => {
 const copyLink = () => {
   syncUrlNow();
   const text = window.location.href;
-  const done = (ok) => toast(ok ? 'Link copied to clipboard' : 'Copy failed — use the address bar');
+  const done = (ok) => toast(ok ? 'Link copied to clipboard' : 'Copy failed. You can use the address bar.');
   if (navigator.clipboard?.writeText) {
     navigator.clipboard.writeText(text).then(() => done(true), () => done(fallbackCopy(text)));
   } else {
