@@ -14,8 +14,9 @@ import {
   modRoom,
   overshieldHP,
   resistGranted,
-  shieldHP,
+  shieldBonusFor,
   stacksIn,
+  statLabel,
   stateKey,
   superActive,
   valueAt,
@@ -244,6 +245,25 @@ const stackOption = (source, option) => {
   return (index >= 0 ? source.stacks.labels?.[index] : undefined) ?? option;
 };
 
+/** The numeric control's config, shared by stat and stack sources. */
+const sourceInput = (source) => (source.kind === 'stat' ? source.stat.input : source.stacks.input);
+
+/** Zero is a real value for stats, so their button clears; stack fields only max. */
+const canClear = (source) => sourceInput(source).min === 0;
+
+/** HP a source grants, or null when it grants damage resistance instead. */
+const grantText = (source, count) => {
+  if (source.overshield !== undefined) return `${fmtNum(overshieldHP(source, state, count), 1)} HP`;
+  if (source.kind === 'stat') return `${fmtNum(shieldBonusFor(count), 1)} HP`;
+  return null;
+};
+
+/** "40 HP overshield · 25% DR on its own HP". */
+const overshieldText = (source, count) => {
+  const dr = valueAt(source, state, count);
+  return `<strong>${grantText(source, count)}</strong> overshield${dr > 0 ? ` · ${fmtPct(dr)} DR on its own HP` : ''}`;
+};
+
 const optionDisabled = (source, option) => {
   if (source.id === 'resist') return option < highestProvider(state);
   // Resistance mods share 3 slots, so options past the free slots are locked.
@@ -296,7 +316,7 @@ const iconHTML = (source) => {
 };
 
 const numberHTML = (source) => {
-  const input = source.kind === 'stat' ? source.stat.input : source.stacks.input;
+  const input = sourceInput(source);
   const label = stackLabel(source);
   return `<span class="stacks__label">${label}</span>
     <span class="number">
@@ -318,8 +338,8 @@ const stacksHTML = (source) => {
 const cardHTML = (source) => {
   const isStat = source.kind === 'stat';
   let extra = '';
-  if (source.kind === 'stacks') extra += `<div class="stacks">${stacksHTML(source)}</div>`;
-  if (isStat) extra += `<div class="stacks">${numberHTML(source)}</div>`;
+  if (source.kind === 'stacks') extra = `<div class="stacks">${stacksHTML(source)}</div>`;
+  else if (isStat) extra = `<div class="stacks">${numberHTML(source)}</div>`;
   extra += '<span class="chip" data-role="chip" hidden></span>';
   extra += `<button class="card__details" type="button" data-role="info" aria-label="Details for ${esc(source.name)}">Details</button>`;
 
@@ -329,7 +349,7 @@ const cardHTML = (source) => {
         <span class="card__name">${esc(source.name)}</span>
         <span class="card__note">${esc(source.note ?? '')}</span>
       </span>
-      <span class="card__value" data-role="value">${isStat ? `${shieldHP(state)} shields` : '0%'}</span>
+      <span class="card__value" data-role="value">${grantText(source, displayCount(source)) ?? '0%'}</span>
       ${isStat ? '' : '<span class="switch" aria-hidden="true"></span>'}`;
   const main = isStat
     ? `<div class="card__main card__main--stat">${body}</div>`
@@ -392,6 +412,7 @@ const cacheRefs = () => {
       segButtons: [...el.querySelectorAll('.seg__btn')],
       select: el.querySelector('[data-role="stack-select"]'),
       number: el.querySelector('[data-role="number"]'),
+      max: el.querySelector('[data-role="max"]'),
     };
   });
   document.querySelectorAll('.group').forEach((el) => {
@@ -501,12 +522,9 @@ const updateCard = (source) => {
   ref.el.classList.toggle('is-locked', modLocked(source));
   if (ref.toggle) ref.toggle.setAttribute('aria-pressed', active ? 'true' : 'false');
 
-  if (source.kind === 'stat') {
-    ref.value.textContent = `${shieldHP(state)} shields`;
-    ref.value.classList.remove('is-grant');
-    ref.value.classList.add('is-stat');
-  } else if (source.overshield !== undefined) {
-    ref.value.textContent = `${fmtNum(overshieldHP(source, state, count), 1)} HP`;
+  const grant = grantText(source, count);
+  if (grant) {
+    ref.value.textContent = grant;
     ref.value.classList.remove('is-grant');
     ref.value.classList.add('is-stat');
   } else if (source.resistGrant) {
@@ -522,6 +540,11 @@ const updateCard = (source) => {
 
   if (ref.number) ref.number.value = String(count);
   if (ref.select) ref.select.value = String(count);
+  if (ref.max) {
+    const clear = canClear(source) && count > 0;
+    ref.max.textContent = clear ? 'Clear' : 'Max';
+    ref.max.setAttribute('aria-label', clear ? `Clear ${source.name}` : `Set ${source.name} to maximum`);
+  }
   ref.segButtons.forEach((button) => {
     const option = Number(button.getAttribute('data-n'));
     button.setAttribute('aria-pressed', option === count ? 'true' : 'false');
@@ -698,7 +721,7 @@ const setStack = (source, value) => {
 };
 
 const setNumber = (source, raw) => {
-  const input = source.kind === 'stat' ? source.stat.input : source.stacks.input;
+  const input = sourceInput(source);
   const value = Math.round(Number(raw));
   if (!Number.isFinite(value) || value < input.min) {
     state[stateKey(source)] = source.kind === 'stat' ? source.stat.initial : 0;
@@ -724,7 +747,6 @@ const toggleGroup = (head) => {
 const stackText = (source, count) => {
   if (source.kind !== 'stacks') return '';
   if (source.stacks.unit === 'stat') return ` · Guard stat ${count}`;
-  if (source.stacks.unit === 'class') return ` · Class stat ${count}`;
   if (source.stacks.unit === 'charge') return ` · ${count} Armor Charge`;
   if (source.stacks.unit === 'tier') return ` · Resist x${count}`;
   if (source.stacks.unit === 'handle') return ` · ${stackOption(source, count)} Handle`;
@@ -755,12 +777,12 @@ const openInfo = (id) => {
 
   let valueText;
   if (source.kind === 'stat') {
-    const label = source.stat.labels[source.stat.options.indexOf(count)] ?? count;
-    valueText = `Health Stat <strong>${label}</strong> · <strong>${shieldHP(state)} shields</strong> against combatants`;
+    const stat = `${esc(source.name)} <strong>${statLabel(source, count)}</strong>`;
+    valueText = source.overshield !== undefined
+      ? `${stat} · ${overshieldText(source, count)}`
+      : `${stat} · <strong>${grantText(source, count)}</strong> above the 130 base`;
   } else if (source.overshield !== undefined) {
-    const hp = overshieldHP(source, state, count);
-    const dr = valueAt(source, state, count);
-    valueText = `<strong>${fmtNum(hp, 1)} HP</strong> overshield${dr > 0 ? ` · ${fmtPct(dr)} DR on its own HP` : ''} · ${isActive(source, state) ? 'active' : 'not active'}${stackText(source, count)}`;
+    valueText = `${overshieldText(source, count)} · ${isActive(source, state) ? 'active' : 'not active'}${stackText(source, count)}`;
   } else if (source.resistGrant) {
     const grant = source.kind === 'stacks' ? count : source.resistGrant;
     valueText = `Grants <strong>Resist x${grant}</strong> · ${isActive(source, state) ? 'active' : 'not active'}`;
@@ -870,7 +892,9 @@ const bind = () => {
     const max = event.target.closest('[data-role="max"]');
     if (max) {
       const source = SOURCE_BY_ID[max.closest('.card').getAttribute('data-id')];
-      setNumber(source, source.kind === 'stat' ? source.stat.input.max : source.stacks.input.max);
+      // Any value clears a zero-based field; only zero offers the maximum.
+      const clear = canClear(source) && displayCount(source) > 0;
+      setNumber(source, clear ? 0 : sourceInput(source).max);
       return;
     }
     const info = event.target.closest('[data-role="info"]');
@@ -893,7 +917,8 @@ const bind = () => {
     const card = event.target.closest('.card');
     if (card && !event.target.closest('input, select, label, .stacks, .number, .card__details')) {
       const source = SOURCE_BY_ID[card.getAttribute('data-id')];
-      if (source && source.kind !== 'stat') toggleSource(source);
+      // Only cards with a toggle react to padding clicks (stats have none).
+      if (source && refs[source.id]?.toggle) toggleSource(source);
     }
   });
 

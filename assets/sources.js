@@ -10,7 +10,7 @@
 const ICON_BASE = 'https://www.bungie.net/common/destiny2_content/icons/';
 const icon = (file) => `${ICON_BASE}${file}`;
 
-/** Colours sampled from the public sheet (colors.csv). */
+/** Colours sampled from the public sheet. */
 const C = {
   neutral: '#999999',
   mod: '#666666',
@@ -103,19 +103,37 @@ export const SOURCES = [
     code: 'hs',
     cat: 'general',
     name: 'Health Stat',
-    note: 'Shield HP against combatants',
-    info: 'Your Health stat raises shield HP against combatants: anything up to 100 gives the base 130, then 110 = 134, 120 = 137.3, 130 = 140.1, 140 = 142.4, 150 = 144.2, 160 = 145.8, 170 = 147, 180 = 148.1, 190 = 149.1, 200 = 150. Health itself stays at 70 HP with its built-in 34.5% damage resist; Health Stat does not change that.',
-    detail: 'Critical Health is the shield-depleted state. The 34.5% damage resist is intrinsic to the 70 HP health pool, so it is always included in health EHP rather than being a separate source.',
+    note: 'Bonus shield HP above the 130 base',
+    info: 'Every Guardian has 130 base shields against combatants. Only Health stat points above 100 add shield HP, up to +20 at 200 (110 = +4, 120 = +7.3, 130 = +10.1, 140 = +12.4, 150 = +14.2, 160 = +15.8, 170 = +17, 180 = +18.1, 190 = +19.1, 200 = +20). Health itself stays at 70 HP with its built-in 34.5% damage resist; Health Stat does not change that.',
+    detail: 'The 130 base shields are always part of Shield EHP, so the card only adds the Health Stat bonus. The 34.5% damage resist is intrinsic to the 70 HP health pool, so it is always included in health EHP rather than being a separate source.',
     glyph: 'vitals',
+    icon: icon('717b8b218cc14325a54869bef21d2964.png'),
     color: C.neutral,
     kind: 'stat',
     stat: {
       options: [100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200],
       labels: ['≤100', '110', '120', '130', '140', '150', '160', '170', '180', '190', '200'],
-      shields: [130, 134, 137.3, 140.1, 142.4, 144.2, 145.8, 147, 148.1, 149.1, 150],
+      bonus: [0, 4, 7.3, 10.1, 12.4, 14.2, 15.8, 17, 18.1, 19.1, 20],
       initial: 0,
       input: { min: 0, max: 200, step: 10, label: 'Value' },
     },
+  },
+  {
+    id: 'class-stat-overshield',
+    code: 'cso',
+    cat: 'general',
+    name: 'Class Stat',
+    note: 'Overshield HP on class ability use',
+    info: 'From 101 to 200 Class stat, each point above 100 adds 0.4 overshield HP, up to 40 HP at 200 Class stat. Using your Class Ability grants the overshield: it lasts 5 seconds for Thruster, Dodge and Air Move, and 10 seconds for Barricade and Rift. The overshield has 25% damage resist, so 200 Class stat gives about 53 effective HP.',
+    detail: 'The overshield only exists for a few seconds after you use your Class Ability, so the card counts it as up; set Class Stat to 100 or lower to leave it out. It stacks with other overshields, such as Void Overshield and Turnabout.',
+    glyph: 'vitals',
+    icon: icon('7eb845acb5b3a4a9b7e0b2f05f5c43f1.png'),
+    color: C.neutral,
+    kind: 'stat',
+    stat: { initial: 0, input: { min: 0, max: 200, step: 1, label: 'Value' } },
+    overshield: (_state, n) => 0.4 * Math.max(0, n - 100),
+    shieldOnly: true,
+    dr: flat(0.25),
   },
   {
     id: 'exhaust',
@@ -604,22 +622,6 @@ export const SOURCES = [
     kind: 'toggle',
     overshield: 15,
     blockedBy: ['void-overshield'],
-  },
-  {
-    id: 'class-stat-overshield',
-    code: 'cso',
-    cat: 'subclass',
-    name: 'Class Stat (Overshield)',
-    note: '0–40 HP on class ability use (101–200 Class stat)',
-    info: 'From 101 to 200 Class stat, using your Class Ability grants an overshield with 0.4 HP per point, up to 40 HP at 200. It lasts 5 seconds for Thruster, Dodge and Air Move, and 10 seconds for Barricade and Rift. The overshield has 25% damage resist, so 200 Class stat gives about 53 effective HP.',
-    detail: 'Overshields stack with each other, such as Void Overshield and Turnabout.',
-    glyph: 'vitals',
-    color: C.neutral,
-    kind: 'stacks',
-    stacks: { options: [100, 120, 140, 160, 180, 200], initial: 200, unit: 'class', input: { min: 100, max: 200, step: 1, label: 'Class stat' } },
-    overshield: (_state, n) => 0.4 * Math.max(0, n - 100),
-    shieldOnly: true,
-    dr: flat(0.25),
   },
   {
     id: 'frost-armor',
@@ -2138,15 +2140,34 @@ export const sanitizeState = (raw) => {
   return state;
 };
 
-/** Shield HP granted by the selected Health stat (nearest tier at or below). */
-export const shieldHP = (state) => {
-  const source = SOURCE_BY_ID['health-stat'];
-  const value = Number(state?.[source.id]);
+/** Base shields every Guardian has; the Health stat adds its bonus on top. */
+const BASE_SHIELDS = 130;
+
+/** Index of a stat's tier at or below a value. */
+const statTier = (source, value) => {
   let index = 0;
   source.stat.options.forEach((option, i) => {
     if (option <= value) index = i;
   });
-  return source.stat.shields[index];
+  return index;
+};
+
+/** Bonus shield HP from a Health stat value, above the 130 base. */
+export const shieldBonusFor = (value) => {
+  const source = SOURCE_BY_ID['health-stat'];
+  return source.stat.bonus[statTier(source, value)];
+};
+
+/** Display label for a stat value, or the raw value when it has no tiers. */
+export const statLabel = (source, value) => {
+  if (!source.stat.options) return value;
+  return source.stat.labels?.[statTier(source, value)] ?? value;
+};
+
+/** Shield HP granted by the selected Health stat, base included. */
+export const shieldHP = (state) => {
+  const value = Number(state?.[SOURCE_BY_ID['health-stat'].id]);
+  return BASE_SHIELDS + shieldBonusFor(Number.isFinite(value) ? value : 0);
 };
 
 /* Calculation */
@@ -2267,14 +2288,9 @@ for (const source of SOURCES) {
   CODE_TO_SOURCE.set(code, source);
 }
 
-const valueOf = (source, state) => (
-  source.kind === 'stat' ? Number(state[stateKey(source)]) : stacksIn(state, stateKey(source))
-);
-
 const hasCustomState = (state) => {
-  const stat = SOURCE_BY_ID['health-stat'];
-  if (Number(state[stat.id]) !== stat.stat.initial) return true;
-  return SOURCES.some((source) => source.kind !== 'stat' && isActive(source, state));
+  const base = defaults();
+  return SOURCES.some((source) => state[stateKey(source)] !== base[stateKey(source)]);
 };
 
 const toBase64Url = (text) => btoa(text).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -2290,7 +2306,7 @@ const encodeCsv = (state) => {
   for (const source of SOURCES) {
     const code = source.code ?? source.id;
     if (source.kind === 'stat') {
-      const value = valueOf(source, state);
+      const value = Number(state[stateKey(source)]);
       if (value === source.stat.initial) continue;
       rows.push(`${code},${value}`);
       continue;
@@ -2301,7 +2317,7 @@ const encodeCsv = (state) => {
       continue;
     }
     // Resist is active whenever a source grants it; encode only the manual stacks.
-    const value = valueOf(source, state);
+    const value = stacksIn(state, stateKey(source));
     if (source.id === 'resist' && value === 0) continue;
     rows.push(value === source.stacks.initial ? code : `${code},${value}`);
   }

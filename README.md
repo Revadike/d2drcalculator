@@ -40,11 +40,11 @@ Open the URL that `serve` prints. Any static file server works.
   combatants**. Health EHP is `70 / (0.655 × ∏)` over every active source
   except overshield-only resistance: `70 / 0.655 = 106.9` effective health. The
   106.9 is effective HP; raw health stays 70.
-- **Shields** come from the Health Stat selector: anything up to 100 = 130
-  shield HP, then 110 = 134, 120 = 137.3, 130 = 140.1, 140 = 142.4,
-  150 = 144.2, 160 = 145.8, 170 = 147, 180 = 148.1, 190 = 149.1, 200 = 150.
-  Shield EHP is `shieldHP / ∏` over every active source except overshield-only
-  resistance.
+- **Shields** are the 130 base every Guardian has plus the Health Stat bonus:
+  nothing up to 100, then 110 = +4, 120 = +7.3, 130 = +10.1, 140 = +12.4,
+  150 = +14.2, 160 = +15.8, 170 = +17, 180 = +18.1, 190 = +19.1, 200 = +20
+  (a 150 total). Shield EHP is `shieldHP / ∏` over every active source except
+  overshield-only resistance.
 - **Overshields** each add their own pool, drained oldest first in game (first
   in, first out). An overshield's EHP is `HP / ((1 − own DR) × ∏)`, where `∏` is
   your damage-received multiplier. The Void Overshield's 45 HP at 70 % DR is
@@ -52,7 +52,9 @@ Open the URL that `serve` prints. Any static file server works.
   Legion's Bulwark. Overshield resistance is excluded from the damage resistance
   total because it protects only the overshield. Healing Rift's 15 HP overshield
   is prevented by a Void Overshield, and Eternal Warrior's 75 HP overshield needs
-  Fists of Havoc.
+  Fists of Havoc. The Class Stat selector adds 0.4 overshield HP per point above
+  100 (40 HP at 200) with 25 % resist on its own HP; it counts as up whenever the
+  stat is above 100.
 - Total EHP is the sum of the three pools. With no sources active and the
   default ≤100 Health stat it is `70 / 0.655 + 130 ≈ 236.9`, matching the game's
   ~237 effective HP against combatants.
