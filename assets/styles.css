@@ -332,7 +332,7 @@ html[data-theme='light'] .brand__mark {
   place-items: center;
   position: relative;
   background: conic-gradient(
-    from -90deg,
+    from 0deg,
     var(--accent) 0deg,
     var(--accent-2) var(--deg, 0deg),
     var(--track) var(--deg, 0deg)
