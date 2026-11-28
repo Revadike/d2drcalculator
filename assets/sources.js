@@ -1937,7 +1937,10 @@ const encodeDense = (state) => {
   let bits = 0n;
   let position = 0n;
   for (const source of SOURCES) {
-    const active = source.kind === 'stat' || isActive(source, state);
+    // The Resist card is on whenever a source grants Resist, even with zero
+    // manual stacks; encode only the manual selection so the value stays in range.
+    const active = source.kind === 'stat'
+      || (source.id === 'resist' ? stacksIn(state, source.id) > 0 : isActive(source, state));
     if (active) bits |= 1n << position;
     position += 1n;
     if (!active || source.kind === 'toggle') continue;
