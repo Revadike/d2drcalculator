@@ -45,9 +45,7 @@ export const CATEGORIES = [
   { id: 'activity', name: 'Activity modifiers', glyph: 'activity', color: C.activity, blurb: 'Activity, raid and encounter-specific resistance' },
 ];
 
-/* -------------------------------------------------------------------------- *
- * Formulas (the sheet works in percent, we work in fractions)
- * -------------------------------------------------------------------------- */
+/* Formulas (the sheet works in percent, we work in fractions) */
 
 // =((-2.5*F^2)+17.5*F)% -> 15 / 25 / 30
 const modPoly = (f) => (-2.5 * f * f + 17.5 * f) / 100;
@@ -83,12 +81,10 @@ const yearningEchoDr = (stacks) => {
   return Math.max(0, numerator / 1500000);
 };
 
-/* -------------------------------------------------------------------------- *
- * Sources
- * -------------------------------------------------------------------------- */
+/* Sources */
 
 export const SOURCES = [
-  /* ---------------------------------------------------------------- General */
+  /* General */
   {
     id: 'base-pve',
     cat: 'general',
@@ -143,7 +139,7 @@ export const SOURCES = [
     dr: (state) => tidy(resistPoly(effectiveResist(state))),
   },
 
-  /* ------------------------------------------------------------- Armor mods */
+  /* Armor mods */
   {
     id: 'concussive',
     cat: 'mods',
@@ -265,7 +261,7 @@ export const SOURCES = [
     dr: (_state, n) => modPoly(n),
   },
 
-  /* --------------------------------------------------------------- Artifact */
+  /* Artifact */
   {
     id: 'energy-diffusion',
     cat: 'artifact',
@@ -322,7 +318,7 @@ export const SOURCES = [
     resistGrant: 2,
   },
 
-  /* ---------------------------------------------------- Subclass & abilities */
+  /* Subclass & abilities */
   {
     id: 'barricade-cast',
     cat: 'subclass',
@@ -613,7 +609,7 @@ export const SOURCES = [
     dr: flat(0.2),
   },
 
-  /* ---------------------------------------------------------------- Supers */
+  /* Supers */
   {
     id: 'super-fists-of-havoc',
     cat: 'supers',
@@ -987,7 +983,7 @@ export const SOURCES = [
     dr: flat(0.9),
   },
 
-  /* ------------------------------------------------------- Guards & blocking */
+  /* Guards & blocking */
   {
     id: 'glaive-guard',
     cat: 'guards',
@@ -1035,7 +1031,7 @@ export const SOURCES = [
     dr: flat(0.8),
   },
 
-  /* ---------------------------------------------------------- Origin traits */
+  /* Origin traits */
   {
     id: 'land-tank',
     cat: 'origin',
@@ -1061,7 +1057,7 @@ export const SOURCES = [
     dr: (_state, n) => (2 * n) / 100,
   },
 
-  /* ----------------------------------------------------------- Exotic weapons */
+  /* Exotic weapons */
   {
     id: 'arc-conductor',
     cat: 'weapons',
@@ -1145,7 +1141,7 @@ export const SOURCES = [
     dr: flat(0.75),
   },
 
-  /* ------------------------------------------------------------- Armor sets */
+  /* Armor sets */
   {
     id: 'aion-splash',
     cat: 'sets',
@@ -1329,7 +1325,7 @@ export const SOURCES = [
     dr: (_state, n) => yearningEchoDr(n),
   },
 
-  /* ------------------------------------------------------------ Exotic armor */
+  /* Exotic armor */
   {
     id: 'acd0-feedback',
     cat: 'exotics',
@@ -1473,7 +1469,7 @@ export const SOURCES = [
     dr: flat(0.15),
   },
 
-  /* ------------------------------------------------- Activity modifiers */
+  /* Activity modifiers */
   {
     id: 'dreambane',
     cat: 'activity',
@@ -1570,9 +1566,7 @@ export const SOURCES = [
 
 export const SOURCE_BY_ID = Object.fromEntries(SOURCES.map((source) => [source.id, source]));
 
-/* -------------------------------------------------------------------------- *
- * State helpers
- * -------------------------------------------------------------------------- */
+/* State helpers */
 
 export const stacksIn = (state, id) => {
   const value = state?.[id];
@@ -1692,9 +1686,7 @@ export const shieldHP = (state) => {
   return source.stat.shields[index];
 };
 
-/* -------------------------------------------------------------------------- *
- * Calculation
- * -------------------------------------------------------------------------- */
+/* Calculation */
 
 // Health has a built-in 34.5% damage resist against combatants. The sheet's
 // "Critical Health" row is that resistance, so it is applied to the health
@@ -1749,15 +1741,14 @@ export const compute = (state) => {
   };
 };
 
-/* -------------------------------------------------------------------------- *
- * Compact share tokens
+/* Compact share tokens
  *
  * Sparse: 2s<source index base36>[-<value base36>].[next source]...
  * Dense:  2d<base64url bitfield> — one active bit per source, followed by the
  *         value bits for active stack/stat sources. Bits are written LSB
  *         first, so trailing zero padding is harmless.
  *         Version 1 tokens (option indices) are still decoded for old links.
- * -------------------------------------------------------------------------- */
+ */
 
 const bitWidth = (count) => Math.max(1, Math.ceil(Math.log2(count)));
 

@@ -30,9 +30,7 @@ const ELEMENT_NAMES = {
 
 const CAT_BY_ID = Object.fromEntries(CATEGORIES.map((category) => [category.id, category]));
 
-/* -------------------------------------------------------------------------- *
- * Glyphs (hand-drawn, 24×24, stroke based)
- * -------------------------------------------------------------------------- */
+/* Glyphs (hand-drawn, 24×24, stroke based) */
 
 const GLYPHS = {
   shield: '<path d="M12 3 19 6v5.4c0 4.4-2.9 7.9-7 10.1-4.1-2.2-7-5.7-7-10.1V6z"/>',
@@ -68,9 +66,7 @@ const GLYPHS = {
 
 const svg = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GLYPHS[name] ?? GLYPHS.shield}</svg>`;
 
-/* -------------------------------------------------------------------------- *
- * Colours
- * -------------------------------------------------------------------------- */
+/* Colours */
 
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
 
@@ -120,9 +116,7 @@ const accentFor = (hex, theme) => {
 
 const colorVars = (hex) => `--cat-dark:${accentFor(hex, 'dark')};--cat-light:${accentFor(hex, 'light')}`;
 
-/* -------------------------------------------------------------------------- *
- * State
- * -------------------------------------------------------------------------- */
+/* State */
 
 let sharedFromUrl = false;
 
@@ -163,9 +157,7 @@ let toastTimer = null;
 const filter = { q: '', cat: 'all' };
 const haystacks = {};
 
-/* -------------------------------------------------------------------------- *
- * Helpers
- * -------------------------------------------------------------------------- */
+/* Helpers */
 
 const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ({
   '&': '&amp;',
@@ -241,9 +233,7 @@ const stackLabel = (source) => {
 
 const optionDisabled = (source, option) => source.id === 'resist' && option < highestProvider(state);
 
-/* -------------------------------------------------------------------------- *
- * Persistence & sharing
- * -------------------------------------------------------------------------- */
+/* Persistence & sharing */
 
 const saveState = () => {
   const token = encodeShare(state);
@@ -272,9 +262,7 @@ const scheduleUrl = () => {
   urlTimer = window.setTimeout(syncUrlNow, 250);
 };
 
-/* -------------------------------------------------------------------------- *
- * Markup
- * -------------------------------------------------------------------------- */
+/* Markup */
 
 const iconHTML = (source) => {
   if (source.icon) {
@@ -355,9 +343,7 @@ const chipHTML = (category) => {
   </button>`;
 };
 
-/* -------------------------------------------------------------------------- *
- * Build & cache
- * -------------------------------------------------------------------------- */
+/* Build & cache */
 
 const wireIconFallbacks = (root) => {
   root.querySelectorAll('.card__icon img').forEach((img) => {
@@ -413,9 +399,7 @@ const build = () => {
   wireIconFallbacks(document.getElementById('list'));
 };
 
-/* -------------------------------------------------------------------------- *
- * Rendering
- * -------------------------------------------------------------------------- */
+/* Rendering */
 
 const interactionText = (source) => {
   if (!source.affectedBy) return '';
@@ -532,9 +516,7 @@ const updateAll = () => {
   scheduleUrl();
 };
 
-/* -------------------------------------------------------------------------- *
- * Filtering
- * -------------------------------------------------------------------------- */
+/* Filtering */
 
 const applyFilter = (expandGroups = false) => {
   const query = filter.q.trim().toLowerCase();
@@ -569,9 +551,7 @@ const applyFilter = (expandGroups = false) => {
   document.getElementById('resultCount').textContent = `${visible} ${visible === 1 ? 'source' : 'sources'}`;
 };
 
-/* -------------------------------------------------------------------------- *
- * Interactions
- * -------------------------------------------------------------------------- */
+/* Interactions */
 
 const toast = (message) => {
   const el = document.getElementById('toast');
@@ -741,9 +721,7 @@ const reset = () => {
   toast('All sources cleared');
 };
 
-/* -------------------------------------------------------------------------- *
- * Theme
- * -------------------------------------------------------------------------- */
+/* Theme */
 
 const applyTheme = (theme) => {
   document.documentElement.setAttribute('data-theme', theme);
@@ -779,9 +757,7 @@ const toggleTheme = () => {
   }
 };
 
-/* -------------------------------------------------------------------------- *
- * Events
- * -------------------------------------------------------------------------- */
+/* Events */
 
 const bind = () => {
   const list = document.getElementById('list');
@@ -875,9 +851,7 @@ const bind = () => {
   });
 };
 
-/* -------------------------------------------------------------------------- *
- * Boot
- * -------------------------------------------------------------------------- */
+/* Boot */
 
 initTheme();
 build();
