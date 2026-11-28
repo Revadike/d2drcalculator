@@ -106,25 +106,25 @@
         <div class="ehp" id="ehpGrid">
           <article class="ehp-card" data-ehp="health">
             <span class="ehp-card__label">Health
-              <span class="hint" tabindex="0" role="note" aria-label="70 raw HP with its built-in 34.5% damage resist: 70 ÷ 0.655 = 106.9 effective HP, multiplied by every active source except the Void Overshield.">?</span>
+              <span class="hint" tabindex="0" role="note" aria-label="70 raw HP with its built-in 34.5% damage resist: 70 ÷ 0.655 = 106.9 effective HP, multiplied by every active source except overshield-only resistance.">?</span>
             </span>
             <strong class="ehp-card__value" data-ehp-value="health">106.9</strong>
           </article>
           <article class="ehp-card" data-ehp="shields">
             <span class="ehp-card__label">Shields
-              <span class="hint" tabindex="0" role="note" aria-label="Shield HP from the Health Stat selector, multiplied by every active source except the Void Overshield.">?</span>
+              <span class="hint" tabindex="0" role="note" aria-label="Shield HP from the Health Stat selector, multiplied by every active source except overshield-only resistance.">?</span>
             </span>
             <strong class="ehp-card__value" data-ehp-value="shields">130</strong>
           </article>
           <article class="ehp-card" data-ehp="overshield">
-            <span class="ehp-card__label">Void Overshield
-              <span class="hint" tabindex="0" role="note" aria-label="40 HP overshield at 70% DR multiplied with your other sources. Zero when the overshield is off.">?</span>
+            <span class="ehp-card__label">Overshields
+              <span class="hint" tabindex="0" role="note" aria-label="Every active overshield's HP divided by its own damage resist and then by your other active sources. Void Overshield: 45 HP at 70% DR = 150 effective HP. Zero when no overshield is active.">?</span>
             </span>
             <strong class="ehp-card__value" data-ehp-value="overshield">0</strong>
           </article>
           <article class="ehp-card ehp-card--total" data-ehp="total">
             <span class="ehp-card__label">Total
-              <span class="hint" tabindex="0" role="note" aria-label="Health, shields and void overshield effective HP added together.">?</span>
+              <span class="hint" tabindex="0" role="note" aria-label="Health, shields and overshield effective HP added together.">?</span>
             </span>
             <strong class="ehp-card__value" data-ehp-value="total">236.9</strong>
           </article>
@@ -134,7 +134,7 @@
           Every active source multiplies together:
           <span class="mono">damage × (1 − DR₁) × (1 − DR₂) …</span><br>
           Health EHP includes the built-in 34.5% health DR (70 ÷ 0.655 = 106.9); Health Stat sets shield HP.<br>
-          Void Overshield DR is included in the total, but only protects the overshield itself.
+          Overshield resistance only protects the overshield's own HP, so it is not part of your damage resistance.
         </p>
 
         <div class="results__actions">
@@ -149,7 +149,7 @@
             <h2 id="sourcesTitle">Damage resist sources</h2>
             <p class="browser__sub">PvE only. Toggle a source or pick its stacks. Values update live, including sources that react to each other.</p>
           </div>
-          <span class="pill pill--ghost" id="resultCount">129 sources</span>
+          <span class="pill pill--ghost" id="resultCount">141 sources</span>
         </div>
 
         <div class="toolbar">
@@ -193,8 +193,8 @@
           <h3>Effective HP</h3>
           <p>
             70 health with its built-in 34.5% damage resist, plus shield HP from the Health Stat selector
-            (130 up to 100, then 134–150 from 110 to 200). The Void Overshield's 70% only protects its own
-            40 HP.
+            (130 up to 100, then 134–150 from 110 to 200). Overshields add their own pool: a Void
+            Overshield's 45 HP at 70% resist is 150 effective HP, and its resist protects only itself.
           </p>
           <p>
             Frost Armor uses the compendium's per-stack math (1/7 of the maximum per stack), which matches the

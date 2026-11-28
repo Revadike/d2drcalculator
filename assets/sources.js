@@ -34,7 +34,7 @@ const C = {
 export const CATEGORIES = [
   { id: 'general', name: 'General', glyph: 'shield', color: C.neutral, blurb: 'Global PvE rules, enemy debuffs and Resist stacks' },
   { id: 'subclass', name: 'Subclass & Abilities', glyph: 'spark', color: C.arc, blurb: 'Aspects, fragments and class abilities' },
-  { id: 'mods', name: 'Armor Mods', glyph: 'mod', color: C.mod, blurb: 'Chest resistance mods' },
+  { id: 'mods', name: 'Armor Mods', glyph: 'mod', color: C.mod, blurb: 'Chest resistance mods and class armor mods' },
   { id: 'artifact', name: 'Artifact Perks', glyph: 'artifact', color: C.artifact, blurb: 'Seasonal artifact resistance perks' },
   { id: 'sets', name: 'Armor Sets', glyph: 'set', color: C.set, blurb: '2-piece and 4-piece set bonuses' },
   { id: 'exotics', name: 'Exotic Armor', glyph: 'armor', color: C.exotic, blurb: 'Exotic armor perks' },
@@ -288,6 +288,18 @@ export const SOURCES = [
     stacks: { options: [1, 2, 3], initial: 1 },
     dr: (_state, n) => modPoly(n),
   },
+  {
+    id: 'proximity-ward',
+    code: 'pw',
+    cat: 'mods',
+    name: 'Proximity Ward',
+    note: '200 HP overshield during a finisher',
+    info: 'Class armor mod: grants a 200 HP overshield for the duration of a finisher.',
+    glyph: 'mod',
+    color: C.mod,
+    kind: 'toggle',
+    overshield: 200,
+  },
 
   /* Artifact */
   {
@@ -459,6 +471,23 @@ export const SOURCES = [
     dr: flat(0.6),
   },
   {
+    id: 'juggernaut-overshield',
+    code: 'jo',
+    cat: 'subclass',
+    name: 'Juggernaut Shield (Overshield)',
+    element: 'arc',
+    note: '50 HP frontal shield · 33% DR while Amplified',
+    info: 'Sprinting above ~4 m/s with full Class Ability Energy raises a 50 HP frontal overshield. While Amplified it takes 33% less damage, about 75 effective HP on its own. The shield absorbs the hit that breaks it, then depletes your Class Ability Energy.',
+    detail: 'The overshield stacks with other overshields.',
+    icon: icon('046dc9f5d7a897b38d12a05ab837f5c7.jpg'),
+    color: C.arc,
+    kind: 'toggle',
+    overshield: 50,
+    shieldOnly: true,
+    affectedBy: ['amplified'],
+    dr: (state) => (state.amplified ? 0.33 : 0),
+  },
+  {
     id: 'spark',
     code: 'spa',
     cat: 'subclass',
@@ -551,12 +580,46 @@ export const SOURCES = [
     cat: 'subclass',
     name: 'Void Overshield',
     element: 'void',
-    note: 'Overshield HP only',
-    info: 'A Void Overshield has up to 45 HP, and its HP takes 70% less damage from combatants. The sheet models 40 HP. This resistance protects only the overshield, so it is excluded from Health and Shield EHP.',
+    note: '45 HP · 70% DR on its own HP',
+    info: 'A Void Overshield has up to 45 HP and lasts 10 seconds (15 with Echo of Persistence). Its HP takes 70% less damage from combatants, so it has 150 effective HP (45 ÷ 0.3). The resistance protects only the overshield, so it is not part of your damage resistance.',
+    detail: 'Overshields stack with each other; damage drains the oldest layer first (first in, first out). Damage dealt to an overshield does not stop health regeneration.',
     icon: icon('9aa4002a8b199d7b8c1444d6f0aec030.png'),
     color: C.void,
     kind: 'toggle',
+    overshield: 45,
+    shieldOnly: true,
     dr: flat(0.7),
+  },
+  {
+    id: 'healing-rift',
+    code: 'hr',
+    cat: 'subclass',
+    name: 'Healing Rift',
+    element: 'solar',
+    note: '15 HP overshield while at full health',
+    info: 'A Healing Rift restores 40 HP per second in a 5 metre radius for 15 seconds. While you are at full health it also generates 3 overshield HP per second, up to 15 HP. A Void Overshield prevents the overshield from forming.',
+    detail: 'Standing in a Healing Rift counts as having an overshield for perk interactions.',
+    icon: icon('21c913ded4a635f654ee47bed3d780be.jpg'),
+    color: C.solar,
+    kind: 'toggle',
+    overshield: 15,
+    blockedBy: ['void-overshield'],
+  },
+  {
+    id: 'class-stat-overshield',
+    code: 'cso',
+    cat: 'subclass',
+    name: 'Class Stat (Overshield)',
+    note: '0–40 HP on class ability use (101–200 Class stat)',
+    info: 'From 101 to 200 Class stat, using your Class Ability grants an overshield with 0.4 HP per point, up to 40 HP at 200. It lasts 5 seconds for Thruster, Dodge and Air Move, and 10 seconds for Barricade and Rift. The overshield has 25% damage resist, so 200 Class stat gives about 53 effective HP.',
+    detail: 'Overshields stack with each other, such as Void Overshield and Turnabout.',
+    glyph: 'vitals',
+    color: C.neutral,
+    kind: 'stacks',
+    stacks: { options: [100, 120, 140, 160, 180, 200], initial: 200, unit: 'class', input: { min: 100, max: 200, step: 1, label: 'Class stat' } },
+    overshield: (_state, n) => 0.4 * Math.max(0, n - 100),
+    shieldOnly: true,
+    dr: flat(0.25),
   },
   {
     id: 'frost-armor',
@@ -1254,20 +1317,62 @@ export const SOURCES = [
   },
 
   {
+    id: 'turnabout',
+    code: 'tur',
+    cat: 'weapons',
+    name: 'Turnabout',
+    note: '50 HP overshield (10.5 s)',
+    info: 'Breaking a combatant\'s elemental shield, or a Guardian\'s shield while they are in their Super, grants a 50 HP overshield for 10.5 seconds (11.5 with duration extensions). Damage dealt to the overshield does not stop health regeneration.',
+    detail: 'The overshield stacks with other overshields, such as Void Overshield and the Class stat overshield.',
+    icon: icon('02786692ea8de976f059b01b4450a67e.png'),
+    color: C.weapon,
+    kind: 'toggle',
+    overshield: 50,
+  },
+  {
+    id: 'heir-apparent',
+    code: 'ha',
+    cat: 'weapons',
+    name: 'Heir Apparent (Arc Shield)',
+    element: 'arc',
+    note: '80 HP Arc Shield',
+    info: 'While at full health and fully spun up, Heir Apparent grants an 80 HP Arc Shield over 1 second. The shield recharges over 1 second after 2 seconds without damage, and detonates for 130 damage to you and nearby allies if it is destroyed by Arc damage.',
+    detail: 'In PvP the Arc Shield also negates precision damage, takes 50% less Kinetic damage and 15% less non-Arc elemental damage. Those properties do not apply in PvE.',
+    icon: icon('273379dd44efda777c53b3902a3a1eee.jpg'),
+    color: C.weapon,
+    kind: 'toggle',
+    overshield: 80,
+  },
+  {
     id: 'legions-bulwark',
     code: 'lb',
     cat: 'weapons',
     name: "Legion's Bulwark (Heir Apparent)",
     element: 'arc',
-    note: 'The Heir Apparent Arc shield only',
-    info: 'The catalyst gives the Arc shield 75% damage resistance against combatants and refills 50% of the magazine when the shield is destroyed. The resistance applies to the shield, not to you.',
+    note: 'The Heir Apparent Arc Shield only',
+    info: 'The catalyst gives the Arc Shield 75% damage resistance against combatants and refills 50% of the magazine when the shield is destroyed. The resistance applies to the shield, not to you.',
     icon: icon('7fa5222c025a19d0ef67f6e8bbf0bd84.png'),
     color: C.weapon,
     kind: 'toggle',
+    shieldOnly: true,
+    appliesTo: 'heir-apparent',
+    requires: 'heir-apparent',
     dr: flat(0.75),
   },
 
   /* Armor sets */
+  {
+    id: 'queensfoil-rush',
+    code: 'qr',
+    cat: 'sets',
+    name: 'Queensfoil Rush 2 pcs',
+    note: '200 HP overshield after a finisher (2 s)',
+    info: 'Finishers grant a 200 HP overshield for 2 seconds and inflict x10 Slow on enemies within 6 metres for 4.75 seconds.',
+    glyph: 'set',
+    color: C.set,
+    kind: 'toggle',
+    overshield: 200,
+  },
   {
     id: 'aion-splash',
     code: 'as',
@@ -1705,6 +1810,56 @@ export const SOURCES = [
     kind: 'toggle',
     dr: flat(0.15),
   },
+  {
+    id: 'eternal-warrior',
+    code: 'ew',
+    cat: 'exotics',
+    name: 'Eternal Warrior (Overshield)',
+    element: 'arc',
+    note: '75 HP overshield on Fists of Havoc cast',
+    info: 'Casting Fists of Havoc grants a 75 HP overshield that negates precision damage. As long as it is not fully destroyed it regenerates over 7 seconds after 5 seconds without damage.',
+    icon: icon('83255143cc395d2d15fef32bf435e229.jpg'),
+    color: C.exotic,
+    kind: 'toggle',
+    overshield: 75,
+    requires: 'super-fists-of-havoc',
+  },
+  {
+    id: 'one-eyed-mask',
+    code: 'oem',
+    cat: 'exotics',
+    name: 'One-Eyed Mask (Overshield)',
+    note: '95 HP overshield after a marked kill (6 s)',
+    info: 'Taking damage highlights the enemy that dealt it for 8 seconds. Killing that enemy restores 50 HP and grants a 95 HP overshield for 6 seconds.',
+    icon: icon('dd639fc06ad17e69915bf47295426ac0.jpg'),
+    color: C.exotic,
+    kind: 'toggle',
+    overshield: 95,
+  },
+  {
+    id: 'precious-scars',
+    code: 'ps',
+    cat: 'exotics',
+    name: 'Precious Scars (Shielded)',
+    note: '100 HP overshield after a revive (10 s)',
+    info: 'Reviving an ally or being revived projects a 15 metre aura for 10 seconds that grants you and nearby allies a 100 HP overshield. The overshield regenerates over 1 second after 2 seconds without damage, but it is lost for good if it is destroyed.',
+    icon: icon('1a410b9325f5e155cd76286416c0269a.jpg'),
+    color: C.exotic,
+    kind: 'toggle',
+    overshield: 100,
+  },
+  {
+    id: 'star-eater-scales',
+    code: 'ses',
+    cat: 'exotics',
+    name: 'Star-Eater Scales (Overshield)',
+    note: '100 HP overshield at x6 Feast of Light (16 s)',
+    info: 'Casting a Super at x6 Feast of Light consumes the stacks, restores 200 HP, increases Super damage by 70% for 14 seconds and grants a 100 HP overshield for 16 seconds.',
+    icon: icon('5b7f647435bbe18d2c83d3691758184c.jpg'),
+    color: C.exotic,
+    kind: 'toggle',
+    overshield: 100,
+  },
 
   /* Activity modifiers */
   {
@@ -1820,6 +1975,18 @@ export const SOURCES = [
     color: C.activity,
     kind: 'toggle',
     dr: flat(0.5),
+  },
+  {
+    id: 'voltaic-mote-collector',
+    code: 'vmc',
+    cat: 'activity',
+    name: 'Voltaic Mote Collector (Raid Mod)',
+    note: '90 HP overshield after 10 motes (7.5 s)',
+    info: 'Picking up 10 motes within 3 seconds of each other grants a 90 HP overshield for 7.5 seconds. In PvP the requirement is 5 motes.',
+    glyph: 'artifact',
+    color: C.activity,
+    kind: 'toggle',
+    overshield: 90,
   },
 ];
 
@@ -1988,8 +2155,6 @@ export const shieldHP = (state) => {
 // "Critical Health" row is that resistance, so it is applied to the health
 // pool directly instead of being a toggle.
 const HEALTH_DR = 0.345;
-const EXCLUDE_VOID_OVERSHIELD = new Set(['void-overshield']);
-const NO_EXCLUSIONS = new Set();
 
 /**
  * Elemental chest mods: each covers one element and a hit only has one, so the
@@ -1999,11 +2164,12 @@ const NO_EXCLUSIONS = new Set();
  */
 export const elementalMod = (source) => source.cat === 'mods' && Boolean(source.element);
 
-const productOf = (rows, exclude) => {
+/** Damage-received multiplier for one set of rows. */
+const productOf = (rows) => {
   let product = 1;
   let bestElement = 0;
   for (const row of rows) {
-    if (!row.active || exclude.has(row.id)) continue;
+    if (!row.active) continue;
     if (elementalMod(row.source)) {
       bestElement = Math.max(bestElement, row.dr);
       continue;
@@ -2015,29 +2181,63 @@ const productOf = (rows, exclude) => {
 
 const divide = (hp, product) => (product === 0 ? Infinity : hp / product);
 
-export const compute = (state) => {
-  const rows = SOURCES.map((source) => ({
-    id: source.id,
-    source,
-    active: isActive(source, state),
-    dr: drOf(source, state),
-  }));
+/** Overshield HP a source grants, or null when it grants none. */
+export const overshieldHP = (source, state, count) => {
+  if (source.overshield === undefined) return null;
+  const n = count ?? stacksIn(state, stateKey(source));
+  const hp = typeof source.overshield === 'function' ? source.overshield(state, n) : source.overshield;
+  return Math.max(0, tidy(hp));
+};
 
-  const multiplier = productOf(rows, NO_EXCLUSIONS);
+export const compute = (state) => {
+  // A source can be toggled on and still do nothing: Healing Rift's overshield
+  // is prevented by a Void Overshield, and Eternal Warrior needs Fists of Havoc.
+  const enabled = new Set(SOURCES.filter((source) => isActive(source, state)).map((source) => source.id));
+  const rows = SOURCES.map((source) => {
+    const blocked = Boolean(source.blockedBy?.some((id) => enabled.has(id)));
+    const missing = Boolean(source.requires && !enabled.has(source.requires));
+    return {
+      id: source.id,
+      source,
+      active: enabled.has(source.id) && !blocked && !missing,
+      dr: drOf(source, state),
+    };
+  });
+
+  // Overshield resistance only protects an overshield's own HP, never health or
+  // shields, so those rows are kept out of the player's damage multiplier.
+  const playerRows = rows.filter((row) => !row.source.shieldOnly);
+  const multiplier = productOf(playerRows);
   const totalDR = tidy(1 - multiplier);
-  const health = divide(70, (1 - HEALTH_DR) * productOf(rows, EXCLUDE_VOID_OVERSHIELD));
-  const shields = divide(shieldHP(state), productOf(rows, EXCLUDE_VOID_OVERSHIELD));
-  const overshieldActive = rows.some((row) => row.id === 'void-overshield' && row.active);
-  const overshield = overshieldActive ? divide(40, productOf(rows, NO_EXCLUSIONS)) : 0;
+  const health = divide(70, (1 - HEALTH_DR) * multiplier);
+  const shields = divide(shieldHP(state), multiplier);
+
+  let overshield = 0;
+  for (const row of rows) {
+    if (!row.active) continue;
+    const hp = overshieldHP(row.source, state);
+    if (!hp) continue;
+    // A shield's own entry plus any row aimed at it (Legion's Bulwark).
+    const shieldDR = rows.reduce((product, other) => (
+      other.active && other.source.shieldOnly && (other.id === row.id || other.source.appliesTo === row.id)
+        ? product * (1 - other.dr)
+        : product
+    ), 1);
+    overshield += divide(hp, shieldDR * multiplier);
+  }
+
   const total = health + shields + overshield;
 
+  // The "Active" filter and group counters list every toggled-on card, so the
+  // count has to match them even when a source is blocked or missing its
+  // requirement and therefore contributes nothing.
   const values = {};
-  let activeCount = 0;
   for (const row of rows) {
-    if (!row.active || row.source.kind === 'stat') continue;
-    values[row.id] = row.dr;
-    activeCount += 1;
+    if (row.active) values[row.id] = row.dr;
   }
+  const activeCount = SOURCES.filter(
+    (source) => source.kind !== 'stat' && enabled.has(source.id),
+  ).length;
 
   return {
     rows,

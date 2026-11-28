@@ -12,6 +12,7 @@ import {
   isActive,
   isSuperSource,
   modRoom,
+  overshieldHP,
   resistGranted,
   shieldHP,
   stacksIn,
@@ -434,6 +435,7 @@ const interactionText = (source) => {
   }
   if (source.affectedBy.includes('woven-mail') && state['woven-mail']) causes.push('Woven Mail');
   if (source.affectedBy.includes('transcendence') && state.transcendence) causes.push('Transcendence');
+  if (source.affectedBy.includes('amplified') && state.amplified) causes.push('Amplified');
   if (!causes.length) return '';
   return `Adjusted by <strong>${causes.join('</strong>, <strong>')}</strong>`;
 };
@@ -454,6 +456,20 @@ const providerChip = (source) => {
   const effective = resistCount();
   const grant = resistGranted(source, state);
   return effective > grant ? `Overridden by <strong>Resist x${effective}</strong>` : '';
+};
+
+/** The active source that prevents this one's effect, if any. */
+const blocker = (source) => {
+  if (!source.blockedBy || !isActive(source, state)) return null;
+  const id = source.blockedBy.find((key) => isActive(SOURCE_BY_ID[key], state));
+  return id ? SOURCE_BY_ID[id] : null;
+};
+
+/** The source this one depends on, when it is not active. */
+const missingRequirement = (source) => {
+  if (!source.requires || !isActive(source, state)) return null;
+  const required = SOURCE_BY_ID[source.requires];
+  return required && !isActive(required, state) ? required : null;
 };
 
 /** The elemental mod that actually counts (first one at the top value). */
@@ -489,6 +505,10 @@ const updateCard = (source) => {
     ref.value.textContent = `${shieldHP(state)} shields`;
     ref.value.classList.remove('is-grant');
     ref.value.classList.add('is-stat');
+  } else if (source.overshield !== undefined) {
+    ref.value.textContent = `${fmtNum(overshieldHP(source, state, count), 1)} HP`;
+    ref.value.classList.remove('is-grant');
+    ref.value.classList.add('is-stat');
   } else if (source.resistGrant) {
     const grant = source.kind === 'stacks' ? count : source.resistGrant;
     ref.value.textContent = `Resist x${grant}`;
@@ -509,12 +529,16 @@ const updateCard = (source) => {
   });
 
   let chip = '';
+  const blocked = blocker(source);
+  const missing = missingRequirement(source);
   if (removedBySuper(source)) {
     const verb = source.id === 'woven-mail' ? 'Removed' : 'Disabled';
     chip = `${verb} by <strong>${esc(superName())}</strong>`;
   }
   else if (source.id === 'resist') chip = resistChip();
   else if (source.resistGrant) chip = providerChip(source);
+  else if (blocked) chip = `Prevented by <strong>${esc(blocked.name)}</strong>`;
+  else if (missing) chip = `Requires <strong>${esc(missing.name)}</strong>`;
   else if (modLocked(source)) chip = `Locked (<strong>${MOD_CAP} mods</strong> equipped)`;
   else if (supersededElementalMod(source)) {
     const best = supersededElementalMod(source);
@@ -700,6 +724,7 @@ const toggleGroup = (head) => {
 const stackText = (source, count) => {
   if (source.kind !== 'stacks') return '';
   if (source.stacks.unit === 'stat') return ` · Guard stat ${count}`;
+  if (source.stacks.unit === 'class') return ` · Class stat ${count}`;
   if (source.stacks.unit === 'charge') return ` · ${count} Armor Charge`;
   if (source.stacks.unit === 'tier') return ` · Resist x${count}`;
   if (source.stacks.unit === 'handle') return ` · ${stackOption(source, count)} Handle`;
@@ -732,6 +757,10 @@ const openInfo = (id) => {
   if (source.kind === 'stat') {
     const label = source.stat.labels[source.stat.options.indexOf(count)] ?? count;
     valueText = `Health Stat <strong>${label}</strong> · <strong>${shieldHP(state)} shields</strong> against combatants`;
+  } else if (source.overshield !== undefined) {
+    const hp = overshieldHP(source, state, count);
+    const dr = valueAt(source, state, count);
+    valueText = `<strong>${fmtNum(hp, 1)} HP</strong> overshield${dr > 0 ? ` · ${fmtPct(dr)} DR on its own HP` : ''} · ${isActive(source, state) ? 'active' : 'not active'}${stackText(source, count)}`;
   } else if (source.resistGrant) {
     const grant = source.kind === 'stacks' ? count : source.resistGrant;
     valueText = `Grants <strong>Resist x${grant}</strong> · ${isActive(source, state) ? 'active' : 'not active'}`;
