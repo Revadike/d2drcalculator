@@ -1209,7 +1209,6 @@ export const SOURCES = [
     color: C.guard,
     kind: 'stacks',
     stacks: {
-      options: [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100],
       initial: 0,
       zeroActive: true,
       unit: 'stat',
