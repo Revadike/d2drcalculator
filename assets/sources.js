@@ -87,6 +87,7 @@ export const SOURCES = [
   /* General */
   {
     id: 'base-pve',
+    code: 'bp',
     cat: 'general',
     name: 'Base PvE DR',
     note: 'Always active in PvE instances',
@@ -99,6 +100,7 @@ export const SOURCES = [
   },
   {
     id: 'health-stat',
+    code: 'hs',
     cat: 'general',
     name: 'Health Stat',
     note: 'Shield HP against combatants',
@@ -117,6 +119,7 @@ export const SOURCES = [
   },
   {
     id: 'exhaust',
+    code: 'exh',
     cat: 'general',
     name: 'Exhaust',
     note: 'Exhausted combatants deal 25% less damage',
@@ -128,6 +131,7 @@ export const SOURCES = [
   },
   {
     id: 'resist',
+    code: 'res',
     cat: 'general',
     name: 'Resist',
     note: 'Generic Resist tiers',
@@ -142,6 +146,7 @@ export const SOURCES = [
   /* Armor mods */
   {
     id: 'concussive',
+    code: 'con',
     cat: 'mods',
     name: 'Concussive Dampener',
     note: 'Splash damage',
@@ -155,6 +160,7 @@ export const SOURCES = [
   },
   {
     id: 'emergency-reinforcement',
+    code: 'er',
     cat: 'mods',
     name: 'Emergency Reinforcement',
     note: 'Resist x1 when shields break (3+ Armor Charge)',
@@ -166,6 +172,7 @@ export const SOURCES = [
   },
   {
     id: 'melee-res',
+    code: 'mr',
     cat: 'mods',
     name: 'Melee Resistance',
     note: 'Point-blank damage (<4 m)',
@@ -179,6 +186,7 @@ export const SOURCES = [
   },
   {
     id: 'sniper-res',
+    code: 'sr',
     cat: 'mods',
     name: 'Sniper Resistance',
     note: 'Long-range damage (>29 m)',
@@ -192,6 +200,7 @@ export const SOURCES = [
   },
   {
     id: 'arc-res',
+    code: 'ar',
     cat: 'mods',
     name: 'Arc Resistance',
     element: 'arc',
@@ -206,6 +215,7 @@ export const SOURCES = [
   },
   {
     id: 'solar-res',
+    code: 'sor',
     cat: 'mods',
     name: 'Solar Resistance',
     element: 'solar',
@@ -220,6 +230,7 @@ export const SOURCES = [
   },
   {
     id: 'void-res',
+    code: 'vr',
     cat: 'mods',
     name: 'Void Resistance',
     element: 'void',
@@ -234,6 +245,7 @@ export const SOURCES = [
   },
   {
     id: 'stasis-res',
+    code: 'str',
     cat: 'mods',
     name: 'Stasis Resistance',
     element: 'stasis',
@@ -248,6 +260,7 @@ export const SOURCES = [
   },
   {
     id: 'strand-res',
+    code: 'sre',
     cat: 'mods',
     name: 'Strand Resistance',
     element: 'strand',
@@ -264,6 +277,7 @@ export const SOURCES = [
   /* Artifact */
   {
     id: 'energy-diffusion',
+    code: 'ed',
     cat: 'artifact',
     name: 'Energy Diffusion Substrate',
     note: '10% resistance from all combatants',
@@ -275,6 +289,7 @@ export const SOURCES = [
   },
   {
     id: 'passive-aggressive',
+    code: 'pa',
     cat: 'artifact',
     name: 'Passive Aggressive Guard',
     note: '50% while wielding a loaded glaive (within 20 m)',
@@ -286,6 +301,7 @@ export const SOURCES = [
   },
   {
     id: 'armorsmith',
+    code: 'arm',
     cat: 'artifact',
     name: 'Armorsmith',
     note: 'Resist x1 after breaking a shield (6 s)',
@@ -297,6 +313,7 @@ export const SOURCES = [
   },
   {
     id: 'sustained-fire',
+    code: 'sf',
     cat: 'artifact',
     name: 'Sustained Fire',
     note: 'Resist x2 after 10 auto rifle hits (6 s)',
@@ -308,6 +325,7 @@ export const SOURCES = [
   },
   {
     id: 'heavy-ordnance',
+    code: 'ho',
     cat: 'artifact',
     name: 'Heavy Ordnance Regeneration',
     note: 'Resist x2 after sustained heavy damage (10.5 s)',
@@ -319,6 +337,7 @@ export const SOURCES = [
   },
   {
     id: 'shoulder-to-shoulder',
+    code: 'sts',
     cat: 'artifact',
     name: 'Shoulder to Shoulder',
     note: 'Resist x2 after precision hits near allies (3 s)',
@@ -330,6 +349,7 @@ export const SOURCES = [
   },
   {
     id: 'total-carnage',
+    code: 'tc',
     cat: 'artifact',
     name: 'Total Carnage',
     note: 'Resist x2 after an Elite+ finisher (11 s)',
@@ -343,6 +363,7 @@ export const SOURCES = [
   /* Subclass & abilities */
   {
     id: 'barricade-cast',
+    code: 'bc',
     cat: 'subclass',
     name: 'Barricade / Rift — Cast Animation',
     note: 'Only during the cast animation',
@@ -354,6 +375,7 @@ export const SOURCES = [
   },
   {
     id: 'barricade-splash',
+    code: 'bs',
     cat: 'subclass',
     name: 'Barricade — Splash Damage',
     note: 'While behind a barricade',
@@ -365,6 +387,7 @@ export const SOURCES = [
   },
   {
     id: 'amplified',
+    code: 'amp',
     cat: 'subclass',
     name: 'Amplified',
     element: 'arc',
@@ -377,6 +400,7 @@ export const SOURCES = [
   },
   {
     id: 'flow-state',
+    code: 'fs',
     cat: 'subclass',
     name: 'Flow State',
     element: 'arc',
@@ -390,6 +414,7 @@ export const SOURCES = [
   },
   {
     id: 'juggernaut-enemy',
+    code: 'je',
     cat: 'subclass',
     name: 'Juggernaut Shield — Enemy DR',
     element: 'arc',
@@ -402,6 +427,7 @@ export const SOURCES = [
   },
   {
     id: 'juggernaut-splash',
+    code: 'js',
     cat: 'subclass',
     name: 'Juggernaut Shield — Splash DR',
     element: 'arc',
@@ -414,6 +440,7 @@ export const SOURCES = [
   },
   {
     id: 'spark',
+    code: 'spa',
     cat: 'subclass',
     name: 'Spark of Resistance',
     element: 'arc',
@@ -435,6 +462,7 @@ export const SOURCES = [
   },
   {
     id: 'speed-booster',
+    code: 'sb',
     cat: 'subclass',
     name: 'Speed Booster',
     element: 'arc',
@@ -447,6 +475,7 @@ export const SOURCES = [
   },
   {
     id: 'tempest-strike',
+    code: 'ts',
     cat: 'subclass',
     name: 'Tempest Strike',
     element: 'arc',
@@ -459,6 +488,7 @@ export const SOURCES = [
   },
   {
     id: 'thunderclap',
+    code: 'thu',
     cat: 'subclass',
     name: 'Thunderclap',
     element: 'arc',
@@ -471,6 +501,7 @@ export const SOURCES = [
   },
   {
     id: 'consecration',
+    code: 'cons',
     cat: 'subclass',
     name: 'Consecration',
     element: 'solar',
@@ -483,6 +514,7 @@ export const SOURCES = [
   },
   {
     id: 'unbreakable',
+    code: 'unb',
     cat: 'subclass',
     name: 'Unbreakable',
     element: 'void',
@@ -495,6 +527,7 @@ export const SOURCES = [
   },
   {
     id: 'void-overshield',
+    code: 'vo',
     cat: 'subclass',
     name: 'Void Overshield',
     element: 'void',
@@ -507,6 +540,7 @@ export const SOURCES = [
   },
   {
     id: 'frost-armor',
+    code: 'fa',
     cat: 'subclass',
     name: 'Frost Armor',
     element: 'stasis',
@@ -529,6 +563,7 @@ export const SOURCES = [
   },
   {
     id: 'winters-shroud',
+    code: 'ws',
     cat: 'subclass',
     name: "Winter's Shroud",
     element: 'stasis',
@@ -541,6 +576,7 @@ export const SOURCES = [
   },
   {
     id: 'cryoclasm',
+    code: 'cry',
     cat: 'subclass',
     name: 'Cryoclasm',
     element: 'stasis',
@@ -553,6 +589,7 @@ export const SOURCES = [
   },
   {
     id: 'shatterdive',
+    code: 'sha',
     cat: 'subclass',
     name: 'Shatterdive',
     element: 'stasis',
@@ -565,6 +602,7 @@ export const SOURCES = [
   },
   {
     id: 'flechette-storm',
+    code: 'fls',
     cat: 'subclass',
     name: 'Flechette Storm',
     element: 'strand',
@@ -577,6 +615,7 @@ export const SOURCES = [
   },
   {
     id: 'sever',
+    code: 'sev',
     cat: 'subclass',
     name: 'Sever',
     element: 'strand',
@@ -589,6 +628,7 @@ export const SOURCES = [
   },
   {
     id: 'weavewalk',
+    code: 'wea',
     cat: 'subclass',
     name: 'Weavewalk',
     element: 'strand',
@@ -601,6 +641,7 @@ export const SOURCES = [
   },
   {
     id: 'woven-mail',
+    code: 'wm',
     cat: 'subclass',
     name: 'Woven Mail',
     element: 'strand',
@@ -614,6 +655,7 @@ export const SOURCES = [
   },
   {
     id: 'facet-of-protection',
+    code: 'fop',
     cat: 'subclass',
     name: 'Facet of Protection',
     element: 'prismatic',
@@ -635,6 +677,7 @@ export const SOURCES = [
   },
   {
     id: 'transcendence',
+    code: 'tra',
     cat: 'subclass',
     name: 'Transcendence',
     element: 'prismatic',
@@ -649,6 +692,7 @@ export const SOURCES = [
   /* Supers */
   {
     id: 'super-fists-of-havoc',
+    code: 'sfoh',
     cat: 'supers',
     name: 'Fists of Havoc',
     element: 'arc',
@@ -661,6 +705,7 @@ export const SOURCES = [
   },
   {
     id: 'super-thundercrash',
+    code: 'st',
     cat: 'supers',
     name: 'Thundercrash',
     element: 'arc',
@@ -673,6 +718,7 @@ export const SOURCES = [
   },
   {
     id: 'super-storms-edge',
+    code: 'sse',
     cat: 'supers',
     name: "Storm's Edge",
     element: 'arc',
@@ -685,6 +731,7 @@ export const SOURCES = [
   },
   {
     id: 'super-chaos-reach',
+    code: 'scr',
     cat: 'supers',
     name: 'Chaos Reach',
     element: 'arc',
@@ -697,6 +744,7 @@ export const SOURCES = [
   },
   {
     id: 'super-stormtrance',
+    code: 'ss',
     cat: 'supers',
     name: 'Stormtrance',
     element: 'arc',
@@ -709,6 +757,7 @@ export const SOURCES = [
   },
   {
     id: 'super-arc-staff',
+    code: 'sas',
     cat: 'supers',
     name: 'Arc Staff',
     element: 'arc',
@@ -721,6 +770,7 @@ export const SOURCES = [
   },
   {
     id: 'super-gathering-storm',
+    code: 'sgs',
     cat: 'supers',
     name: 'Gathering Storm',
     element: 'arc',
@@ -733,6 +783,7 @@ export const SOURCES = [
   },
   {
     id: 'super-hammer-of-sol',
+    code: 'shos',
     cat: 'supers',
     name: 'Hammer of Sol',
     element: 'solar',
@@ -745,6 +796,7 @@ export const SOURCES = [
   },
   {
     id: 'super-burning-maul',
+    code: 'sbm',
     cat: 'supers',
     name: 'Burning Maul',
     element: 'solar',
@@ -757,6 +809,7 @@ export const SOURCES = [
   },
   {
     id: 'super-daybreak',
+    code: 'sd',
     cat: 'supers',
     name: 'Daybreak',
     element: 'solar',
@@ -769,6 +822,7 @@ export const SOURCES = [
   },
   {
     id: 'super-blade-barrage',
+    code: 'sbb',
     cat: 'supers',
     name: 'Blade Barrage',
     element: 'solar',
@@ -781,6 +835,7 @@ export const SOURCES = [
   },
   {
     id: 'golden-gun',
+    code: 'gg',
     cat: 'supers',
     name: 'Golden Gun',
     element: 'solar',
@@ -793,6 +848,7 @@ export const SOURCES = [
   },
   {
     id: 'knock-em-down',
+    code: 'ked',
     cat: 'supers',
     name: "Golden Gun — Knock 'Em Down",
     element: 'solar',
@@ -805,6 +861,7 @@ export const SOURCES = [
   },
   {
     id: 'well-of-radiance',
+    code: 'wor',
     cat: 'supers',
     name: 'Well of Radiance',
     element: 'solar',
@@ -817,6 +874,7 @@ export const SOURCES = [
   },
   {
     id: 'well-vs-bosses',
+    code: 'wvb',
     cat: 'supers',
     name: 'Well of Radiance — Bosses',
     element: 'solar',
@@ -829,6 +887,7 @@ export const SOURCES = [
   },
   {
     id: 'song-of-flame',
+    code: 'sof',
     cat: 'supers',
     name: 'Song of Flame — Allies',
     element: 'solar',
@@ -841,6 +900,7 @@ export const SOURCES = [
   },
   {
     id: 'super-nova-bomb-vortex',
+    code: 'snbv',
     cat: 'supers',
     name: 'Nova Bomb: Vortex',
     element: 'void',
@@ -853,6 +913,7 @@ export const SOURCES = [
   },
   {
     id: 'super-nova-bomb-cataclysm',
+    code: 'snbc',
     cat: 'supers',
     name: 'Nova Bomb: Cataclysm',
     element: 'void',
@@ -865,6 +926,7 @@ export const SOURCES = [
   },
   {
     id: 'super-nova-warp',
+    code: 'snw',
     cat: 'supers',
     name: 'Nova Warp',
     element: 'void',
@@ -877,6 +939,7 @@ export const SOURCES = [
   },
   {
     id: 'super-spectral-blades',
+    code: 'ssb',
     cat: 'supers',
     name: 'Spectral Blades',
     element: 'void',
@@ -889,6 +952,7 @@ export const SOURCES = [
   },
   {
     id: 'super-shadowshot-deadfall',
+    code: 'ssd',
     cat: 'supers',
     name: 'Shadowshot: Deadfall',
     element: 'void',
@@ -901,6 +965,7 @@ export const SOURCES = [
   },
   {
     id: 'super-moebius-quiver',
+    code: 'smq',
     cat: 'supers',
     name: 'Shadowshot: Moebius Quiver',
     element: 'void',
@@ -913,6 +978,7 @@ export const SOURCES = [
   },
   {
     id: 'super-sentinel-shield',
+    code: 'sss',
     cat: 'supers',
     name: 'Sentinel Shield',
     element: 'void',
@@ -925,6 +991,7 @@ export const SOURCES = [
   },
   {
     id: 'armor-of-light',
+    code: 'aol',
     cat: 'supers',
     name: 'Armor of Light',
     element: 'void',
@@ -937,6 +1004,7 @@ export const SOURCES = [
   },
   {
     id: 'super-twilight-arsenal',
+    code: 'sta',
     cat: 'supers',
     name: 'Twilight Arsenal',
     element: 'void',
@@ -949,6 +1017,7 @@ export const SOURCES = [
   },
   {
     id: 'super-winters-wrath',
+    code: 'sww',
     cat: 'supers',
     name: "Winter's Wrath",
     element: 'stasis',
@@ -961,6 +1030,7 @@ export const SOURCES = [
   },
   {
     id: 'super-silence-and-squall',
+    code: 'ssas',
     cat: 'supers',
     name: 'Silence & Squall',
     element: 'stasis',
@@ -973,6 +1043,7 @@ export const SOURCES = [
   },
   {
     id: 'super-glacial-quake',
+    code: 'sgq',
     cat: 'supers',
     name: 'Glacial Quake',
     element: 'stasis',
@@ -985,6 +1056,7 @@ export const SOURCES = [
   },
   {
     id: 'super-bladefury',
+    code: 'sub',
     cat: 'supers',
     name: 'Bladefury',
     element: 'strand',
@@ -997,6 +1069,7 @@ export const SOURCES = [
   },
   {
     id: 'super-silkstrike',
+    code: 'sus',
     cat: 'supers',
     name: 'Silkstrike',
     element: 'strand',
@@ -1009,6 +1082,7 @@ export const SOURCES = [
   },
   {
     id: 'super-needlestorm',
+    code: 'sn',
     cat: 'supers',
     name: 'Needlestorm',
     element: 'strand',
@@ -1023,6 +1097,7 @@ export const SOURCES = [
   /* Guards & blocking */
   {
     id: 'glaive-guard',
+    code: 'glg',
     cat: 'guards',
     name: 'Glaive Guard',
     note: 'Frontal shield only',
@@ -1034,6 +1109,7 @@ export const SOURCES = [
   },
   {
     id: 'sword-guard',
+    code: 'sg',
     cat: 'guards',
     name: 'Sword Guard',
     note: 'Frontal shield only; scales with Guard Resistance',
@@ -1046,6 +1122,7 @@ export const SOURCES = [
   },
   {
     id: 'transmutation-sphere',
+    code: 'trs',
     cat: 'guards',
     name: 'Transmutation Sphere',
     note: 'While guarding with Ruinous Effigy’s sphere',
@@ -1057,6 +1134,7 @@ export const SOURCES = [
   },
   {
     id: 'clenched-fist',
+    code: 'cf',
     cat: 'guards',
     name: 'Clenched Fist (Stronghold)',
     note: 'Resist x4 while guarding with a Sword',
@@ -1070,6 +1148,7 @@ export const SOURCES = [
   /* Origin traits */
   {
     id: 'land-tank',
+    code: 'lt',
     cat: 'origin',
     name: 'Land Tank',
     note: 'Weapon kills (5 s)',
@@ -1082,6 +1161,7 @@ export const SOURCES = [
   },
   {
     id: 'vanguards-determination',
+    code: 'vd',
     cat: 'origin',
     name: "Vanguard's Determination",
     note: 'Weapon kill after a class ability (10–12.5 s)',
@@ -1096,6 +1176,7 @@ export const SOURCES = [
   /* Exotic weapons */
   {
     id: 'arc-conductor',
+    code: 'ac',
     cat: 'weapons',
     name: 'Arc Conductor',
     element: 'arc',
@@ -1108,6 +1189,7 @@ export const SOURCES = [
   },
   {
     id: 'ravenous-beast',
+    code: 'rb',
     cat: 'weapons',
     name: 'Ravenous Beast',
     element: 'solar',
@@ -1120,6 +1202,7 @@ export const SOURCES = [
   },
   {
     id: 'soulfire-zeal',
+    code: 'sz',
     cat: 'weapons',
     name: 'Soulfire Zeal',
     element: 'solar',
@@ -1132,6 +1215,7 @@ export const SOURCES = [
   },
   {
     id: 'wolfsbane-unyielding',
+    code: 'wu',
     cat: 'weapons',
     name: 'Wolfsbane — Unyielding Handle',
     note: '2 light attack hits (5 s)',
@@ -1143,6 +1227,7 @@ export const SOURCES = [
   },
   {
     id: 'wolfsbane-rampagers',
+    code: 'wr',
     cat: 'weapons',
     name: "Wolfsbane — Rampager's Handle",
     note: '3 light attack hits (5 s)',
@@ -1154,6 +1239,7 @@ export const SOURCES = [
   },
   {
     id: 'wolfsbane-tenacious',
+    code: 'wt',
     cat: 'weapons',
     name: 'Wolfsbane — Tenacious Handle',
     note: '4 light attack hits (5 s)',
@@ -1166,6 +1252,7 @@ export const SOURCES = [
 
   {
     id: 'praxic-blade',
+    code: 'pb',
     cat: 'weapons',
     name: 'Praxic Blade',
     note: 'While attacking or throwing',
@@ -1178,6 +1265,7 @@ export const SOURCES = [
 
   {
     id: 'legions-bulwark',
+    code: 'lb',
     cat: 'weapons',
     name: "Legion's Bulwark (Heir Apparent)",
     element: 'arc',
@@ -1192,6 +1280,7 @@ export const SOURCES = [
   /* Armor sets */
   {
     id: 'aion-splash',
+    code: 'as',
     cat: 'sets',
     name: 'AION Adapter 4 Set — Splash',
     note: 'Splash damage after a missile / rocket / GL kill (16 s)',
@@ -1203,6 +1292,7 @@ export const SOURCES = [
   },
   {
     id: 'aion-self',
+    code: 'ais',
     cat: 'sets',
     name: 'AION Adapter 4 Set — Self-Damage',
     note: 'Explosive self-damage only',
@@ -1214,6 +1304,7 @@ export const SOURCES = [
   },
   {
     id: 'crotas-memory',
+    code: 'cm',
     cat: 'sets',
     name: "Crota's Memory 4 Set",
     note: 'In combat for 12 / 24 s',
@@ -1226,6 +1317,7 @@ export const SOURCES = [
   },
   {
     id: 'exodus-down',
+    code: 'exd',
     cat: 'sets',
     name: 'Exodus Down 4 Set',
     note: '1–6 Armor Charge gained, lost or spent',
@@ -1238,6 +1330,7 @@ export const SOURCES = [
   },
   {
     id: 'iron-panoply',
+    code: 'ip',
     cat: 'sets',
     name: 'Iron Panoply 4 Set',
     note: 'At critical health, within 10 m (7 s)',
@@ -1249,6 +1342,7 @@ export const SOURCES = [
   },
   {
     id: 'rapid-repair',
+    code: 'rr',
     cat: 'sets',
     name: 'Rapid Repair (Ferropotent 2 Set)',
     note: 'Resist x1 when shields start regenerating (7 s)',
@@ -1260,6 +1354,7 @@ export const SOURCES = [
   },
   {
     id: 'shoot-to-scoot',
+    code: 'sht',
     cat: 'sets',
     name: 'Shoot to Scoot (Triumphal Anthem 4 Set)',
     note: 'Resist x4 while scooting (3 s)',
@@ -1271,6 +1366,7 @@ export const SOURCES = [
   },
   {
     id: 'so-very-thin',
+    code: 'svt',
     cat: 'sets',
     name: 'So Very Thin (CODA 4 Set)',
     note: 'Resist x3 after alternating Light/Dark kills (5 s)',
@@ -1282,6 +1378,7 @@ export const SOURCES = [
   },
   {
     id: 'unfaltering-focus',
+    code: 'uf',
     cat: 'sets',
     name: 'Unfaltering Focus (Bushido 4 Set)',
     note: 'Resist x1 after bow / shotgun / sword kills (7 s)',
@@ -1293,6 +1390,7 @@ export const SOURCES = [
   },
   {
     id: 'nezarecs-nightmare',
+    code: 'nn',
     cat: 'sets',
     name: "Nezarec's Nightmare 4 Set",
     note: 'While Devour is active',
@@ -1304,6 +1402,7 @@ export const SOURCES = [
   },
   {
     id: 'promised',
+    code: 'pro',
     cat: 'sets',
     name: 'Promised 2 Piece',
     note: 'Resist x2 after an Elite+ kill (12.5 s)',
@@ -1315,6 +1414,7 @@ export const SOURCES = [
   },
   {
     id: 'great-hunt',
+    code: 'gh',
     cat: 'sets',
     name: 'Great Hunt 2 Piece',
     note: 'Resist x1 after grenade final blows',
@@ -1326,6 +1426,7 @@ export const SOURCES = [
   },
   {
     id: 'watchtower',
+    code: 'wat',
     cat: 'sets',
     name: 'Watchtower (Wildwood 2 Set)',
     note: 'Resist x2 while aiming down sights after a kill',
@@ -1337,6 +1438,7 @@ export const SOURCES = [
   },
   {
     id: 'cursed-fist',
+    code: 'cuf',
     cat: 'sets',
     name: "Cursed Fist (Crota's Memory 2 Set)",
     note: 'Cursed Thrall damage only',
@@ -1348,6 +1450,7 @@ export const SOURCES = [
   },
   {
     id: 'radiolaria-breach',
+    code: 'rab',
     cat: 'sets',
     name: "Radiolaria Breach (Atheon's Memory 2 Set)",
     note: 'Vex Exploder damage only',
@@ -1359,6 +1462,7 @@ export const SOURCES = [
   },
   {
     id: 'smoke-jumper',
+    code: 'sj',
     cat: 'sets',
     name: 'Smoke Jumper 2 Set',
     note: 'Orb pickup (3 s, rapidly decaying)',
@@ -1370,6 +1474,7 @@ export const SOURCES = [
   },
   {
     id: 'swordmaster',
+    code: 'swo',
     cat: 'sets',
     name: 'Swordmaster 4 Piece',
     note: 'Resist x4 after blocking (3 s)',
@@ -1381,6 +1486,7 @@ export const SOURCES = [
   },
   {
     id: 'techeuns-regalia',
+    code: 'tr',
     cat: 'sets',
     name: "Techeun's Regalia 4 Set",
     note: 'Stacks from damage, defeats and finishers',
@@ -1393,6 +1499,7 @@ export const SOURCES = [
   },
   {
     id: 'thunderhead',
+    code: 'thd',
     cat: 'sets',
     name: 'Thunderhead 2 Set',
     note: 'Close range (<5 m)',
@@ -1405,6 +1512,7 @@ export const SOURCES = [
   },
   {
     id: 'yearning-echo',
+    code: 'ye',
     cat: 'sets',
     name: 'Yearning Echo 2 Set',
     note: 'Stacks from pickups',
@@ -1419,6 +1527,7 @@ export const SOURCES = [
   /* Exotic armor */
   {
     id: 'acd0-feedback',
+    code: 'af',
     cat: 'exotics',
     name: 'ACD/0 Feedback Fence',
     note: 'Melee damage only; scales with Armor Charge',
@@ -1431,6 +1540,7 @@ export const SOURCES = [
   },
   {
     id: 'blastwave-striders',
+    code: 'bls',
     cat: 'exotics',
     name: 'Blastwave Striders',
     element: 'stasis',
@@ -1443,6 +1553,7 @@ export const SOURCES = [
   },
   {
     id: 'contraverse-hold',
+    code: 'ch',
     cat: 'exotics',
     name: 'Contraverse Hold',
     element: 'void',
@@ -1455,6 +1566,7 @@ export const SOURCES = [
   },
   {
     id: 'gifted-conviction',
+    code: 'gc',
     cat: 'exotics',
     name: 'Gifted Conviction',
     element: 'arc',
@@ -1468,6 +1580,7 @@ export const SOURCES = [
   },
   {
     id: 'glorious-charge',
+    code: 'glc',
     cat: 'exotics',
     name: 'Glorious Charge (Cuirass of the Falling Star)',
     element: 'arc',
@@ -1480,6 +1593,7 @@ export const SOURCES = [
   },
   {
     id: 'icefall-mantle',
+    code: 'im',
     cat: 'exotics',
     name: 'Icefall Mantle',
     element: 'stasis',
@@ -1492,6 +1606,7 @@ export const SOURCES = [
   },
   {
     id: 'omnioculus',
+    code: 'omn',
     cat: 'exotics',
     name: 'Omnioculus (Invisibility)',
     element: 'void',
@@ -1504,6 +1619,7 @@ export const SOURCES = [
   },
   {
     id: 'skull-of-dire-ahamkara',
+    code: 'soda',
     cat: 'exotics',
     name: 'Skull of Dire Ahamkara',
     element: 'void',
@@ -1516,6 +1632,7 @@ export const SOURCES = [
   },
   {
     id: 'the-stag',
+    code: 'ths',
     cat: 'exotics',
     name: 'The Stag',
     note: '25% while standing in your Rift',
@@ -1527,6 +1644,7 @@ export const SOURCES = [
   },
   {
     id: 'renewal-grasps',
+    code: 'rg',
     cat: 'exotics',
     name: 'Renewal Grasps (Duskfields)',
     element: 'stasis',
@@ -1540,6 +1658,7 @@ export const SOURCES = [
   },
   {
     id: 'stomp-ee5',
+    code: 'se',
     cat: 'exotics',
     name: 'St0mp-EE5',
     note: 'While airborne',
@@ -1551,6 +1670,7 @@ export const SOURCES = [
   },
   {
     id: 'sect-vigor-critical',
+    code: 'svc',
     cat: 'exotics',
     name: 'Sect of Vigor — Critical Health',
     note: 'Allies at critical health within 10 m (1 s linger)',
@@ -1562,6 +1682,7 @@ export const SOURCES = [
   },
   {
     id: 'sect-vigor-revive',
+    code: 'svr',
     cat: 'exotics',
     name: 'Sect of Vigor — Death / Revive',
     note: 'Ally death 15 s, revive 10 s',
@@ -1573,6 +1694,7 @@ export const SOURCES = [
   },
   {
     id: 'wings-of-sacred-dawn',
+    code: 'wosd',
     cat: 'exotics',
     name: 'Wings of Sacred Dawn',
     element: 'solar',
@@ -1587,6 +1709,7 @@ export const SOURCES = [
   /* Activity modifiers */
   {
     id: 'dreambane',
+    code: 'dre',
     cat: 'activity',
     name: 'Dreambane Mods (Shadowkeep)',
     note: '5% per mod against Nightmare bosses',
@@ -1599,6 +1722,7 @@ export const SOURCES = [
   },
   {
     id: 'resistant-tether',
+    code: 'rt',
     cat: 'activity',
     name: 'Resistant Tether (Garden of Salvation)',
     note: '5% per mod while tethered to a Vex cube',
@@ -1611,6 +1735,7 @@ export const SOURCES = [
   },
   {
     id: 'taken-barrier',
+    code: 'tb',
     cat: 'activity',
     name: 'Taken Barrier (Last Wish)',
     note: '20% for 10 s after Taken damage',
@@ -1622,6 +1747,7 @@ export const SOURCES = [
   },
   {
     id: 'old-gods-boon',
+    code: 'ogb',
     cat: 'activity',
     name: "Old Gods' Boon (King's Fall)",
     note: 'While carrying the relic',
@@ -1634,6 +1760,7 @@ export const SOURCES = [
   },
   {
     id: 'stoic-when-panicked',
+    code: 'swp',
     cat: 'activity',
     name: "Stoic when Panicked (Crota's End)",
     note: 'On plates, near totems or carrying the relic',
@@ -1646,6 +1773,7 @@ export const SOURCES = [
   },
   {
     id: 'glass-cannon',
+    code: 'gca',
     cat: 'activity',
     name: 'Glass Cannon',
     note: 'Bugged: reduces damage instead of increasing it',
@@ -1657,6 +1785,7 @@ export const SOURCES = [
   },
   {
     id: 'grit',
+    code: 'gri',
     cat: 'activity',
     name: 'Grit',
     note: 'Dying grants a stack',
@@ -1669,6 +1798,7 @@ export const SOURCES = [
   },
   {
     id: 'shot-caller',
+    code: 'sc',
     cat: 'activity',
     name: 'Shot Caller',
     note: '3 rapid precision hits (15 s)',
@@ -1680,6 +1810,7 @@ export const SOURCES = [
   },
   {
     id: 'stunning-emotes',
+    code: 'ste',
     cat: 'activity',
     name: 'Stunning Emotes',
     note: 'Getting 57 kills',
@@ -1868,42 +1999,26 @@ export const compute = (state) => {
   };
 };
 
-/* Compact share tokens
+/* Share tokens
  *
- * Sparse: 2s<source index base36>[-<value base36>].[next source]...
- * Dense:  2d<base64url bitfield> — one active bit per source, followed by the
- *         value bits for active stack/stat sources. Bits are written LSB
- *         first, so trailing zero padding is harmless.
- *         Version 1 tokens (option indices) are still decoded for old links.
+ * base64url(<code>[,<value>] rows joined by newlines)
+ *
+ * Each source has a permanent short code (never change an existing one), so
+ * adding, removing or reordering sources cannot corrupt existing links;
+ * unknown codes are ignored. Values matching a source's default are omitted.
  */
 
-const bitWidth = (count) => Math.max(1, Math.ceil(Math.log2(count)));
-
-const rangeOf = (source) => {
-  if (source.kind === 'stat') return [source.stat.input.min, source.stat.input.max];
-  if (source.kind === 'stacks') {
-    if (source.stacks.input) return [source.stacks.input.min, source.stacks.input.max];
-    return [source.stacks.options[0], source.stacks.options[source.stacks.options.length - 1]];
-  }
-  return null;
-};
+const CODE_TO_SOURCE = new Map();
+for (const source of SOURCES) {
+  if (!source.code) console.warn(`Add a code to ${source.id} for shorter share links.`);
+  const code = source.code ?? source.id;
+  if (CODE_TO_SOURCE.has(code)) console.warn(`Duplicate share code: ${code}`);
+  CODE_TO_SOURCE.set(code, source);
+}
 
 const valueOf = (source, state) => (
   source.kind === 'stat' ? Number(state[source.id]) : stacksIn(state, source.id)
 );
-
-const activeEntries = (state) => {
-  const entries = [];
-  SOURCES.forEach((source, index) => {
-    if (source.kind === 'stat') {
-      entries.push([index, valueOf(source, state)]);
-      return;
-    }
-    if (!isActive(source, state)) return;
-    entries.push([index, source.kind === 'stacks' ? valueOf(source, state) : null]);
-  });
-  return entries;
-};
 
 const hasCustomState = (state) => {
   const stat = SOURCE_BY_ID['health-stat'];
@@ -1911,150 +2026,75 @@ const hasCustomState = (state) => {
   return SOURCES.some((source) => source.kind !== 'stat' && isActive(source, state));
 };
 
-const toBase64Url = (big) => {
-  if (big === 0n) return '';
-  let hex = big.toString(16);
-  if (hex.length % 2) hex = `0${hex}`;
-  let binary = '';
-  for (let i = 0; i < hex.length; i += 2) binary += String.fromCharCode(parseInt(hex.slice(i, i + 2), 16));
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-};
+const toBase64Url = (text) => btoa(text).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 const fromBase64Url = (token) => {
   let base64 = token.replace(/-/g, '+').replace(/_/g, '/');
   while (base64.length % 4) base64 += '=';
-  const binary = atob(base64);
-  let big = 0n;
-  for (let i = 0; i < binary.length; i += 1) big = (big << 8n) | BigInt(binary.charCodeAt(i));
-  return big;
+  return atob(base64);
 };
 
-const encodeSparse = (entries) => entries
-  .map(([index, value]) => (value == null ? index.toString(36) : `${index.toString(36)}-${value.toString(36)}`))
-  .join('.');
-
-const encodeDense = (state) => {
-  let bits = 0n;
-  let position = 0n;
+const encodeCsv = (state) => {
+  const rows = [];
   for (const source of SOURCES) {
-    // The Resist card is on whenever a source grants Resist, even with zero
-    // manual stacks; encode only the manual selection so the value stays in range.
-    const active = source.kind === 'stat'
-      || (source.id === 'resist' ? stacksIn(state, source.id) > 0 : isActive(source, state));
-    if (active) bits |= 1n << position;
-    position += 1n;
-    if (!active || source.kind === 'toggle') continue;
-    const [min, max] = rangeOf(source);
-    const width = BigInt(bitWidth(max - min + 1));
-    bits |= BigInt(valueOf(source, state) - min) << position;
-    position += width;
+    const code = source.code ?? source.id;
+    if (source.kind === 'stat') {
+      const value = valueOf(source, state);
+      if (value === source.stat.initial) continue;
+      rows.push(`${code},${value}`);
+      continue;
+    }
+    if (!isActive(source, state)) continue;
+    if (source.kind === 'toggle') {
+      rows.push(code);
+      continue;
+    }
+    // Resist is active whenever a source grants it; encode only the manual stacks.
+    const value = valueOf(source, state);
+    if (source.id === 'resist' && value === 0) continue;
+    rows.push(value === source.stacks.initial ? code : `${code},${value}`);
   }
-  return toBase64Url(bits);
+  return rows.join('\n');
 };
 
-const decodeSparse = (payload) => {
+const decodeCsv = (payload) => {
   const state = defaults();
-  if (!payload) return state;
-  for (const entry of payload.split('.')) {
-    if (!entry) continue;
-    const [rawIndex, rawValue] = entry.split('-');
-    const source = SOURCES[parseInt(rawIndex, 36)];
-    if (!source) continue;
+  let matched = 0;
+  for (const row of payload.split('\n')) {
+    if (!row) continue;
+    const [code, rawValue] = row.split(',');
+    const source = CODE_TO_SOURCE.get(code);
+    if (!source) continue; // Unknown code, e.g. a source that was removed.
+    matched += 1;
     if (source.kind === 'stat' || source.kind === 'stacks') {
-      state[source.id] = rawValue == null ? 0 : parseInt(rawValue, 36);
+      const fallback = source.kind === 'stat' ? source.stat.initial : source.stacks.initial;
+      const value = rawValue ? Number(rawValue) : fallback;
+      if (Number.isFinite(value)) state[source.id] = value;
     } else {
       state[source.id] = true;
     }
   }
-  return state;
+  return matched ? state : null;
 };
 
-const decodeDense = (payload) => {
-  const state = defaults();
-  if (!payload) return state;
-  const bits = fromBase64Url(payload);
-  let position = 0n;
-  for (const source of SOURCES) {
-    const active = ((bits >> position) & 1n) === 1n;
-    position += 1n;
-    if (!active) continue;
-    if (source.kind === 'stat' || source.kind === 'stacks') {
-      const [min, max] = rangeOf(source);
-      const width = BigInt(bitWidth(max - min + 1));
-      state[source.id] = min + Number((bits >> position) & ((1n << width) - 1n));
-      position += width;
-    } else {
-      state[source.id] = true;
-    }
-  }
-  return state;
-};
-
-// Version 1 stored stack option indices instead of values.
-const decodeSparseV1 = (payload) => {
-  const state = defaults();
-  if (!payload) return state;
-  for (const entry of payload.split('.')) {
-    if (!entry) continue;
-    const [rawIndex, rawOption] = entry.split('-');
-    const source = SOURCES[parseInt(rawIndex, 36)];
-    if (!source) continue;
-    if (source.kind === 'stacks') {
-      const option = rawOption == null ? 0 : parseInt(rawOption, 36);
-      state[source.id] = source.stacks.options[Math.min(option, source.stacks.options.length - 1)];
-    } else {
-      state[source.id] = true;
-    }
-  }
-  return state;
-};
-
-const decodeDenseV1 = (payload) => {
-  const state = defaults();
-  if (!payload) return state;
-  const bits = fromBase64Url(payload);
-  let position = 0n;
-  for (const source of SOURCES) {
-    const active = ((bits >> position) & 1n) === 1n;
-    position += 1n;
-    if (!active) continue;
-    if (source.kind === 'stacks') {
-      const width = BigInt(bitWidth(source.stacks.options.length));
-      const option = Number((bits >> position) & ((1n << width) - 1n));
-      state[source.id] = source.stacks.options[Math.min(option, source.stacks.options.length - 1)];
-      position += width;
-    } else {
-      state[source.id] = true;
-    }
-  }
-  return state;
-};
-
-/** Encode the active state as the shortest of the two token formats. */
+/** Encode the active state as base64url CSV, stable across source changes. */
 export const encodeShare = (state) => {
   if (!hasCustomState(state)) return '';
-  const entries = activeEntries(state);
-  const sparse = `2s${encodeSparse(entries)}`;
-  const dense = `2d${encodeDense(state)}`;
-  return dense.length <= sparse.length ? dense : sparse;
+  return toBase64Url(encodeCsv(state));
 };
 
-/** Decode a compact token, or a legacy JSON-base64 token. Null when invalid. */
+/** Decode a share token. Null when the token is missing or not our format. */
 export const decodeShare = (token) => {
   if (!token) return defaults();
-  if (token.startsWith('2s')) return sanitizeState(decodeSparse(token.slice(2)));
-  if (token.startsWith('2d')) return sanitizeState(decodeDense(token.slice(2)));
-  if (token.startsWith('1s')) return sanitizeState(decodeSparseV1(token.slice(2)));
-  if (token.startsWith('1d')) return sanitizeState(decodeDenseV1(token.slice(2)));
-
+  let csv;
   try {
-    const base64 = token.replace(/-/g, '+').replace(/_/g, '/');
-    const payload = JSON.parse(atob(base64));
-    if (payload?.s) return sanitizeState(payload.s);
+    csv = fromBase64Url(token);
   } catch {
-    // Not a legacy token.
+    return null;
   }
-  return null;
+  if (!/^[a-z0-9,\n-]*$/i.test(csv)) return null;
+  const state = decodeCsv(csv);
+  return state ? sanitizeState(state) : null;
 };
 
 export const formulas = { modPoly, resistPoly, poly25, poly15 };
