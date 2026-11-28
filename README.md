@@ -40,6 +40,8 @@ Data Compendium glossary.
   theme-aware contrast adjustment so the same hue reads on dark and light.
 - Icons and explanations for every source, searchable by name, note or
   category.
+- An **Active** filter next to *All* that lists only the sources currently
+  selected, so a finished loadout can be reviewed at a glance.
 - Dark and light themes, keyboard-friendly controls and a responsive layout.
 - State is saved in `localStorage` and shared through a compact `?s=…` token.
 

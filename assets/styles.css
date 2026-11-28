@@ -301,18 +301,6 @@ html[data-theme='light'] .brand__mark {
   padding: 20px;
 }
 
-.results__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.results__head--end {
-  justify-content: flex-end;
-}
-
 .pill {
   display: inline-flex;
   align-items: center;
@@ -329,12 +317,6 @@ html[data-theme='light'] .brand__mark {
 
 .pill--ghost {
   background: transparent;
-}
-
-.pill.is-live {
-  color: var(--text);
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
 /* Gauge */

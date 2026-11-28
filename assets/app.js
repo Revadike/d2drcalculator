@@ -402,6 +402,10 @@ const build = () => {
     `<button class="chip-filter" type="button" data-cat="all" aria-pressed="true" style="--cat-dark:var(--accent);--cat-light:var(--accent)">
       <span class="dot" aria-hidden="true"></span>All
       <span class="count">${SOURCES.length}</span>
+    </button>
+    <button class="chip-filter" type="button" data-cat="active" aria-pressed="false" style="--cat-dark:var(--accent);--cat-light:var(--accent)">
+      <span class="dot" aria-hidden="true"></span>Active
+      <span class="count" id="activeChipCount">0</span>
     </button>` + CATEGORIES.map(chipHTML).join('');
 
   document.getElementById('list').innerHTML = CATEGORIES.map(groupHTML).join('');
@@ -515,15 +519,6 @@ const renderResults = (result) => {
     const el = document.querySelector(`[data-ehp-value="${key}"]`);
     if (el) el.textContent = fmtEhp(result.ehp[key]);
   }
-
-  const pill = document.getElementById('activeCount');
-  if (result.activeCount === 0) {
-    pill.textContent = 'no sources active';
-    pill.classList.remove('is-live');
-  } else {
-    pill.textContent = `${result.activeCount} ${result.activeCount === 1 ? 'source' : 'sources'} active`;
-    pill.classList.add('is-live');
-  }
 };
 
 const updateAll = () => {
@@ -531,6 +526,8 @@ const updateAll = () => {
   renderResults(result);
   SOURCES.forEach(updateCard);
   CATEGORIES.forEach(updateGroup);
+  document.getElementById('activeChipCount').textContent = String(result.activeCount);
+  applyFilter();
   saveState();
   scheduleUrl();
 };
@@ -539,15 +536,16 @@ const updateAll = () => {
  * Filtering
  * -------------------------------------------------------------------------- */
 
-const applyFilter = () => {
+const applyFilter = (expandGroups = false) => {
   const query = filter.q.trim().toLowerCase();
   let visible = 0;
 
   SOURCES.forEach((source) => {
     const ref = refs[source.id];
     if (!ref) return;
-    const ok = (filter.cat === 'all' || source.cat === filter.cat)
-      && (!query || haystack(source).includes(query));
+    const inCat = filter.cat === 'all'
+      || (filter.cat === 'active' ? cardActive(source) : source.cat === filter.cat);
+    const ok = inCat && (!query || haystack(source).includes(query));
     ref.el.hidden = !ok;
     if (ok) visible += 1;
   });
@@ -557,13 +555,17 @@ const applyFilter = () => {
     if (!group) return;
     const any = SOURCES.some((source) => source.cat === category.id && !refs[source.id].el.hidden);
     group.el.hidden = !any;
-    if (query && any) {
+    if ((query || expandGroups) && any) {
       group.el.classList.remove('is-collapsed');
       group.head.setAttribute('aria-expanded', 'true');
     }
   });
 
-  document.getElementById('empty').hidden = visible !== 0;
+  const empty = document.getElementById('empty');
+  empty.hidden = visible !== 0;
+  empty.textContent = filter.cat === 'active' && !query
+    ? 'No sources selected yet.'
+    : 'No sources match that search.';
   document.getElementById('resultCount').textContent = `${visible} ${visible === 1 ? 'source' : 'sources'}`;
 };
 
@@ -845,7 +847,7 @@ const bind = () => {
     document.querySelectorAll('.chip-filter').forEach((button) => {
       button.setAttribute('aria-pressed', button === chip ? 'true' : 'false');
     });
-    applyFilter();
+    applyFilter(true);
   });
 
   const search = document.getElementById('search');
