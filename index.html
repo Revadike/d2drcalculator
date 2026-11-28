@@ -130,13 +130,6 @@
           </article>
         </div>
 
-        <p class="results__note">
-          Every active source multiplies together:
-          <span class="mono">damage × (1 − DR₁) × (1 − DR₂) …</span><br>
-          Health EHP includes the built-in 34.5% health DR (70 ÷ 0.655 = 106.9); Health Stat adds shield HP above the 130 base.<br>
-          Overshield resistance only protects the overshield's own HP, so it is not part of your damage resistance.
-        </p>
-
         <div class="results__actions">
           <button id="copyLink" class="btn btn--primary" type="button">Copy link</button>
           <button id="reset" class="btn" type="button">Reset</button>
@@ -174,8 +167,11 @@
             spreadsheet by <strong>Kaio But Stupid</strong>, updated for <em>Monuments of Triumph</em>.
           </p>
           <p>
-            Reference data comes from the <a href="https://docs.google.com/spreadsheets/d/1WaxvbLx7UoSZaBqdFr1u32F2uWVLo-CJunJB4nlGUE4/edit" target="_blank" rel="noopener">Destiny Data Compendium</a>.
-            Item icons are served from bungie.net.
+            Most Destiny 2 data here comes from the community-run
+            <a href="https://docs.google.com/spreadsheets/d/1WaxvbLx7UoSZaBqdFr1u32F2uWVLo-CJunJB4nlGUE4/edit" target="_blank" rel="noopener">Destiny Data Compendium</a>.
+          </p>
+          <p>
+            Item and ability icons are loaded from bungie.net rather than bundled with the site.
           </p>
         </section>
         <section>
@@ -192,13 +188,13 @@
         <section>
           <h3>Effective HP</h3>
           <p>
-            70 health with its built-in 34.5% damage resist, plus shield HP from the Health Stat selector
-            (130 up to 100, then 134–150 from 110 to 200). Overshields add their own pool: a Void
-            Overshield's 45 HP at 70% resist is 150 effective HP, and its resist protects only itself.
+            70 health with its built-in 34.5% damage resist is 106.9 effective, plus shields from the Health
+            Stat selector (130 up to 100, then 134–150). Overshields add their own pool (a Void Overshield's
+            45 HP at 70% resist is 150 effective), and that resist applies only to the overshield, never to
+            your damage resistance.
           </p>
           <p>
-            Frost Armor uses the compendium's per-stack math (1/7 of the maximum per stack), which matches the
-            sheet at 7 stacks. Six and seven stacks require Whisper of Rime.
+            Frost Armor grants 1/7 of its 50% maximum per stack (35.7% at 5); 6–7 stacks need Whisper of Rime.
           </p>
         </section>
       </div>

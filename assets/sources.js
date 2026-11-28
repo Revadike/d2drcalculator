@@ -92,7 +92,7 @@ export const SOURCES = [
     name: 'Base PvE DR',
     note: 'Always active in PvE instances',
     info: 'Every player gets a universal 30% PvE damage resistance against combatants. It is separate from the 34.5% health DR, which only covers the red health bar, not shields.',
-    detail: 'Left off by default because every build has it. The ~237 baseline excludes it; enable it to see absolute EHP (~338 at default Health Stat).',
+    detail: 'Left off by default because every build has it. The ~237 baseline excludes it; enabling it scales EHP by ×1.43 (≈338 at the default Health Stat).',
     glyph: 'shield',
     color: C.neutral,
     kind: 'toggle',

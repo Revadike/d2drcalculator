@@ -31,6 +31,10 @@ Open the URL that `serve` prints. Any static file server works.
 
 - Each active source becomes a damage-received multiplier `(1 − DR)`.
 - Total damage resistance is `1 − ∏(1 − DR)`; damage received is `∏(1 − DR)`.
+- **Base PvE DR:** every Guardian has a flat 30 % damage resistance against
+  combatants. It is always on, so the calculator leaves it off by default and
+  every figure here excludes it; enabling the *Base PvE DR* card scales EHP by
+  `1 / 0.7 ≈ 1.43`.
 - **Elemental chest mods:** a hit only ever has one element,
   so only the strongest Arc/Solar/Void/Stasis/Strand mod counts. Mods of the same
   element still stack, and Concussive, Melee and Sniper mods multiply with the
