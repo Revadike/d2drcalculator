@@ -62,6 +62,7 @@ index.html                   page shell (ES module entry)
 assets/styles.css            themes, layout and components
 assets/sources.js            source of truth: data, formulas, state and share codec
 assets/app.js                rendering, events, sharing and theme
+assets/og-image.png          social preview card (Open Graph / X)
 favicon.svg                  dark-theme icon
 favicon-light.svg            light-theme icon
 .nojekyll                    serve the tree verbatim (no Jekyll)
