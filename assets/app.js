@@ -3,6 +3,7 @@ import {
   MOD_CAP,
   SOURCES,
   SOURCE_BY_ID,
+  activeSuper,
   compute,
   decodeShare,
   defaults,
@@ -10,7 +11,7 @@ import {
   elementalMod,
   encodeShare,
   isActive,
-  isSuperSource,
+  isSuperAbility,
   modRoom,
   overshieldHP,
   resistGranted,
@@ -575,7 +576,7 @@ const updateCard = (source) => {
 };
 
 const superName = () => {
-  const active = SOURCES.find((source) => isSuperSource(source) && isActive(source, state));
+  const active = activeSuper(state);
   return active ? active.name : 'a Super';
 };
 
@@ -690,9 +691,9 @@ const toggleSource = (source) => {
   } else {
     state[stateKey(source)] = true;
     // Only one Super Ability can be active at a time.
-    if (isSuperSource(source)) {
+    if (isSuperAbility(source)) {
       for (const other of SOURCES) {
-        if (other.id !== source.id && isSuperSource(other) && isActive(other, state)) {
+        if (other.id !== source.id && isSuperAbility(other) && isActive(other, state)) {
           memory[other.id] = displayCount(other);
           state[stateKey(other)] = false;
         }

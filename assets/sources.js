@@ -631,7 +631,7 @@ export const SOURCES = [
     element: 'stasis',
     note: '1/7 of the maximum per stack; 6–7 need Whisper of Rime',
     info: 'Layered Stasis matter that grants up to 50% damage resist at 7 stacks. Each stack grants 1/7 of the maximum: 7.14% per stack, or 35.7% at 5 stacks. Whisper of Rime raises the cap from 5 to 7 stacks.',
-    detail: 'Resist stacks lower the 7-stack maximum by 8% each (x1 = 42%, x4 = 18%). While Woven Mail is active the maximum is 30%, reduced by a further 2% per Resist stack. Frost Armor keeps working inside a Super Ability, where the maximum drops to 30% and loses 2.5% per Resist stack.',
+    detail: 'Resist stacks lower the 7-stack maximum by 8% each (x1 = 42%, x4 = 18%). While Woven Mail is active the maximum is 30%, reduced by a further 2% per Resist stack. Frost Armor keeps working inside a Super Ability, where the maximum drops to 30% and loses 2.5% per Resist stack (x1 = 27.5%, x2 = 25%, x3 = 22.5%, x4 = 20%).',
     icon: icon('888b77538272ec7d76647865c3631d1b.png'),
     color: C.stasis,
     kind: 'stacks',
@@ -912,7 +912,7 @@ export const SOURCES = [
     name: 'Golden Gun',
     element: 'solar',
     note: 'Solar · 60% Super DR',
-    info: 'Golden Gun grants 60% damage resistance while the Super is active.',
+    info: 'Golden Gun grants 60% damage resistance while the Super is active. It has the lowest Super resistance of any Super Ability.',
     icon: icon('e19ebe4d56d6f95d582703f6b481813f.png'),
     color: C.solar,
     kind: 'toggle',
@@ -929,6 +929,8 @@ export const SOURCES = [
     icon: icon('01a74478066a61232e0eb0d71d56d89c.jpg'),
     color: C.solar,
     kind: 'toggle',
+    requires: 'golden-gun',
+    super: false,
     dr: flat(0.15),
   },
   {
@@ -942,6 +944,7 @@ export const SOURCES = [
     icon: icon('a4647b0aac6c44819a83165fcff9e675.png'),
     color: C.solar,
     kind: 'toggle',
+    super: false,
     dr: flat(0.2),
   },
   {
@@ -955,6 +958,7 @@ export const SOURCES = [
     icon: icon('a4647b0aac6c44819a83165fcff9e675.png'),
     color: C.solar,
     kind: 'toggle',
+    super: false,
     dr: flat(0.1),
   },
   {
@@ -964,11 +968,25 @@ export const SOURCES = [
     name: 'Song of Flame (Allies)',
     element: 'solar',
     note: 'Near a Song of Flame Warlock',
-    info: 'Allies near a Song of Flame Warlock gain 30% damage resist. The caster has 90% damage resistance while the Super is active.',
+    info: 'Allies within 15 metres of a Song of Flame Warlock gain 30% damage resist. The caster has 90% damage resistance while the Super is active; use the Caster card for that.',
     icon: icon('ed2e5deb9b67c0120468ee136f98f2b2.png'),
     color: C.solar,
     kind: 'toggle',
+    super: false,
     dr: flat(0.3),
+  },
+  {
+    id: 'song-of-flame-caster',
+    code: 'sofc',
+    cat: 'supers',
+    name: 'Song of Flame (Caster)',
+    element: 'solar',
+    note: 'Solar · 90% Super DR',
+    info: 'The Song of Flame caster has 90% damage resistance against combatants while the Super is active.',
+    icon: icon('ed2e5deb9b67c0120468ee136f98f2b2.png'),
+    color: C.solar,
+    kind: 'toggle',
+    dr: flat(0.9),
   },
   {
     id: 'super-nova-bomb-vortex',
@@ -1072,6 +1090,7 @@ export const SOURCES = [
     icon: icon('1caf1eccf1072969ab93bd35fde62599.png'),
     color: C.void,
     kind: 'toggle',
+    super: false,
     dr: flat(0.4),
   },
   {
@@ -1080,8 +1099,8 @@ export const SOURCES = [
     cat: 'supers',
     name: 'Twilight Arsenal',
     element: 'void',
-    note: 'Void · 90% Super DR (assumed)',
-    info: 'Twilight Arsenal grants 90% damage resistance against combatants while the Super is active. The exact value is not published, so it uses the standard roaming Super resistance.',
+    note: 'Void · 90% Super DR (unverified)',
+    info: 'Twilight Arsenal grants 90% damage resistance against combatants while the Super is active. The DDC only lists an unknown cast-animation resistance and no roaming value, so the standard 90% roaming Super resistance is used as a placeholder.',
     icon: icon('ad8fd9cd668f4d980b29e26ade9e4369.png'),
     color: C.void,
     kind: 'toggle',
@@ -1158,8 +1177,8 @@ export const SOURCES = [
     cat: 'supers',
     name: 'Needlestorm',
     element: 'strand',
-    note: 'Strand · 90% Super DR (assumed)',
-    info: 'Needlestorm grants 90% damage resistance against combatants while the Super is active. The exact value is not published, so it uses the standard roaming Super resistance.',
+    note: 'Strand · 90% Super DR',
+    info: 'Needlestorm grants 90% damage resistance against combatants while the Super is active. The exact value is not published, so the standard 90% roaming Super resistance is used as a placeholder.',
     icon: icon('2e486aef07bd3551c35807f416ba0b6c.png'),
     color: C.strand,
     kind: 'toggle',
@@ -2044,10 +2063,21 @@ export const isActive = (source, state) => {
 
 export const isSuperSource = (source) => source.cat === 'supers';
 
-/** True while any Super Ability is selected. */
-export const superActive = (state) => SOURCES.some(
-  (source) => isSuperSource(source) && isActive(source, state),
-);
+/**
+ * True for cards that mean "you are in your Super Ability". Some cards sit in
+ * the Supers category without being a Super: Well of Radiance, Armor of Light
+ * and the Song of Flame ally buff are Super-granted effects, and Knock 'Em Down
+ * only modifies Golden Gun. Those must not disable other Super effects.
+ */
+export const isSuperAbility = (source) => isSuperSource(source) && source.super !== false;
+
+/** The Super Ability that is currently active, if any. */
+export const activeSuper = (state) => SOURCES.find(
+  (source) => isSuperAbility(source) && isActive(source, state),
+) ?? null;
+
+/** True while a Super Ability itself is active. */
+export const superActive = (state) => activeSuper(state) !== null;
 
 /** Resist stacks a single source grants while active. */
 export const resistGranted = (source, state) => {

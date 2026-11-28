@@ -40,6 +40,17 @@ Open the URL that `serve` prints. Any static file server works.
   element still stack, and Concussive, Melee and Sniper mods multiply with the
   elemental one. A chest holds **3 resistance mods**, so the calculator locks
   the remaining mods once 3 stacks are equipped.
+- **Supers:** each Super Ability uses its PvE damage resistance from the Destiny
+  Data Compendium: 90 % for most roaming Supers, 80 % for Chaos Reach and
+  Stormtrance, and 60 % for Golden Gun. Knock 'Em Down adds its own 15 % source,
+  so Deadshot Golden Gun reaches 66 % (`1 − 0.4 × 0.85`). Only the active Super
+  Ability is mutually exclusive; Well of Radiance, Armor of Light and the Song of
+  Flame ally buff are Super-granted effects, so they do not count as being in a
+  Super and do not disable Woven Mail, Spark of Resistance or Facet of
+  Protection.
+- **Frost Armor in a Super:** the 7-stack maximum drops from 50 % to 30 % and
+  loses 2.5 % per Resist stack (30 / 27.5 / 25 / 22.5 / 20 %). Each stack is 1/7
+  of that maximum.
 - **Health** is 70 raw HP with a built-in **34.5 % damage resist against
   combatants**. Health EHP is `70 / (0.655 × ∏)` over every active source
   except overshield-only resistance: `70 / 0.655 = 106.9` effective health. The
