@@ -1891,6 +1891,18 @@ export const SOURCES = [
     dr: (_state, n) => (5 * n) / 100,
   },
   {
+    id: 'voltaic-mote-collector',
+    code: 'vmc',
+    cat: 'activity',
+    name: 'Voltaic Mote Collector (Garden of Salvation)',
+    note: '90 HP overshield after 10 motes (7.5 s)',
+    info: 'Picking up 10 motes within 3 seconds of each other grants a 90 HP overshield for 7.5 seconds. In PvP the requirement is 5 motes.',
+    icon: icon('ac529b21834ff5d4693357cb8a40044d.png'),
+    color: C.activity,
+    kind: 'toggle',
+    overshield: 90,
+  },
+  {
     id: 'taken-barrier',
     code: 'tb',
     cat: 'activity',
@@ -1977,18 +1989,6 @@ export const SOURCES = [
     color: C.activity,
     kind: 'toggle',
     dr: flat(0.5),
-  },
-  {
-    id: 'voltaic-mote-collector',
-    code: 'vmc',
-    cat: 'activity',
-    name: 'Voltaic Mote Collector (Raid Mod)',
-    note: '90 HP overshield after 10 motes (7.5 s)',
-    info: 'Picking up 10 motes within 3 seconds of each other grants a 90 HP overshield for 7.5 seconds. In PvP the requirement is 5 motes.',
-    glyph: 'artifact',
-    color: C.activity,
-    kind: 'toggle',
-    overshield: 90,
   },
 ];
 
