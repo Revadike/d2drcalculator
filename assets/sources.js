@@ -33,15 +33,15 @@ const C = {
 
 export const CATEGORIES = [
   { id: 'general', name: 'General', glyph: 'shield', color: C.neutral, blurb: 'Global PvE rules, enemy debuffs and Resist stacks' },
+  { id: 'subclass', name: 'Subclass & Abilities', glyph: 'spark', color: C.arc, blurb: 'Aspects, fragments and class abilities' },
   { id: 'mods', name: 'Armor Mods', glyph: 'mod', color: C.mod, blurb: 'Chest resistance mods' },
   { id: 'artifact', name: 'Artifact Perks', glyph: 'artifact', color: C.artifact, blurb: 'Seasonal artifact resistance perks' },
-  { id: 'subclass', name: 'Subclass & Abilities', glyph: 'spark', color: C.arc, blurb: 'Aspects, fragments and class abilities' },
-  { id: 'supers', name: 'Supers', glyph: 'super', color: C.super, blurb: 'Super Ability resistance, grouped by element' },
-  { id: 'guards', name: 'Guards & Blocking', glyph: 'guard', color: C.guard, blurb: 'Glaive, sword and shield guards' },
-  { id: 'origin', name: 'Origin Traits', glyph: 'trait', color: C.origin, blurb: 'Weapon origin traits' },
-  { id: 'weapons', name: 'Exotic Weapons', glyph: 'weapon', color: C.weapon, blurb: 'Weapon-granted resistance' },
   { id: 'sets', name: 'Armor Sets', glyph: 'set', color: C.set, blurb: '2-piece and 4-piece set bonuses' },
   { id: 'exotics', name: 'Exotic Armor', glyph: 'armor', color: C.exotic, blurb: 'Exotic armor perks' },
+  { id: 'weapons', name: 'Exotic Weapons', glyph: 'weapon', color: C.weapon, blurb: 'Weapon-granted resistance' },
+  { id: 'origin', name: 'Origin Traits', glyph: 'trait', color: C.origin, blurb: 'Weapon origin traits' },
+  { id: 'guards', name: 'Guards & Blocking', glyph: 'guard', color: C.guard, blurb: 'Glaive, sword and shield guards' },
+  { id: 'supers', name: 'Supers', glyph: 'super', color: C.super, blurb: 'Super Ability resistance, grouped by element' },
   { id: 'activity', name: 'Activity modifiers', glyph: 'activity', color: C.activity, blurb: 'Activity, raid and encounter-specific resistance' },
 ];
 
@@ -94,7 +94,7 @@ export const SOURCES = [
     cat: 'general',
     name: 'Base PvE DR',
     note: 'Always active in PvE instances',
-    info: 'Armor 3.0 gives every Guardian the old 100 Resilience bonus as a universal 30% PvE damage resistance. It is separate from the 34.5% health DR, which only covers the red health bar — not shields.',
+    info: 'Every player gets a universal 30% PvE damage resistance against combatants. It is separate from the 34.5% health DR, which only covers the red health bar — not shields.',
     detail: 'Left off by default because every build has it. The ~237 baseline excludes it; enable it to see absolute EHP (~338 at default Health Stat).',
     glyph: 'shield',
     color: C.neutral,
@@ -115,7 +115,7 @@ export const SOURCES = [
       options: [100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200],
       labels: ['≤100', '110', '120', '130', '140', '150', '160', '170', '180', '190', '200'],
       shields: [130, 134, 137.3, 140.1, 142.4, 144.2, 145.8, 147, 148.1, 149.1, 150],
-      initial: 100,
+      initial: 0,
       input: { min: 0, max: 200, step: 10, label: 'Value' },
     },
   },
@@ -150,6 +150,7 @@ export const SOURCES = [
     name: 'Concussive Dampener',
     note: 'Splash damage; 3 max stacks',
     info: 'Reduces incoming splash-tagged damage from combatants by 15% / 25% / 30% with 1 / 2 / 3 mods equipped. Different resistance mods stack multiplicatively.',
+    detail: 'Common sources: any splash or area-of-effect damage.',
     icon: icon('6df50890b5e91f346630ab461cd78388.png'),
     color: C.mod,
     kind: 'stacks',
@@ -173,6 +174,7 @@ export const SOURCES = [
     name: 'Melee Resistance',
     note: 'Point-blank damage (<4 m); 3 max stacks',
     info: 'Reduces incoming damage from combatants less than 4 metres away by 15% / 25% / 30% with 1 / 2 / 3 mods equipped.',
+    detail: 'Common sources: Thrall swarms, husks and boss stomps.',
     icon: icon('46520f0b4fefc0270823d0b968270142.png'),
     color: C.mod,
     kind: 'stacks',
@@ -185,6 +187,7 @@ export const SOURCES = [
     name: 'Sniper Resistance',
     note: 'Long-range damage (>29 m); 3 max stacks',
     info: 'Reduces incoming damage from combatants more than 29 metres away by 15% / 25% / 30% with 1 / 2 / 3 mods equipped.',
+    detail: 'Common sources: hobgoblins and snipers past 30 m.',
     icon: icon('940545b1b27bab39eb6fbf059d26b0bc.png'),
     color: C.mod,
     kind: 'stacks',
@@ -198,6 +201,7 @@ export const SOURCES = [
     element: 'arc',
     note: 'Arc damage; 3 max stacks',
     info: 'Reduces incoming Arc damage from combatants by 15% / 25% / 30% with 1 / 2 / 3 mods equipped.',
+    detail: 'Common sources: Fallen captains, Hive boomers and Vex slap rifles.',
     icon: icon('0c4e6d5a8075541730cd1cfc9f51d743.png'),
     color: C.arc,
     kind: 'stacks',
@@ -211,6 +215,7 @@ export const SOURCES = [
     element: 'solar',
     note: 'Solar damage; 3 max stacks',
     info: 'Reduces incoming Solar damage from combatants by 15% / 25% / 30% with 1 / 2 / 3 mods equipped.',
+    detail: 'Common sources: Cabal, Hive wizards and Vex hobgoblins.',
     icon: icon('fe0331978affdc68f1825a8a94e444c9.png'),
     color: C.solar,
     kind: 'stacks',
@@ -224,6 +229,7 @@ export const SOURCES = [
     element: 'void',
     note: 'Void damage; 3 max stacks',
     info: 'Reduces incoming Void damage from combatants by 15% / 25% / 30% with 1 / 2 / 3 mods equipped.',
+    detail: 'Common sources: Taken axions, Vex torch hammers and Hive shredders.',
     icon: icon('8853c3d7173e560ba83042c7f7530f62.png'),
     color: C.void,
     kind: 'stacks',
@@ -237,6 +243,7 @@ export const SOURCES = [
     element: 'stasis',
     note: 'Stasis damage; 3 max stacks',
     info: 'Reduces incoming Stasis damage from combatants by 15% / 25% / 30% with 1 / 2 / 3 mods equipped.',
+    detail: 'Common sources: Dread subjugators and Stasis crystals.',
     icon: icon('56282a5ac5bee149d290efd6307ce145.png'),
     color: C.stasis,
     kind: 'stacks',
@@ -250,6 +257,7 @@ export const SOURCES = [
     element: 'strand',
     note: 'Strand damage; 3 max stacks',
     info: 'Reduces incoming Strand damage from combatants by 15% / 25% / 30% with 1 / 2 / 3 mods equipped.',
+    detail: 'Common sources: Dread weavers and Strand attacks.',
     icon: icon('edafced0aeee7c1c9c2a6bd7b16b31ed.png'),
     color: C.strand,
     kind: 'stacks',
@@ -355,8 +363,7 @@ export const SOURCES = [
     name: 'Flow State',
     element: 'arc',
     note: 'During the dodge animation while Amplified',
-    info: 'While Amplified, dodging grants 66% damage resistance during the dodge animation. It still works inside a Super Ability, but drops to 10%.',
-    detail: 'The Data Compendium line quotes 32% for the dodge animation, which is the PvP value; Clarity and light.gg list 66% [PvP: 32%] for PvE.',
+    info: 'While Amplified, dodging grants 66% damage resistance against combatants during the dodge animation. It still works inside a Super Ability, but drops to 10%.',
     icon: icon('83c6b789cfbe88a92f1d247ebf4ff62f.jpg'),
     color: C.arc,
     kind: 'toggle',
@@ -566,12 +573,13 @@ export const SOURCES = [
     cat: 'subclass',
     name: 'Woven Mail',
     element: 'strand',
-    note: '45% to non-precision damage',
-    info: 'Woven Mail grants 45% damage resist for 10 seconds. Precision hits and melee attacks from Guardians bypass it. It lowers Frost Armor’s maximum and drops Spark of Resistance to its 15% tier.',
+    note: '45% for 10 s; removed when you cast a Super',
+    info: 'Woven Mail grants 45% damage reduction against combatants for 10 seconds. It is removed when you cast a Super Ability, so it cannot be active while a Super is up.',
+    detail: 'It also lowers Frost Armor’s maximum and drops Spark of Resistance and Facet of Protection to their reduced tiers.',
     icon: icon('4e86fbbeaf00f584a93e231dd2e36421.png'),
     color: C.strand,
     kind: 'toggle',
-    dr: flat(0.45),
+    dr: (state) => (superActive(state) ? 0 : 0.45),
   },
   {
     id: 'facet-of-protection',
@@ -895,6 +903,18 @@ export const SOURCES = [
     dr: flat(0.4),
   },
   {
+    id: 'super-twilight-arsenal',
+    cat: 'supers',
+    name: 'Twilight Arsenal',
+    element: 'void',
+    note: 'Void · 90% Super DR (assumed)',
+    info: 'Twilight Arsenal grants 90% damage resistance against combatants while the Super is active. The exact value is not published, so it uses the standard roaming Super resistance.',
+    icon: icon('ad8fd9cd668f4d980b29e26ade9e4369.png'),
+    color: C.void,
+    kind: 'toggle',
+    dr: flat(0.9),
+  },
+  {
     id: 'super-winters-wrath',
     cat: 'supers',
     name: "Winter's Wrath",
@@ -954,6 +974,18 @@ export const SOURCES = [
     kind: 'toggle',
     dr: flat(0.9),
   },
+  {
+    id: 'super-needlestorm',
+    cat: 'supers',
+    name: 'Needlestorm',
+    element: 'strand',
+    note: 'Strand · 90% Super DR (assumed)',
+    info: 'Needlestorm grants 90% damage resistance against combatants while the Super is active. The exact value is not published, so it uses the standard roaming Super resistance.',
+    icon: icon('2e486aef07bd3551c35807f416ba0b6c.png'),
+    color: C.strand,
+    kind: 'toggle',
+    dr: flat(0.9),
+  },
 
   /* ------------------------------------------------------- Guards & blocking */
   {
@@ -975,7 +1007,7 @@ export const SOURCES = [
     note: 'Frontal cone only',
     info: 'While guarding, Praxic Blade grants 100% damage resistance against attacks inside its frontal cone.',
     icon: icon('d63292c9248c5e3ae823605307140199.jpg'),
-    color: C.guard,
+    color: C.exotic,
     kind: 'toggle',
     dr: flat(1),
   },
@@ -995,10 +1027,10 @@ export const SOURCES = [
     id: 'transmutation-sphere',
     cat: 'guards',
     name: 'Transmutation Sphere',
-    note: 'While guarding with a Transmutation Sphere',
-    info: 'Guarding with a Transmutation Sphere projects a draining field that grants 80% damage resistance along with knockback immunity.',
-    glyph: 'sphere',
-    color: C.guard,
+    note: 'While guarding with Ruinous Effigy’s sphere',
+    info: 'Ruinous Effigy turns defeated combatants into Transmutation Spheres. Guarding with a sphere projects a draining field that disorients enemies, heals you and grants 80% damage resistance along with knockback immunity while it drains.',
+    icon: icon('8787b1c97fe674d51a0450ba546ddb4b.jpg'),
+    color: C.exotic,
     kind: 'toggle',
     dr: flat(0.8),
   },
@@ -1376,7 +1408,7 @@ export const SOURCES = [
     cat: 'exotics',
     name: 'The Stag',
     note: '25% while standing in your Rift',
-    info: 'Guardians standing in a Rift you created gain 25% damage resist. The Solipsism perk Spirit of the Stag is the same effect.',
+    info: 'Allies standing in a Rift you created gain 25% damage resist against combatants. The Solipsism perk Spirit of the Stag has the same effect.',
     icon: icon('0a1199008a6bf59ab699612b7035d79f.jpg'),
     color: C.exotic,
     kind: 'toggle',
@@ -1563,26 +1595,12 @@ export const isActive = (source, state) => {
   return Boolean(state[source.id]);
 };
 
-/** Sources that keep working while a Super Ability is active. */
-const SUPER_EXEMPT = new Set(['base-pve', 'flow-state', 'frost-armor']);
-
 export const isSuperSource = (source) => source.cat === 'supers';
 
 /** True while any Super Ability is selected. */
 export const superActive = (state) => SOURCES.some(
   (source) => isSuperSource(source) && isActive(source, state),
 );
-
-/**
- * Most damage resistance buffs stop working inside a Super Ability, so only
- * the Super itself, the baseline PvE resist and the two explicitly quoted
- * exceptions count. The raw selection is kept so it comes back afterwards.
- */
-export const applies = (source, state) => {
-  if (!isActive(source, state)) return false;
-  if (source.kind === 'stat' || isSuperSource(source) || SUPER_EXEMPT.has(source.id)) return true;
-  return !superActive(state);
-};
 
 /** Resist stacks a single source grants while active. */
 export const resistGranted = (source, state) => {
@@ -1598,7 +1616,7 @@ export const effectiveResist = (state) =>
   SOURCES.reduce((max, source) => Math.max(max, resistGranted(source, state)), stacksIn(state, 'resist'));
 
 export const drOf = (source, state) => {
-  if (!source.dr || !applies(source, state)) return 0;
+  if (!source.dr || !isActive(source, state)) return 0;
   return tidy(source.dr(state, stacksIn(state, source.id)));
 };
 
@@ -1700,7 +1718,7 @@ export const compute = (state) => {
   const rows = SOURCES.map((source) => ({
     id: source.id,
     source,
-    active: applies(source, state),
+    active: isActive(source, state),
     dr: drOf(source, state),
   }));
 

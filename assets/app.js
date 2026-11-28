@@ -2,7 +2,6 @@ import {
   CATEGORIES,
   SOURCES,
   SOURCE_BY_ID,
-  applies,
   compute,
   decodeShare,
   defaults,
@@ -214,7 +213,8 @@ const highestProvider = (sourceState) => SOURCES.reduce(
 const resistCount = () => effectiveResist(state);
 const cardActive = (source) => {
   if (source.kind === 'stat') return false;
-  return applies(source, state);
+  if (source.id === 'resist') return effectiveResist(state) > 0;
+  return isActive(source, state);
 };
 
 const displayCount = (source) => {
@@ -417,12 +417,12 @@ const interactionText = (source) => {
   if (!source.affectedBy) return '';
   const causes = [];
   const resist = resistCount();
-  const inSuper = superActive(state);
-  if (source.affectedBy.includes('resist') && resist > 0) causes.push(`Resist x${resist}`);  if (source.affectedBy.includes('frost-armor') && stacksIn(state, 'frost-armor') > 0) {
+  if (source.affectedBy.includes('resist') && resist > 0) causes.push(`Resist x${resist}`);
+  if (source.affectedBy.includes('frost-armor') && stacksIn(state, 'frost-armor') > 0) {
     causes.push(`Frost Armor x${stacksIn(state, 'frost-armor')}`);
   }
-  if (source.affectedBy.includes('woven-mail') && state['woven-mail'] && !inSuper) causes.push('Woven Mail');
-  if (source.affectedBy.includes('transcendence') && state.transcendence && !inSuper) causes.push('Transcendence');
+  if (source.affectedBy.includes('woven-mail') && state['woven-mail']) causes.push('Woven Mail');
+  if (source.affectedBy.includes('transcendence') && state.transcendence) causes.push('Transcendence');
   if (!causes.length) return '';
   return `Adjusted by <strong>${causes.join('</strong>, <strong>')}</strong>`;
 };
@@ -478,20 +478,22 @@ const updateCard = (source) => {
   });
 
   let chip = '';
-  if (!active && isActive(source, state) && source.kind !== 'stat') {
-    chip = `Inactive in <strong>${esc(superName())}</strong>`;
-  } else if (source.id === 'resist') chip = resistChip();
+  if (removedBySuper(source)) chip = `Removed by <strong>${esc(superName())}</strong>`;
+  else if (source.id === 'resist') chip = resistChip();
   else if (source.resistGrant) chip = providerChip(source);
   else chip = interactionText(source);
   ref.chip.hidden = !chip;
   ref.chip.innerHTML = chip;
-  ref.el.classList.toggle('is-super-locked', !active && isActive(source, state) && source.kind !== 'stat');
 };
 
 const superName = () => {
   const active = SOURCES.find((source) => isSuperSource(source) && isActive(source, state));
   return active ? active.name : 'a Super';
 };
+
+/** Woven Mail is the one known buff that a Super removes outright. */
+const removedBySuper = (source) =>
+  source.id === 'woven-mail' && isActive(source, state) && superActive(state);
 
 const updateGroup = (category) => {
   const group = groupRefs[category.id];
@@ -521,14 +523,6 @@ const renderResults = (result) => {
   } else {
     pill.textContent = `${result.activeCount} ${result.activeCount === 1 ? 'source' : 'sources'} active`;
     pill.classList.add('is-live');
-  }
-
-  const banner = document.getElementById('superBanner');
-  if (banner) {
-    banner.hidden = !result.superActive;
-    if (result.superActive) {
-      banner.innerHTML = `<strong>${esc(superName())}</strong> is active — other damage resistance is ignored, except the baseline PvE resist, Frost Armor and Flow State. Your picks are kept and come back when the Super ends.`;
-    }
   }
 };
 
@@ -812,7 +806,17 @@ const bind = () => {
       return;
     }
     const toggle = event.target.closest('[data-role="toggle"]');
-    if (toggle) toggleSource(SOURCE_BY_ID[toggle.closest('.card').getAttribute('data-id')]);
+    if (toggle) {
+      toggleSource(SOURCE_BY_ID[toggle.closest('.card').getAttribute('data-id')]);
+      return;
+    }
+    // Clicking the card padding (around the footer controls) toggles too,
+    // unless the click landed on a control.
+    const card = event.target.closest('.card');
+    if (card && !event.target.closest('input, select, label, .stacks, .number, .card__details')) {
+      const source = SOURCE_BY_ID[card.getAttribute('data-id')];
+      if (source && source.kind !== 'stat') toggleSource(source);
+    }
   });
 
   list.addEventListener('change', (event) => {

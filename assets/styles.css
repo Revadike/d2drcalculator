@@ -1077,6 +1077,7 @@ html[data-theme='light'] .dialog__icon {
   flex-wrap: wrap;
   padding: 0 10px 9px 65px;
   min-height: 24px;
+  cursor: pointer;
 }
 
 .card__extra:empty {
@@ -1094,6 +1095,7 @@ html[data-theme='light'] .dialog__icon {
   font-size: 0.7rem;
   font-weight: 550;
   letter-spacing: 0.02em;
+  cursor: pointer;
   cursor: pointer;
   transition: color 0.13s ease, background 0.13s ease;
 }
@@ -1153,25 +1155,6 @@ html[data-theme='light'] .dialog__icon {
 .seg__btn:disabled {
   opacity: 0.35;
   cursor: not-allowed;
-}
-
-.super-banner {
-  margin: 0 0 12px;
-  padding: 10px 14px;
-  border-radius: var(--radius);
-  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  color: var(--text);
-  font-size: 0.78rem;
-  line-height: 1.5;
-}
-
-.card.is-super-locked {
-  opacity: 0.55;
-}
-
-.card.is-super-locked .switch {
-  opacity: 0.5;
 }
 
 .select {

@@ -11,26 +11,26 @@ Data Compendium glossary.
 
 ## Features
 
-- **118 entries** grouped into 11 categories, including a dedicated **Supers**
-  category with every Super Ability that has a published PvE damage
-  resistance, ordered by element (Arc, Solar, Void, Stasis, Strand).
+- **120 entries** grouped into 11 categories, ordered for browsing: General,
+  Subclass & Abilities, Armor Mods, Artifact Perks, Armor Sets, Exotic Armor,
+  Exotic Weapons, Origin Traits, Guards & Blocking, Supers and Activity
+  modifiers. **Supers** lists every Super Ability that has a published PvE
+  damage resistance, grouped by element (Arc, Solar, Void, Stasis, Strand).
 - Live total damage resistance, damage multiplier and effective HP
   (health, shields, Void Overshield and total).
 - Stack selectors for every scalable source: mods, Resist x1–x4, Frost Armor
   x1–x7, Sword Guard, Armor Charge sources and Thunderhead.
 - **Number fields with Max buttons** for Health Stat, Grit, Techeun's Regalia
-  and Yearning Echo; each enforces its own maximum. Health Stat accepts
-  0–200, and anything up to 100 simply keeps the base 130 shields.
+  and Yearning Echo; each enforces its own maximum. Health Stat starts at 0 and
+  accepts 0–200; anything up to 100 simply keeps the base 130 shields.
 - **Resist providers share one value.** Emergency Reinforcement, Promised 2
   Piece, Swordmaster 4 Piece, Gifted Conviction, Armorsmith, Sustained Fire,
   Heavy Ordnance, Rapid Repair, Shoot to Scoot, So Very Thin, Unfaltering
   Focus and Glorious Charge all grant Resist; the highest tier wins and never
   stacks with the others.
-- **Super rule.** Inside a Super Ability almost every other resistance source
-  stops working, so the calculator ignores them while keeping your picks, and
-  restores them when the Super ends. Only the Super itself, the baseline PvE
-  resist and the exceptions the glossary names — Frost Armor (30 % cap) and
-  Flow State (10 %) — still count.
+- **Super rule.** Resistance keeps working inside a Super Ability. Woven Mail
+  is the one known exception because casting a Super removes it, and Frost
+  Armor runs at its reduced 30 % super cap.
 - Interaction rules for **Resist**, **Frost Armor**, **Woven Mail**,
   **Transcendence**, **Spark of Resistance** and **Facet of Protection**, with
   an “Adjusted by …” note on affected cards.
@@ -78,9 +78,9 @@ Open the URL that `serve` prints. Any static file server works.
   spreadsheet's `#DIV/0!`.
 
 The 70 HP / 34.5 % / 130–150 shield values match [Owl Sector's mechanics
-reference](https://owlsector.net/mechanics), which states: “Guardians possess,
-by default, 70 Health Points with 34.5 % Damage Resist against Combatants and
-130 Shield Points, totalling ~237 effective HP.”
+reference](https://owlsector.net/mechanics), which states that players have 70
+health with 34.5 % damage resistance against combatants and 130 shields,
+totalling ~237 effective HP.
 
 The fitted Techeun's Regalia and Yearning Echo curves are evaluated in
 normalised/Horner form (or exact integer-rational form) so no tiny coefficients
@@ -120,11 +120,9 @@ The glossary and in-game values are leading where they disagree with the sheet:
 - **Supers are their own category.** The sheet's single “Roaming / Instant
   Super” row is replaced by the individual Supers with their published PvE
   values, and only one Super can be selected at a time.
-- **Resistance stops in a Super Ability.** Woven Mail is removed on cast, and
-  Spark of Resistance and Facet of Protection are explicitly disabled, so the
-  calculator ignores other resistance sources while a Super is active. Frost
-  Armor keeps working at its 30 % super cap and Flow State drops to 10 %, both
-  as the glossary states.
+- **Resistance in a Super Ability.** Most resistance keeps working, so only
+  Woven Mail (removed on cast) and Frost Armor (30 % super cap) change. Flow
+  State drops to 10 % in a Super, as the glossary states.
 
 Everything else — values, rounding, the “both Frost Armor and Woven Mail”
 branch of Spark of Resistance, and the fact that Void Overshield's DR is
