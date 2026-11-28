@@ -562,7 +562,7 @@ const updateCard = (source) => {
   else if (source.resistGrant) chip = providerChip(source);
   else if (blocked) chip = `Prevented by <strong>${esc(blocked.name)}</strong>`;
   else if (missing) chip = `Requires <strong>${esc(missing.name)}</strong>`;
-  else if (modLocked(source)) chip = `Locked (<strong>${MOD_CAP} mods</strong> equipped)`;
+  else if (modLocked(source)) chip = `<strong>${MOD_CAP} mods</strong> equipped`;
   else if (supersededElementalMod(source)) {
     const best = supersededElementalMod(source);
     chip = best.value > valueAt(source, state)
