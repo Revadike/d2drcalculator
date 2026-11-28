@@ -11,7 +11,7 @@ Data Compendium.
 
 ## Features
 
-- **120 entries** grouped into 11 categories, ordered for browsing: General,
+- **131 entries** grouped into 11 categories, ordered for browsing: General,
   Subclass & Abilities, Armor Mods, Artifact Perks, Armor Sets, Exotic Armor,
   Exotic Weapons, Origin Traits, Guards & Blocking, Supers and Activity
   modifiers. **Supers** lists every Super Ability that has a published PvE
@@ -23,11 +23,12 @@ Data Compendium.
 - **Number fields with Max buttons** for Health Stat, Grit, Techeun's Regalia
   and Yearning Echo; each enforces its own maximum. Health Stat starts at 0 and
   accepts 0–200; anything up to 100 simply keeps the base 130 shields.
-- **Resist providers share one value.** Emergency Reinforcement, Promised 2
-  Piece, Swordmaster 4 Piece, Gifted Conviction, Armorsmith, Sustained Fire,
-  Heavy Ordnance, Rapid Repair, Shoot to Scoot, So Very Thin, Unfaltering
-  Focus and Glorious Charge all grant Resist; the highest tier wins and never
-  stacks with the others.
+- **Resist providers share one value.** Artifact perks (Armorsmith, Sustained
+  Fire, Heavy Ordnance, Shoulder to Shoulder, Total Carnage), set bonuses
+  (Promised, Swordmaster, Rapid Repair, Shoot to Scoot, So Very Thin,
+  Unfaltering Focus, Watchtower, Great Hunt), Gifted Conviction, Glorious
+  Charge, Omnioculus and Stronghold all grant Resist; the highest tier wins and
+  they never stack with each other.
 - Interaction rules for **Resist**, **Frost Armor**, **Woven Mail**,
   **Transcendence**, **Spark of Resistance** and **Facet of Protection**, with
   an “Adjusted by …” note on affected cards.
