@@ -34,7 +34,7 @@ const C = {
 export const CATEGORIES = [
   { id: 'general', name: 'General', glyph: 'shield', color: C.neutral, blurb: 'Global PvE rules, enemy debuffs and Resist stacks' },
   { id: 'subclass', name: 'Subclass & Abilities', glyph: 'spark', color: C.arc, blurb: 'Aspects, fragments and class abilities' },
-  { id: 'mods', name: 'Armor Mods', glyph: 'mod', color: C.mod, blurb: 'Chest resistance mods' },
+  { id: 'mods', name: 'Armor Mods', glyph: 'mod', color: C.mod, blurb: 'Chest resistance mods — 3 slots, one element' },
   { id: 'artifact', name: 'Artifact Perks', glyph: 'artifact', color: C.artifact, blurb: 'Seasonal artifact resistance perks' },
   { id: 'sets', name: 'Armor Sets', glyph: 'set', color: C.set, blurb: '2-piece and 4-piece set bonuses' },
   { id: 'exotics', name: 'Exotic Armor', glyph: 'armor', color: C.exotic, blurb: 'Exotic armor perks' },
@@ -130,12 +130,26 @@ export const SOURCES = [
     dr: flat(0.25),
   },
   {
+    id: 'sever',
+    code: 'sev',
+    cat: 'general',
+    name: 'Sever',
+    element: 'strand',
+    note: 'Severed combatants deal 40% less damage',
+    info: 'Severed combatants deal reduced outgoing damage, effectively granting 40% damage reduction against their attacks.',
+    icon: icon('DestinyDamageTypeDefinition_b2fe51a94f3533f97079dfa0d27a4096.png'),
+    color: C.strand,
+    kind: 'toggle',
+    dr: flat(0.4),
+  },
+  {
     id: 'resist',
     code: 'res',
     cat: 'general',
     name: 'Resist',
     note: 'Generic Resist tiers',
-    info: 'The generic Resist tiers shared by many abilities and armor sets: x1 = 10%, x2 = 25%, x3 = 40%, x4 = 50%. Sources that grant Resist do not stack with each other — the highest tier wins. Resist also lowers Spark of Resistance, Facet of Protection and Frost Armor.',
+    info: 'The generic Resist tiers: x1 = 10%, x2 = 25%, x3 = 40%, x4 = 50%. Sources that grant Resist do not stack with each other, the highest tier granted wins. Resist also lowers Spark of Resistance, Facet of Protection and Frost Armor.',
+    detail: 'In-game the surviving tier actually depends on the source: Emergency Reinforcement, Wildwood 2pc and Ferropotent 2pc check for a higher Resist before they apply, while most other sources simply overwrite the buff, even with a lower tier. Bushido 4pc should also extend the active Resist by 2 seconds per hit. The calculator will simply keep the highest tier.',
     glyph: 'resist',
     color: C.resist,
     kind: 'stacks',
@@ -205,7 +219,7 @@ export const SOURCES = [
     name: 'Arc Resistance',
     element: 'arc',
     note: 'Arc damage',
-    info: 'Reduces incoming Arc damage from combatants by 15% / 25% / 30% with 1 / 2 / 3 mods equipped.',
+    info: 'Reduces incoming Arc damage from combatants by 15% / 25% / 30% with 1 / 2 / 3 mods equipped. Arc mods stack with each other, but a hit only has one element, so other elemental mods only count when they are stronger.',
     detail: 'Common sources: Fallen captains, Hive boomers and Vex slap rifles.',
     icon: icon('0c4e6d5a8075541730cd1cfc9f51d743.png'),
     color: C.arc,
@@ -220,7 +234,7 @@ export const SOURCES = [
     name: 'Solar Resistance',
     element: 'solar',
     note: 'Solar damage',
-    info: 'Reduces incoming Solar damage from combatants by 15% / 25% / 30% with 1 / 2 / 3 mods equipped.',
+    info: 'Reduces incoming Solar damage from combatants by 15% / 25% / 30% with 1 / 2 / 3 mods equipped. Solar mods stack with each other, but a hit only has one element, so other elemental mods only count when they are stronger.',
     detail: 'Common sources: Cabal, Hive wizards and Vex hobgoblins.',
     icon: icon('fe0331978affdc68f1825a8a94e444c9.png'),
     color: C.solar,
@@ -235,7 +249,7 @@ export const SOURCES = [
     name: 'Void Resistance',
     element: 'void',
     note: 'Void damage',
-    info: 'Reduces incoming Void damage from combatants by 15% / 25% / 30% with 1 / 2 / 3 mods equipped.',
+    info: 'Reduces incoming Void damage from combatants by 15% / 25% / 30% with 1 / 2 / 3 mods equipped. Void mods stack with each other, but a hit only has one element, so other elemental mods only count when they are stronger.',
     detail: 'Common sources: Taken axions, Vex torch hammers and Hive shredders.',
     icon: icon('8853c3d7173e560ba83042c7f7530f62.png'),
     color: C.void,
@@ -250,7 +264,7 @@ export const SOURCES = [
     name: 'Stasis Resistance',
     element: 'stasis',
     note: 'Stasis damage',
-    info: 'Reduces incoming Stasis damage from combatants by 15% / 25% / 30% with 1 / 2 / 3 mods equipped.',
+    info: 'Reduces incoming Stasis damage from combatants by 15% / 25% / 30% with 1 / 2 / 3 mods equipped. Stasis mods stack with each other, but a hit only has one element, so other elemental mods only count when they are stronger.',
     detail: 'Common sources: Dread subjugators and Stasis crystals.',
     icon: icon('56282a5ac5bee149d290efd6307ce145.png'),
     color: C.stasis,
@@ -265,7 +279,7 @@ export const SOURCES = [
     name: 'Strand Resistance',
     element: 'strand',
     note: 'Strand damage',
-    info: 'Reduces incoming Strand damage from combatants by 15% / 25% / 30% with 1 / 2 / 3 mods equipped.',
+    info: 'Reduces incoming Strand damage from combatants by 15% / 25% / 30% with 1 / 2 / 3 mods equipped. Strand mods stack with each other, but a hit only has one element, so other elemental mods only count when they are stronger.',
     detail: 'Common sources: Dread weavers and Strand attacks.',
     icon: icon('edafced0aeee7c1c9c2a6bd7b16b31ed.png'),
     color: C.strand,
@@ -612,19 +626,6 @@ export const SOURCES = [
     color: C.strand,
     kind: 'toggle',
     dr: flat(0.25),
-  },
-  {
-    id: 'sever',
-    code: 'sev',
-    cat: 'subclass',
-    name: 'Sever',
-    element: 'strand',
-    note: 'Severed combatants deal 40% less damage',
-    info: 'Severed combatants deal reduced outgoing damage, effectively granting 40% damage reduction against their attacks.',
-    icon: icon('DestinyDamageTypeDefinition_b2fe51a94f3533f97079dfa0d27a4096.png'),
-    color: C.strand,
-    kind: 'toggle',
-    dr: flat(0.4),
   },
   {
     id: 'weavewalk',
@@ -1214,42 +1215,25 @@ export const SOURCES = [
     dr: flat(0.2),
   },
   {
-    id: 'wolfsbane-unyielding',
-    code: 'wu',
+    id: 'wolfsbane',
+    code: 'wb',
     cat: 'weapons',
-    name: 'Wolfsbane — Unyielding Handle',
-    note: '2 light attack hits (5 s)',
-    info: 'Wolfsbane grants 15% damage resistance for 5 seconds after scoring 2 light attack hits within 3 seconds.',
-    icon: icon('ed978951c1296fb4e6a55e5de2706ed5.png'),
+    name: 'Wolfsbane',
+    note: 'Handle: 2 / 3 / 4 light attack hits (5 s)',
+    info: 'Traditional guarding is disabled in favour of raw offence: being in combat grants damage resistance for 5 seconds, and the equipped handle decides the reward. Unyielding grants 15% after 2 light attack hits within 3 seconds, Rampager\'s grants 20% after 3, and Tenacious grants 25% after 4. The buff can be refreshed.',
+    detail: 'The three handles replace each other, so only the equipped one applies.',
+    icon: icon('6acdff9af5ae274c70055f816aab2389.jpg'),
     color: C.weapon,
-    kind: 'toggle',
-    dr: flat(0.15),
+    kind: 'stacks',
+    stacks: {
+      options: [1, 2, 3],
+      labels: ['Unyielding', "Rampager's", 'Tenacious'],
+      initial: 1,
+      unit: 'handle',
+      select: true,
+    },
+    dr: (_state, n) => [0.15, 0.2, 0.25][n - 1],
   },
-  {
-    id: 'wolfsbane-rampagers',
-    code: 'wr',
-    cat: 'weapons',
-    name: "Wolfsbane — Rampager's Handle",
-    note: '3 light attack hits (5 s)',
-    info: 'Wolfsbane grants 20% damage resistance for 5 seconds after scoring 3 light attack hits within 3 seconds.',
-    icon: icon('7333a20bed143a7bf5f2063b1d0ad32b.png'),
-    color: C.weapon,
-    kind: 'toggle',
-    dr: flat(0.2),
-  },
-  {
-    id: 'wolfsbane-tenacious',
-    code: 'wt',
-    cat: 'weapons',
-    name: 'Wolfsbane — Tenacious Handle',
-    note: '4 light attack hits (5 s)',
-    info: 'Wolfsbane grants 25% damage resistance for 5 seconds after scoring 4 light attack hits within 3 seconds.',
-    icon: icon('8c9f90f8b2ccfcb94d919b66af976db7.png'),
-    color: C.weapon,
-    kind: 'toggle',
-    dr: flat(0.25),
-  },
-
   {
     id: 'praxic-blade',
     code: 'pb',
@@ -1282,9 +1266,10 @@ export const SOURCES = [
     id: 'aion-splash',
     code: 'as',
     cat: 'sets',
-    name: 'AION Adapter 4 Set — Splash',
+    name: 'AION Adapter 2 pcs',
     note: 'Splash damage after a missile / rocket / GL kill (16 s)',
     info: 'Force Absorption: scoring a missile, Rocket Launcher or Grenade Launcher kill grants 20% splash damage resist and 60% explosive self-damage resist for 16 seconds.',
+    detail: 'Splash and explosive self-damage are two effects of the same Force Absorption buff, so both AION Adapter rows share one switch and always toggle together.',
     icon: icon('93c69df9a8c648602b10844524e8a0e6.png'),
     color: C.set,
     kind: 'toggle',
@@ -1294,9 +1279,11 @@ export const SOURCES = [
     id: 'aion-self',
     code: 'ais',
     cat: 'sets',
-    name: 'AION Adapter 4 Set — Self-Damage',
-    note: 'Explosive self-damage only',
-    info: 'Force Absorption reduces your own explosive self-damage by 60% for 16 seconds after a qualifying kill.',
+    name: 'AION Adapter 2 pcs',
+    note: 'Explosive self-damage after a missile / rocket / GL kill (16 s)',
+    info: 'Force Absorption: reduces your own explosive self-damage by 60% for 16 seconds after a qualifying kill.',
+    detail: 'Splash and explosive self-damage are two effects of the same Force Absorption buff, so both AION Adapter rows share one switch and always toggle together.',
+    sync: 'aion-splash',
     icon: icon('93c69df9a8c648602b10844524e8a0e6.png'),
     color: C.set,
     kind: 'toggle',
@@ -1306,7 +1293,7 @@ export const SOURCES = [
     id: 'crotas-memory',
     code: 'cm',
     cat: 'sets',
-    name: "Crota's Memory 4 Set",
+    name: "Crota's Memory 4 pcs",
     note: 'In combat for 12 / 24 s',
     info: 'Power of the Son: staying in combat for 12 seconds grants x1 (15% damage resist against combatants), and 24 seconds grants x2 (25%).',
     icon: icon('63000cbeef61981c3efe32992739789b.png'),
@@ -1319,7 +1306,7 @@ export const SOURCES = [
     id: 'exodus-down',
     code: 'exd',
     cat: 'sets',
-    name: 'Exodus Down 4 Set',
+    name: 'Exodus Down 4 pcs',
     note: '1–6 Armor Charge gained, lost or spent',
     info: 'Repurposed Charge: gaining, losing or spending Armor Charge grants damage reduction for a short time, scaling with the amount: 13% / 21% / 29.5% / 31% / 33% / 35%.',
     icon: icon('98a8854b4477cb8a722024a7015dcf89.png'),
@@ -1332,7 +1319,7 @@ export const SOURCES = [
     id: 'iron-panoply',
     code: 'ip',
     cat: 'sets',
-    name: 'Iron Panoply 4 Set',
+    name: 'Iron Panoply 4 pcs',
     note: 'At critical health, within 10 m (7 s)',
     info: 'Iron Conviction: when your shields break you gain 15% damage resist against combatants within 10 metres for 7 seconds. Final blows extend the effect.',
     icon: icon('729f24f6efeca3f59162885c8eddbaf3.png'),
@@ -1344,9 +1331,9 @@ export const SOURCES = [
     id: 'rapid-repair',
     code: 'rr',
     cat: 'sets',
-    name: 'Rapid Repair (Ferropotent 2 Set)',
+    name: 'Ferropotent 2 pcs',
     note: 'Resist x1 when shields start regenerating (7 s)',
-    info: 'Healing shield HP grants 10% damage resist (Resist x1) and 10% flinch resist for 7 seconds. It can only trigger once per full heal. Resist sources do not stack with each other — the highest tier wins.',
+    info: 'Rapid Repair: healing shield HP grants 10% damage resist (Resist x1) and 10% flinch resist for 7 seconds. It can only trigger once per full heal. Resist sources do not stack with each other — the highest tier wins.',
     icon: icon('a3ce83264ba9520c563cf6d621c66565.png'),
     color: C.set,
     kind: 'toggle',
@@ -1356,9 +1343,9 @@ export const SOURCES = [
     id: 'shoot-to-scoot',
     code: 'sht',
     cat: 'sets',
-    name: 'Shoot to Scoot (Triumphal Anthem 4 Set)',
+    name: 'Triumphal Anthem 4 pcs',
     note: 'Resist x4 while scooting (3 s)',
-    info: 'Dealing weapon damage extends your slide distance for 3 seconds. While scooting you gain 50% damage resist (Resist x4). Resist sources do not stack with each other — the highest tier wins.',
+    info: 'Shoot to Scoot: dealing weapon damage extends your slide distance for 3 seconds. While scooting you gain 50% damage resist (Resist x4). Resist sources do not stack with each other — the highest tier wins.',
     icon: icon('69c0437e7a2926aeb72b0395f4b88beb.png'),
     color: C.set,
     kind: 'toggle',
@@ -1368,9 +1355,9 @@ export const SOURCES = [
     id: 'so-very-thin',
     code: 'svt',
     cat: 'sets',
-    name: 'So Very Thin (CODA 4 Set)',
+    name: 'CODA 4 pcs',
     note: 'Resist x3 after alternating Light/Dark kills (5 s)',
-    info: 'Scoring a Light weapon kill within 10 seconds of a Dark or Kinetic kill (or vice versa) grants 40% damage resist (Resist x3) for 5 seconds. Resist sources do not stack with each other — the highest tier wins.',
+    info: 'So Very Thin: scoring a Light weapon kill within 10 seconds of a Dark or Kinetic kill (or vice versa) grants 40% damage resist (Resist x3) for 5 seconds. Resist sources do not stack with each other — the highest tier wins.',
     icon: icon('e9dc45fc2e1f56748d5ddb414ebdf99d.png'),
     color: C.set,
     kind: 'toggle',
@@ -1380,9 +1367,9 @@ export const SOURCES = [
     id: 'unfaltering-focus',
     code: 'uf',
     cat: 'sets',
-    name: 'Unfaltering Focus (Bushido 4 Set)',
+    name: 'Bushido 4 pcs',
     note: 'Resist x1 after bow / shotgun / sword kills (7 s)',
-    info: 'Bow, shotgun or sword final blows grant 10% damage resist (Resist x1) for 7 seconds. Further weapon damage extends it by 2 seconds, up to 10 seconds. Resist sources do not stack with each other — the highest tier wins.',
+    info: 'Unfaltering Focus: bow, shotgun or sword final blows grant 10% damage resist (Resist x1) for 7 seconds. Further weapon damage extends it by 2 seconds, up to 10 seconds. Resist sources do not stack with each other — the highest tier wins.',
     icon: icon('533277959c64b90c06bdea0a6dbaa723.png'),
     color: C.set,
     kind: 'toggle',
@@ -1392,7 +1379,7 @@ export const SOURCES = [
     id: 'nezarecs-nightmare',
     code: 'nn',
     cat: 'sets',
-    name: "Nezarec's Nightmare 4 Set",
+    name: "Nezarec's Nightmare 4 pcs",
     note: 'While Devour is active',
     info: 'Dream-Devourer: performing an Elite+ finisher grants Devour. While Devour is active you gain 20% damage resist against combatants.',
     icon: icon('7c6a982de9632a3a04dbe1c9a51fc150.png'),
@@ -1404,7 +1391,7 @@ export const SOURCES = [
     id: 'promised',
     code: 'pro',
     cat: 'sets',
-    name: 'Promised 2 Piece',
+    name: 'Promised 2 pcs',
     note: 'Resist x2 after an Elite+ kill (12.5 s)',
     info: 'Stable Resonance: defeating a powerful combatant grants 7% increased weapon damage and Resist x2 (25% damage resist) for 12.5 seconds. Resist sources do not stack with each other — the highest tier wins.',
     icon: icon('f49ca4f83e2c2f9bc8b8fb331ccf58d7.png'),
@@ -1416,9 +1403,9 @@ export const SOURCES = [
     id: 'great-hunt',
     code: 'gh',
     cat: 'sets',
-    name: 'Great Hunt 2 Piece',
-    note: 'Resist x1 after grenade final blows',
-    info: 'Taken Barrier: grenade final blows briefly reduce the damage you take, granting 10% damage resist (Resist x1). Resist sources do not stack with each other — the highest tier wins.',
+    name: 'Great Hunt 2 pcs',
+    note: 'Resist x1 for 7 s after a grenade kill',
+    info: 'Taken Barrier: grenade final blows grant 10% damage resist (Resist x1) for 7 seconds. Resist sources do not stack with each other — the highest tier wins.',
     glyph: 'set',
     color: C.set,
     kind: 'toggle',
@@ -1428,9 +1415,9 @@ export const SOURCES = [
     id: 'watchtower',
     code: 'wat',
     cat: 'sets',
-    name: 'Watchtower (Wildwood 2 Set)',
+    name: 'Wildwood 2 pcs',
     note: 'Resist x2 while aiming down sights after a kill',
-    info: 'Precision final blows while aiming down sights grant 25% damage resist (Resist x2) until you stop aiming. Resist sources do not stack with each other — the highest tier wins.',
+    info: 'Watchtower: precision final blows while aiming down sights grant 25% damage resist (Resist x2) until you stop aiming. Resist sources do not stack with each other — the highest tier wins.',
     icon: icon('4e2aece7b23761d572a716fa737c5d2d.png'),
     color: C.set,
     kind: 'toggle',
@@ -1440,9 +1427,9 @@ export const SOURCES = [
     id: 'cursed-fist',
     code: 'cuf',
     cat: 'sets',
-    name: "Cursed Fist (Crota's Memory 2 Set)",
+    name: "Crota's Memory 2 pcs",
     note: 'Cursed Thrall damage only',
-    info: 'Melee final blows trigger a Cursed Thrall explosion, and you passively take 50% less damage from Cursed Thralls.',
+    info: 'Cursed Fist: melee final blows trigger a Cursed Thrall explosion, and you passively take 50% less damage from Cursed Thralls.',
     icon: icon('161a3720af72721392e459e6a66f087d.png'),
     color: C.set,
     kind: 'toggle',
@@ -1452,9 +1439,9 @@ export const SOURCES = [
     id: 'radiolaria-breach',
     code: 'rab',
     cat: 'sets',
-    name: "Radiolaria Breach (Atheon's Memory 2 Set)",
+    name: "Atheon's Memory 2 pcs",
     note: 'Vex Exploder damage only',
-    info: 'Picking up an Orb of Power or taking Radiolaria damage grants Radiolaria Breach: 50% damage resist against Vex Exploder combatants. Losing your shields consumes it to heal you and release a radiolaria burst.',
+    info: 'Radiolaria Breach: picking up an Orb of Power or taking Radiolaria damage grants 50% damage resist against Vex Exploder combatants. Losing your shields consumes the buff to heal you and release a radiolaria burst.',
     icon: icon('0a0c002d2eb7c7687fe93c02143d9c23.png'),
     color: C.set,
     kind: 'toggle',
@@ -1464,7 +1451,7 @@ export const SOURCES = [
     id: 'smoke-jumper',
     code: 'sj',
     cat: 'sets',
-    name: 'Smoke Jumper 2 Set',
+    name: 'Smoke Jumper 2 pcs',
     note: 'Orb pickup (3 s, rapidly decaying)',
     info: 'Ride Together, Die Together: picking up an Orb of Power grants 40% damage resist. Damage resist rapidly scales down over time for 3 seconds, being most effective within the first 1.5 seconds.',
     icon: icon('e752466e7923c7137927722f38f18550.png'),
@@ -1476,7 +1463,7 @@ export const SOURCES = [
     id: 'swordmaster',
     code: 'swo',
     cat: 'sets',
-    name: 'Swordmaster 4 Piece',
+    name: 'Swordmaster 4 pcs',
     note: 'Resist x4 after blocking (3 s)',
     info: 'Stesso Tempo: blocking damage with a glaive or sword grants Resist x4 (50% damage resist) for 3 seconds once you drop your guard. Resist sources do not stack with each other — the highest tier wins.',
     icon: icon('837bdc2b437d0ed6da5d665b59af7ebc.png'),
@@ -1488,7 +1475,7 @@ export const SOURCES = [
     id: 'techeuns-regalia',
     code: 'tr',
     cat: 'sets',
-    name: "Techeun's Regalia 4 Set",
+    name: "Techeun's Regalia 4 pcs",
     note: 'Stacks from damage, defeats and finishers',
     info: 'Truth to Power: damage, defeats and finishers build stacks that grant damage resist, up to 15% at 999 stacks. 250 = 3.75%, 500 = 7.5%, 750 = 10%.',
     icon: icon('4449e9beedbec136551849b5a8802b35.png'),
@@ -1501,20 +1488,20 @@ export const SOURCES = [
     id: 'thunderhead',
     code: 'thd',
     cat: 'sets',
-    name: 'Thunderhead 2 Set',
+    name: 'Thunderhead 2 pcs',
     note: 'Close range (<5 m)',
-    info: 'License to Thrill: using a grenade or triggering a missile origin trait grants a stack for 15 seconds, up to 10 stacks. It grants 12% damage resist against enemies within 5 metres at x1, +2% per stack, up to 30% at x10.',
+    info: 'License to Thrill: using a grenade or triggering a missile origin trait grants a stack for 15 seconds, up to 10 stacks. Stacks do not scale linearly: it grants 11.3% damage resist against enemies within 5 metres at x1, then 16.7% / 19.8% / 22.8% / 24.7% / 26% / 27.4% / 28.7% / 29.7% / 30% at x2–x10.',
     icon: icon('41f83623b1974e71b4e008b6baeb6269.png'),
     color: C.set,
     kind: 'stacks',
     stacks: { options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], initial: 1 },
-    dr: (_state, n) => (10 + n * 2) / 100,
+    dr: (_state, n) => [0.113, 0.167, 0.198, 0.228, 0.247, 0.26, 0.274, 0.287, 0.297, 0.3][n - 1],
   },
   {
     id: 'yearning-echo',
     code: 'ye',
     cat: 'sets',
-    name: 'Yearning Echo 2 Set',
+    name: 'Yearning Echo 2 pcs',
     note: 'Stacks from pickups',
     info: 'Untold Greed: picking up ammo, Orbs, Elemental pickups or destroying a Tangle grants a stack, up to 100. Damage resist caps at 25 stacks: x5 = 6%, x10 = 9%, x15 = 11%, x20 = 13%, x25 = 15%. Reaching critical health removes 5 stacks.',
     icon: icon('e5e74b200fa0ca8c0a9edc63e62a4559.png'),
@@ -1788,13 +1775,14 @@ export const SOURCES = [
     code: 'gri',
     cat: 'activity',
     name: 'Grit',
-    note: 'Dying grants a stack',
-    info: 'Each stack of Grit grants 3% damage resistance, up to 30 stacks (90%).',
+    note: 'Dying grants a permanent stack',
+    info: 'Each stack after the first grants 3.1% damage resistance, scaling to a maximum of 90% at 30 stacks.',
     glyph: 'grit',
     color: C.activity,
     kind: 'stacks',
     stacks: { options: Array.from({ length: 30 }, (_, i) => i + 1), initial: 1, input: { min: 1, max: 30, step: 1, label: 'Stacks' } },
-    dr: (_state, n) => (3 * n) / 100,
+    // 3.1% per extra stack: the 29 stacks after the first reach the 90% cap.
+    dr: (_state, n) => Math.min(0.9, (Math.max(0, n - 1) * 0.9) / 29),
   },
   {
     id: 'shot-caller',
@@ -1831,20 +1819,45 @@ export const stacksIn = (state, id) => {
   return typeof value === 'number' && Number.isFinite(value) ? value : value ? 1 : 0;
 };
 
+/** Chest armor holds 3 resistance mods; every stack counts against them. */
+export const MOD_CAP = 3;
+
+const isMod = (source) => source.cat === 'mods' && source.kind === 'stacks';
+
+/** Resistance mod stacks currently equipped. */
+export const modsEquipped = (state) => SOURCES.reduce(
+  (total, source) => (isMod(source) ? total + stacksIn(state, source.id) : total),
+  0,
+);
+
+/** Stacks this mod may hold, keeping the slots its own stacks already use. */
+export const modRoom = (state, source) => {
+  if (!isMod(source)) return 0;
+  const own = stacksIn(state, source.id);
+  return Math.max(0, MOD_CAP - (modsEquipped(state) - own));
+};
+
+/**
+ * State key for a source. AION Adapter's splash and self-damage rows are two
+ * effects of one buff, so the second row points at the first row's switch.
+ */
+export const stateKey = (source) => source.sync ?? source.id;
+
 export const isActive = (source, state) => {
   if (!state) return false;
   if (source.kind === 'stat') return true;
   // The Resist card is on whenever any source grants Resist, even if the
   // manual stack selector is at zero.
   if (source.id === 'resist') return effectiveResist(state) > 0;
+  const key = stateKey(source);
   if (source.kind === 'stacks') {
     // Sword Guard is active at 0 Guard Resistance, so "off" is null there.
     if (source.stacks.zeroActive) {
-      return typeof state[source.id] === 'number' && Number.isFinite(state[source.id]);
+      return typeof state[key] === 'number' && Number.isFinite(state[key]);
     }
-    return stacksIn(state, source.id) > 0;
+    return stacksIn(state, key) > 0;
   }
-  return Boolean(state[source.id]);
+  return Boolean(state[key]);
 };
 
 export const isSuperSource = (source) => source.cat === 'supers';
@@ -1857,7 +1870,7 @@ export const superActive = (state) => SOURCES.some(
 /** Resist stacks a single source grants while active. */
 export const resistGranted = (source, state) => {
   if (!source.resistGrant || !isActive(source, state)) return 0;
-  return source.kind === 'stacks' ? stacksIn(state, source.id) : source.resistGrant;
+  return source.kind === 'stacks' ? stacksIn(state, stateKey(source)) : source.resistGrant;
 };
 
 /**
@@ -1869,13 +1882,13 @@ export const effectiveResist = (state) =>
 
 export const drOf = (source, state) => {
   if (!source.dr || !isActive(source, state)) return 0;
-  return tidy(source.dr(state, stacksIn(state, source.id)));
+  return tidy(source.dr(state, stacksIn(state, stateKey(source))));
 };
 
 /** The value a card shows, whether or not it is toggled on. */
 export const valueAt = (source, state, count) => {
   if (!source.dr) return 0;
-  const n = count ?? stacksIn(state, source.id);
+  const n = count ?? stacksIn(state, stateKey(source));
   return tidy(source.dr(state, n));
 };
 
@@ -1892,9 +1905,10 @@ const clampStep = (n, min, max, step) => {
 export const defaults = () => {
   const state = {};
   for (const source of SOURCES) {
-    if (source.kind === 'stat') state[source.id] = source.stat.initial;
-    else if (source.kind === 'stacks') state[source.id] = source.stacks.zeroActive ? null : 0;
-    else state[source.id] = false;
+    const key = stateKey(source);
+    if (source.kind === 'stat') state[key] = source.stat.initial;
+    else if (source.kind === 'stacks') state[key] = source.stacks.zeroActive ? null : 0;
+    else state[key] = false;
   }
   return state;
 };
@@ -1904,30 +1918,41 @@ export const sanitizeState = (raw) => {
   if (!raw || typeof raw !== 'object') return state;
 
   for (const source of SOURCES) {
-    const value = raw[source.id];
+    const key = stateKey(source);
+    const value = raw[key];
     if (source.kind === 'stat') {
       const n = Number(value);
       if (!Number.isFinite(n)) continue;
       const { min, max } = source.stat.input;
-      state[source.id] = Math.min(max, Math.max(min, Math.round(n)));
+      state[key] = Math.min(max, Math.max(min, Math.round(n)));
     } else if (source.kind === 'stacks') {
       if (value === null || value === undefined || value === false || value === '') continue;
       const n = Number(value);
       if (!Number.isFinite(n)) continue;
       if (source.stacks.zeroActive && n === 0) {
-        state[source.id] = 0;
+        state[key] = 0;
         continue;
       }
       if (n <= 0) continue;
       if (source.stacks.input) {
         const { min, max, step } = source.stacks.input;
-        state[source.id] = clampStep(n, min, max, step);
+        state[key] = clampStep(n, min, max, step);
       } else {
-        state[source.id] = nearest(source.stacks.options, n);
+        state[key] = nearest(source.stacks.options, n);
       }
     } else if (value === true || value === 1 || value === '1' || value === 'true') {
-      state[source.id] = true;
+      state[key] = true;
     }
+  }
+
+  // Older links and saves may hold more than 3 resistance mods; trim the extras.
+  let room = MOD_CAP;
+  for (const source of SOURCES) {
+    if (!isMod(source)) continue;
+    const key = stateKey(source);
+    const allowed = Math.min(stacksIn(state, key), room);
+    state[key] = allowed;
+    room -= allowed;
   }
 
   return state;
@@ -1953,13 +1978,26 @@ const HEALTH_DR = 0.345;
 const EXCLUDE_VOID_OVERSHIELD = new Set(['void-overshield']);
 const NO_EXCLUSIONS = new Set();
 
+/**
+ * Elemental chest mods: each covers one element and a hit only has one, so the
+ * elemental mods never add up — only the strongest of them applies. Mods of the
+ * same element are one source and still stack; splash, melee and sniper mods
+ * describe other properties, so they keep multiplying.
+ */
+export const elementalMod = (source) => source.cat === 'mods' && Boolean(source.element);
+
 const productOf = (rows, exclude) => {
   let product = 1;
+  let bestElement = 0;
   for (const row of rows) {
     if (!row.active || exclude.has(row.id)) continue;
+    if (elementalMod(row.source)) {
+      bestElement = Math.max(bestElement, row.dr);
+      continue;
+    }
     product *= 1 - row.dr;
   }
-  return product;
+  return product * (1 - bestElement);
 };
 
 const divide = (hp, product) => (product === 0 ? Infinity : hp / product);
@@ -2017,7 +2055,7 @@ for (const source of SOURCES) {
 }
 
 const valueOf = (source, state) => (
-  source.kind === 'stat' ? Number(state[source.id]) : stacksIn(state, source.id)
+  source.kind === 'stat' ? Number(state[stateKey(source)]) : stacksIn(state, stateKey(source))
 );
 
 const hasCustomState = (state) => {
@@ -2069,9 +2107,9 @@ const decodeCsv = (payload) => {
     if (source.kind === 'stat' || source.kind === 'stacks') {
       const fallback = source.kind === 'stat' ? source.stat.initial : source.stacks.initial;
       const value = rawValue ? Number(rawValue) : fallback;
-      if (Number.isFinite(value)) state[source.id] = value;
+      if (Number.isFinite(value)) state[stateKey(source)] = value;
     } else {
-      state[source.id] = true;
+      state[stateKey(source)] = true;
     }
   }
   return matched ? state : null;

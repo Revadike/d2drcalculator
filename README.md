@@ -31,6 +31,11 @@ Open the URL that `serve` prints. Any static file server works.
 
 - Each active source becomes a damage-received multiplier `(1 − DR)`.
 - Total damage resistance is `1 − ∏(1 − DR)`; damage received is `∏(1 − DR)`.
+- **Elemental chest mods:** a hit only ever has one element,
+  so only the strongest Arc/Solar/Void/Stasis/Strand mod counts. Mods of the same
+  element still stack, and Concussive, Melee and Sniper mods multiply with the
+  elemental one. A chest holds **3 resistance mods**, so the calculator locks
+  the remaining mods once 3 stacks are equipped.
 - **Health** is 70 raw HP with a built-in **34.5 % damage resist against
   combatants**. Health EHP is `70 / (0.655 × ∏)` over every active source
   except the Void Overshield: `70 / 0.655 = 106.9` effective health. The 106.9

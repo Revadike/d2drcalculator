@@ -849,6 +849,20 @@ html[data-theme='light'] .dialog__icon {
   opacity: 1;
 }
 
+/* Out of chest mod slots: visible but not equippable. */
+.card.is-locked {
+  opacity: 0.55;
+}
+
+.card.is-locked:hover {
+  border-color: var(--line);
+  background: var(--panel);
+}
+
+.card.is-locked .card__main {
+  cursor: not-allowed;
+}
+
 .card[hidden] {
   display: none;
 }

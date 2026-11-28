@@ -1,17 +1,21 @@
 import {
   CATEGORIES,
+  MOD_CAP,
   SOURCES,
   SOURCE_BY_ID,
   compute,
   decodeShare,
   defaults,
   effectiveResist,
+  elementalMod,
   encodeShare,
   isActive,
   isSuperSource,
+  modRoom,
   resistGranted,
   shieldHP,
   stacksIn,
+  stateKey,
   superActive,
   valueAt,
 } from './sources.js';
@@ -210,13 +214,14 @@ const cardActive = (source) => {
 };
 
 const displayCount = (source) => {
-  if (source.kind === 'stat') return Number(state[source.id] ?? source.stat.initial);
+  const key = stateKey(source);
+  if (source.kind === 'stat') return Number(state[key] ?? source.stat.initial);
   if (source.kind !== 'stacks') return 0;
   if (source.id === 'resist') {
     const effective = resistCount();
     if (effective > 0) return effective;
   } else if (isActive(source, state)) {
-    return stacksIn(state, source.id);
+    return stacksIn(state, key);
   }
   const remembered = memory[source.id];
   return typeof remembered === 'number' ? remembered : source.stacks.initial;
@@ -228,10 +233,28 @@ const stackLabel = (source) => {
   if (source.stacks.unit === 'stat') return 'Guard stat';
   if (source.stacks.unit === 'charge') return 'Armor Charge';
   if (source.stacks.unit === 'tier') return 'Resist tier';
+  if (source.stacks.unit === 'handle') return 'Handle';
   return 'Stacks';
 };
 
-const optionDisabled = (source, option) => source.id === 'resist' && option < highestProvider(state);
+/** Text of a single stack option, e.g. a named handle instead of a number. */
+const stackOption = (source, option) => {
+  const index = source.stacks.options.indexOf(option);
+  return (index >= 0 ? source.stacks.labels?.[index] : undefined) ?? option;
+};
+
+const optionDisabled = (source, option) => {
+  if (source.id === 'resist') return option < highestProvider(state);
+  // Resistance mods share 3 slots, so options past the free slots are locked.
+  if (source.cat === 'mods' && source.kind === 'stacks') return option > modRoom(state, source);
+  return false;
+};
+
+/** A resistance mod that cannot be equipped because all 3 slots are taken. */
+const modLocked = (source) => source.cat === 'mods'
+  && source.kind === 'stacks'
+  && !isActive(source, state)
+  && modRoom(state, source) < 1;
 
 /* Persistence & sharing */
 
@@ -285,9 +308,9 @@ const stacksHTML = (source) => {
   if (source.stacks.input) return numberHTML(source);
   const options = source.stacks.options;
   const label = stackLabel(source);
-  const control = options.length > 7
-    ? `<select id="stack-${source.id}" name="stack-${source.id}" class="select" data-role="stack-select" aria-label="${label}">${options.map((option) => `<option value="${option}">${option}</option>`).join('')}</select>`
-    : `<span class="seg" role="group" aria-label="${label}">${options.map((option) => `<button type="button" class="seg__btn" data-n="${option}" aria-pressed="false"${optionDisabled(source, option) ? ' disabled' : ''}>${option}</button>`).join('')}</span>`;
+  const control = source.stacks.select || options.length > 7
+    ? `<select id="stack-${source.id}" name="stack-${source.id}" class="select" data-role="stack-select" aria-label="${label}">${options.map((option) => `<option value="${option}">${esc(stackOption(source, option))}</option>`).join('')}</select>`
+    : `<span class="seg" role="group" aria-label="${label}">${options.map((option) => `<button type="button" class="seg__btn" data-n="${option}" aria-pressed="false"${optionDisabled(source, option) ? ' disabled' : ''}>${esc(stackOption(source, option))}</button>`).join('')}</span>`;
   return `<span class="stacks__label">${label}</span>${control}`;
 };
 
@@ -433,6 +456,25 @@ const providerChip = (source) => {
   return effective > grant ? `Overridden by <strong>Resist x${effective}</strong>` : '';
 };
 
+/** The elemental mod that actually counts (first one at the top value). */
+const strongestElementalMod = () => {
+  let best = null;
+  for (const source of SOURCES) {
+    if (!elementalMod(source) || !isActive(source, state)) continue;
+    const value = valueAt(source, state);
+    if (!best || value > best.value) best = { source, value };
+  }
+  return best;
+};
+
+/** The strongest elemental mod, when another one is at least as strong. */
+const supersededElementalMod = (source) => {
+  if (!elementalMod(source) || !isActive(source, state)) return null;
+  const best = strongestElementalMod();
+  if (!best || best.source === source) return null;
+  return best.value >= valueAt(source, state) ? best : null;
+};
+
 const updateCard = (source) => {
   const ref = refs[source.id];
   if (!ref) return;
@@ -440,6 +482,7 @@ const updateCard = (source) => {
   const count = displayCount(source);
 
   ref.el.classList.toggle('is-active', active);
+  ref.el.classList.toggle('is-locked', modLocked(source));
   if (ref.toggle) ref.toggle.setAttribute('aria-pressed', active ? 'true' : 'false');
 
   if (source.kind === 'stat') {
@@ -472,6 +515,13 @@ const updateCard = (source) => {
   }
   else if (source.id === 'resist') chip = resistChip();
   else if (source.resistGrant) chip = providerChip(source);
+  else if (modLocked(source)) chip = `Locked — <strong>${MOD_CAP} mods</strong> equipped`;
+  else if (supersededElementalMod(source)) {
+    const best = supersededElementalMod(source);
+    chip = best.value > valueAt(source, state)
+      ? `Superseded by <strong>${esc(best.source.name)}</strong>`
+      : 'Only one element counts per hit';
+  }
   else chip = interactionText(source);
   ref.chip.hidden = !chip;
   ref.chip.innerHTML = chip;
@@ -572,25 +622,32 @@ const toggleSource = (source) => {
     return;
   }
 
+  if (modLocked(source)) {
+    toast(`All ${MOD_CAP} resistance mods are equipped`);
+    return;
+  }
+
   if (isActive(source, state)) {
     memory[source.id] = displayCount(source);
-    state[source.id] = source.kind === 'stacks' ? (source.stacks.zeroActive ? null : 0) : false;
+    state[stateKey(source)] = source.kind === 'stacks' ? (source.stacks.zeroActive ? null : 0) : false;
   } else if (source.kind === 'stacks') {
     const wanted = typeof memory[source.id] === 'number' ? memory[source.id] : source.stacks.initial;
     if (source.stacks.input) {
-      state[source.id] = Math.min(source.stacks.input.max, Math.max(source.stacks.input.min, wanted));
+      state[stateKey(source)] = Math.min(source.stacks.input.max, Math.max(source.stacks.input.min, wanted));
     } else {
       const options = source.stacks.options;
-      state[source.id] = options.includes(wanted) ? wanted : options[options.length - 1];
+      const picked = options.includes(wanted) ? wanted : options[options.length - 1];
+      // Remembered stacks can exceed the free chest slots now.
+      state[stateKey(source)] = source.cat === 'mods' ? Math.min(picked, modRoom(state, source)) : picked;
     }
   } else {
-    state[source.id] = true;
+    state[stateKey(source)] = true;
     // Only one Super Ability can be active at a time.
     if (isSuperSource(source)) {
       for (const other of SOURCES) {
         if (other.id !== source.id && isSuperSource(other) && isActive(other, state)) {
           memory[other.id] = displayCount(other);
-          state[other.id] = false;
+          state[stateKey(other)] = false;
         }
       }
     }
@@ -599,11 +656,19 @@ const toggleSource = (source) => {
 };
 
 const setStack = (source, value) => {
-  if (value === 0 && !source.stacks.zeroActive) {
-    state[source.id] = 0;
+  let next = value;
+  if (source.cat === 'mods' && source.kind === 'stacks') {
+    const room = modRoom(state, source);
+    if (next > room) {
+      toast(`Only ${MOD_CAP} resistance mods can be equipped`);
+      next = room;
+    }
+  }
+  if (next === 0 && !source.stacks.zeroActive) {
+    state[stateKey(source)] = 0;
   } else {
-    state[source.id] = value;
-    memory[source.id] = value;
+    state[stateKey(source)] = next;
+    memory[source.id] = next;
   }
   updateAll();
 };
@@ -612,7 +677,7 @@ const setNumber = (source, raw) => {
   const input = source.kind === 'stat' ? source.stat.input : source.stacks.input;
   const value = Math.round(Number(raw));
   if (!Number.isFinite(value) || value < input.min) {
-    state[source.id] = source.kind === 'stat' ? source.stat.initial : 0;
+    state[stateKey(source)] = source.kind === 'stat' ? source.stat.initial : 0;
     updateAll();
     return;
   }
@@ -621,7 +686,7 @@ const setNumber = (source, raw) => {
   const next = source.kind === 'stat'
     ? clamped
     : Math.min(input.max, input.min + Math.round((clamped - input.min) / input.step) * input.step);
-  state[source.id] = next;
+  state[stateKey(source)] = next;
   memory[source.id] = next;
   updateAll();
 };
@@ -637,6 +702,7 @@ const stackText = (source, count) => {
   if (source.stacks.unit === 'stat') return ` · Guard stat ${count}`;
   if (source.stacks.unit === 'charge') return ` · ${count} Armor Charge`;
   if (source.stacks.unit === 'tier') return ` · Resist x${count}`;
+  if (source.stacks.unit === 'handle') return ` · ${stackOption(source, count)} Handle`;
   return ` · ${count} ${count === 1 ? 'stack' : 'stacks'}`;
 };
 
