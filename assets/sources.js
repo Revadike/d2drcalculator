@@ -1033,18 +1033,6 @@ export const SOURCES = [
     dr: flat(0.975),
   },
   {
-    id: 'praxic-guard',
-    cat: 'guards',
-    name: 'Praxic Blade Guard',
-    element: 'solar',
-    note: 'Frontal cone only',
-    info: 'While guarding, Praxic Blade grants 100% damage resistance against attacks inside its frontal cone.',
-    icon: icon('d63292c9248c5e3ae823605307140199.jpg'),
-    color: C.exotic,
-    kind: 'toggle',
-    dr: flat(1),
-  },
-  {
     id: 'sword-guard',
     cat: 'guards',
     name: 'Sword Guard',
@@ -1174,6 +1162,18 @@ export const SOURCES = [
     color: C.weapon,
     kind: 'toggle',
     dr: flat(0.25),
+  },
+
+  {
+    id: 'praxic-blade',
+    cat: 'weapons',
+    name: 'Praxic Blade',
+    note: 'While attacking or throwing',
+    info: 'Praxic Blade grants 20% damage resistance while attacking or throwing.',
+    icon: icon('d63292c9248c5e3ae823605307140199.jpg'),
+    color: C.exotic,
+    kind: 'toggle',
+    dr: flat(0.2),
   },
 
   {
