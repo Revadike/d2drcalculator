@@ -1,2544 +1,2544 @@
 {
- "meta": {
-  "source": "data\\source.xlsx",
-  "extracted": "2026-11-27T16:51:45+01:00",
-  "sheets": [
-   "Credits",
-   "Changelog",
-   "Damage Resist Calculator"
-  ],
-  "cell_count": 502,
-  "formula_count": 115
- },
- "tables": {
-  "DR_Stacking": {
-   "sheet": "Damage Resist Calculator",
-   "ref": "A8:E97",
-   "columns": [
-    "Damage Resist Source",
-    "Resist Value",
-    "Damage Received",
-    "Notes and Info",
-    "Active"
-   ]
-  }
- },
- "sheets": {
-  "Credits": {
-   "F2": {
-    "f": null,
-    "v": "Destiny 2 Damage Resist Calculator",
-    "fr": null
-   },
-   "E3": {
-    "f": null,
-    "v": "Updated for Monuments of Triumph",
-    "fr": null
-   },
-   "F6": {
-    "f": null,
-    "v": "All information comes from the Destiny Data Compendum, would not\nhave been able to create this without their efforts",
-    "fr": null
-   },
-   "F8": {
-    "f": null,
-    "v": "Link to the Compendium",
-    "fr": null
-   },
-   "F11": {
-    "f": null,
-    "v": "Made by Kaio But Stupid. Make sure to make your copy of the spreadsheet to edit it.\nFor any questions or any potential contributions to the DR calculator, \ncontact kaiobutstupid on discord. ",
-    "fr": null
-   },
-   "F12": {
-    "f": null,
-    "v": "State you want to talk about the calc as otherwise I might assume it's just spam or a scammer",
-    "fr": null
-   },
-   "E13": {
-    "f": null,
-    "v": "Do not go gentle into that good night",
-    "fr": null
-   },
-   "E14": {
-    "f": null,
-    "v": "Rage, rage against the dying of the light.",
-    "fr": null
-   }
-  },
-  "Changelog": {
-   "A1": {
-    "f": null,
-    "v": "Changelog",
-    "fr": null
-   },
-   "A2": {
-    "f": null,
-    "v": "Date (D/M/Y)",
-    "fr": null
-   },
-   "B2": {
-    "f": null,
-    "v": "Description",
-    "fr": null
-   },
-   "A3": {
-    "f": null,
-    "v": "24/11/2026",
-    "fr": null
-   },
-   "B3": {
-    "f": null,
-    "v": "Condensed all of Resist x# cells into a singular cell\nChanged the way DR is calculated for the following sources due to a recent bug discovery\n     Spark of Resistance\n     Frost Armor\n     Facet of Protection\nMore information about the bug can be found in this post",
-    "fr": null
-   },
-   "A4": {
-    "f": null,
-    "v": "14/09/2026",
-    "fr": null
-   },
-   "B4": {
-    "f": null,
-    "v": "Added the Effective Hit Point Calculator\nReorganized certain columns\n   No values were changed, visual change\nRemoved Class Stat DR as it only applies within PvP scenarios\nAdded an easter egg\n   Better go find it",
-    "fr": null
-   },
-   "A5": {
-    "f": null,
-    "v": "13/08/2026",
-    "fr": null
-   },
-   "B5": {
-    "f": null,
-    "v": "Relisted Promised 2 set under resist x2's extra cell info\nAdded Glass Cannon modifier (bugged to give DR instead of increasing dmg taken)\nAdded stack value for Yearning Echo 2 set\nChanged Exhaust's DR to 25% instead of the listed 10%\n   Me and Exhaust, name a more iconic rivalry",
-    "fr": null
-   },
-   "A6": {
-    "f": null,
-    "v": "30/06/2026",
-    "fr": null
-   },
-   "B6": {
-    "f": null,
-    "v": "Relisted CODA 4 set under resist x3's extra info cell\nAdded class stat overshield damage resist",
-    "fr": null
-   },
-   "A7": {
-    "f": null,
-    "v": "24/06/2026",
-    "fr": null
-   },
-   "B7": {
-    "f": null,
-    "v": "Added the Artifact category\nReorganized all categories in the following order:\n   Generic damage resist, armor mods, artifact mods, resist x stacks, subclass effects,\n   frontal shields, origin traits, exotic weapons, set bonuses, exotic armors and activity\n   modifiers\nRelisted exhaust from it's own category to generic damage resist\nListed Armosmith artifact perk and Great Hunt 2 set under resist x1's extra cell info\nListed Heavy Ordnance Regen, Shoulder to Shoulder and Total Carnage under resist x2's\nextra cell info\nListed Triumphal Anthem 4 Set bonus under resist x4's extra cell info\nAdded the following set bonuses:\n   Coda 4 set, Crota 4 set, Exudos Down 4 set, Nezarec's Nightmare 4 set, Promised 2 set,\n   Techeun's Regalia 4 Set, Thunderhead 2 set, Yearning Echo 4 set",
-    "fr": null
-   },
-   "A8": {
-    "f": null,
-    "v": 46328.0,
-    "fr": null
-   },
-   "B8": {
-    "f": null,
-    "v": "Removed Stronghold's DR cell\nAdded Stronghold as an extention to resist x4's extra info cell\nRemoved Ferropotent's individual row; still listed under resist x1's extra info cell\nSeperated generic chest resist mods into seperate categories\nRemoved version update from the sheet's name",
-    "fr": null
-   },
-   "A9": {
-    "f": null,
-    "v": "29/12/2025",
-    "fr": null
-   },
-   "B9": {
-    "f": null,
-    "v": "Reverted Stronghold DR to pre-Ash of Iron fuctionality\nAdded Ferropotent 2 set bonus\nAdded Iron Panoply 4 set bonus\nAdded Smoke Jumper 2 set bonus\nAdded Swordmaster 4 set bonus\nAdded Praxic Blade DR\nAdded Wolfsbane DR",
-    "fr": null
-   },
-   "A10": {
-    "f": null,
-    "v": 45909.0,
-    "fr": null
-   },
-   "B10": {
-    "f": null,
-    "v": "Stronghold DR changed from 50% (resist x4) while blocking to 30% for 1.5s after blocking;\nReworked Sword Guard Resist calculation;\nAdded dropdown selection for dr sources with linear increases per stack;\nUpdated description of Land Tank, Vanguard's Vindication, Golden Gun and Frost Armor ",
-    "fr": null
-   },
-   "A11": {
-    "f": null,
-    "v": 45878.0,
-    "fr": null
-   },
-   "B11": {
-    "f": null,
-    "v": "Added Chagelog sheet",
-    "fr": null
-   }
-  },
-  "Damage Resist Calculator": {
-   "A1": {
-    "f": null,
-    "v": "Total Damage Resistance",
-    "fr": null
-   },
-   "A2": {
-    "f": "1-product(DR_Stacking[Damage Received])",
-    "v": 0,
-    "fr": "1-product('Damage Resist Calculator'!C9:C97)"
-   },
-   "A3": {
-    "f": null,
-    "v": "Effective HP (Health)",
-    "fr": null
-   },
-   "D3": {
-    "f": null,
-    "v": "Effective HP (Shields)",
-    "fr": null
-   },
-   "A4": {
-    "f": "70/PRODUCT(C9:C43,C45:C96)",
-    "v": 70,
-    "fr": "70/PRODUCT(C9:C43,C45:C96)"
-   },
-   "D4": {
-    "f": "130/PRODUCT(C9:C11,C13:C43,C45:C96)",
-    "v": 130,
-    "fr": "130/PRODUCT(C9:C11,C13:C43,C45:C96)"
-   },
-   "A5": {
-    "f": null,
-    "v": "Effective HP (Void Overshields)",
-    "fr": null
-   },
-   "D5": {
-    "f": null,
-    "v": "Total Effective HP",
-    "fr": null
-   },
-   "A6": {
-    "f": "(if(E44=\"Y\",40,0))/PRODUCT(DR_Stacking[Damage Received])",
-    "v": 0,
-    "fr": "(if(E44=\"Y\",40,0))/PRODUCT('Damage Resist Calculator'!C9:C97)"
-   },
-   "D6": {
-    "f": "A4+A6+D4",
-    "v": 200,
-    "fr": "A4+A6+D4"
-   },
-   "A7": {
-    "f": null,
-    "v": "PvE Values Only",
-    "fr": null
-   },
-   "A8": {
-    "f": null,
-    "v": "Damage Resist Source",
-    "fr": null
-   },
-   "B8": {
-    "f": null,
-    "v": "Resist Value",
-    "fr": null
-   },
-   "C8": {
-    "f": null,
-    "v": "Damage Received",
-    "fr": null
-   },
-   "D8": {
-    "f": null,
-    "v": "Notes and Info",
-    "fr": null
-   },
-   "E8": {
-    "f": null,
-    "v": "Active",
-    "fr": null
-   },
-   "F8": {
-    "f": null,
-    "v": "Stacks",
-    "fr": null
-   },
-   "A9": {
-    "f": null,
-    "v": "Barricade/Rift - Cast Animation",
-    "fr": null
-   },
-   "B9": {
-    "f": null,
-    "v": 0.2,
-    "fr": null
-   },
-   "C9": {
-    "f": "if(E9=\"Y\",1-B9,1)",
-    "v": 1,
-    "fr": "if(E9=\"Y\",1-B9,1)"
-   },
-   "D9": {
-    "f": null,
-    "v": "Only during cast animation",
-    "fr": null
-   },
-   "E9": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A10": {
-    "f": null,
-    "v": "Barricade - Splash Damage Resist",
-    "fr": null
-   },
-   "B10": {
-    "f": null,
-    "v": 0.8,
-    "fr": null
-   },
-   "C10": {
-    "f": "if(E10=\"Y\",1-B10,1)",
-    "v": 1,
-    "fr": "if(E10=\"Y\",1-B10,1)"
-   },
-   "D10": {
-    "f": null,
-    "v": "While behind barricade",
-    "fr": null
-   },
-   "E10": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A11": {
-    "f": null,
-    "v": "Base PvE DR - Always Active",
-    "fr": null
-   },
-   "B11": {
-    "f": null,
-    "v": 0.3,
-    "fr": null
-   },
-   "C11": {
-    "f": "if(E11=\"Y\",1-B11,1)",
-    "v": 1,
-    "fr": "if(E11=\"Y\",1-B11,1)"
-   },
-   "D11": {
-    "f": null,
-    "v": "Always active within PvE instances",
-    "fr": null
-   },
-   "E11": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A12": {
-    "f": null,
-    "v": "Critical Health Damage Resist",
-    "fr": null
-   },
-   "B12": {
-    "f": null,
-    "v": 0.345,
-    "fr": null
-   },
-   "C12": {
-    "f": "if(E12=\"Y\",1-B12,1)",
-    "v": 1,
-    "fr": "if(E12=\"Y\",1-B12,1)"
-   },
-   "D12": {
-    "f": null,
-    "v": "While shields are depleted",
-    "fr": null
-   },
-   "E12": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A13": {
-    "f": null,
-    "v": "Exhaust",
-    "fr": null
-   },
-   "B13": {
-    "f": null,
-    "v": 0.25,
-    "fr": null
-   },
-   "C13": {
-    "f": "if(E13=\"Y\",1-B13,1)",
-    "v": 1,
-    "fr": "if(E13=\"Y\",1-B13,1)"
-   },
-   "D13": {
-    "f": null,
-    "v": "Enemy damage reduction; This buff is my mortal enemy",
-    "fr": null
-   },
-   "E13": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A14": {
-    "f": null,
-    "v": "Roaming/Instant Super",
-    "fr": null
-   },
-   "B14": {
-    "f": null,
-    "v": 0.9,
-    "fr": null
-   },
-   "C14": {
-    "f": "if(E14=\"Y\",1-B14,1)",
-    "v": 1,
-    "fr": "if(E14=\"Y\",1-B14,1)"
-   },
-   "D14": {
-    "f": null,
-    "v": "Consists of the majority of the Supers in-game",
-    "fr": null
-   },
-   "E14": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A15": {
-    "f": null,
-    "v": "Concussive Dampener - (Refer to Cell F15)",
-    "fr": null
-   },
-   "B15": {
-    "f": "((-2.5*F15^2)+17.5*F15)%",
-    "v": 0.15,
-    "fr": "((-2.5*F15^2)+17.5*F15)%"
-   },
-   "C15": {
-    "f": "if(E15=\"Y\",1-B15,1)",
-    "v": 1,
-    "fr": "if(E15=\"Y\",1-B15,1)"
-   },
-   "D15": {
-    "f": null,
-    "v": "Reduces all incoming AoE damage (3 max stacks)",
-    "fr": null
-   },
-   "E15": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "F15": {
-    "f": null,
-    "v": 1.0,
-    "fr": null
-   },
-   "A16": {
-    "f": null,
-    "v": "Emergency Reinforcement",
-    "fr": null
-   },
-   "B16": {
-    "f": null,
-    "v": 0.1,
-    "fr": null
-   },
-   "C16": {
-    "f": "if(E16=\"Y\",1-B16,1)",
-    "v": 1,
-    "fr": "if(E16=\"Y\",1-B16,1)"
-   },
-   "D16": {
-    "f": null,
-    "v": "Duration increases with Armor Charge stacks consumed",
-    "fr": null
-   },
-   "E16": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A17": {
-    "f": null,
-    "v": "Melee Resistance - (Refer to Cell F17)",
-    "fr": null
-   },
-   "B17": {
-    "f": "((-2.5*F17^2)+17.5*F17)%",
-    "v": 0.15,
-    "fr": "((-2.5*F17^2)+17.5*F17)%"
-   },
-   "C17": {
-    "f": "if(E17=\"Y\",1-B17,1)",
-    "v": 1,
-    "fr": "if(E17=\"Y\",1-B17,1)"
-   },
-   "D17": {
-    "f": null,
-    "v": "Reduces all incoming damage from <4m (3 max stacks)",
-    "fr": null
-   },
-   "E17": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "F17": {
-    "f": null,
-    "v": 1.0,
-    "fr": null
-   },
-   "A18": {
-    "f": null,
-    "v": "Sniper Resistance - (Refer to Cell F18)",
-    "fr": null
-   },
-   "B18": {
-    "f": "((-2.5*F18^2)+17.5*F18)%",
-    "v": 0.15,
-    "fr": "((-2.5*F18^2)+17.5*F18)%"
-   },
-   "C18": {
-    "f": "if(E18=\"Y\",1-B18,1)",
-    "v": 1,
-    "fr": "if(E18=\"Y\",1-B18,1)"
-   },
-   "D18": {
-    "f": null,
-    "v": "Reduces all incoming damage from >29m (x3)",
-    "fr": null
-   },
-   "E18": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "F18": {
-    "f": null,
-    "v": 1.0,
-    "fr": null
-   },
-   "A19": {
-    "f": null,
-    "v": "Arc Resistance - (Refer to Cell F19)",
-    "fr": null
-   },
-   "B19": {
-    "f": "((-2.5*F19^2)+17.5*F19)%",
-    "v": 0.15,
-    "fr": "((-2.5*F19^2)+17.5*F19)%"
-   },
-   "C19": {
-    "f": "if(E19=\"Y\",1-B19,1)",
-    "v": 1,
-    "fr": "if(E19=\"Y\",1-B19,1)"
-   },
-   "D19": {
-    "f": null,
-    "v": "All incoming arc damage (3 max stacks)",
-    "fr": null
-   },
-   "E19": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "F19": {
-    "f": null,
-    "v": 1.0,
-    "fr": null
-   },
-   "A20": {
-    "f": null,
-    "v": "Solar Resistance - (Refer to Cell F20)",
-    "fr": null
-   },
-   "B20": {
-    "f": "((-2.5*F20^2)+17.5*F20)%",
-    "v": 0.15,
-    "fr": "((-2.5*F20^2)+17.5*F20)%"
-   },
-   "C20": {
-    "f": "if(E20=\"Y\",1-B20,1)",
-    "v": 1,
-    "fr": "if(E20=\"Y\",1-B20,1)"
-   },
-   "D20": {
-    "f": null,
-    "v": "All incoming solar damage (3 max stacks)",
-    "fr": null
-   },
-   "E20": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "F20": {
-    "f": null,
-    "v": 1.0,
-    "fr": null
-   },
-   "A21": {
-    "f": null,
-    "v": "Void Resistance - (Refer to Cell F21)",
-    "fr": null
-   },
-   "B21": {
-    "f": "((-2.5*F21^2)+17.5*F21)%",
-    "v": 0.15,
-    "fr": "((-2.5*F21^2)+17.5*F21)%"
-   },
-   "C21": {
-    "f": "if(E21=\"Y\",1-B21,1)",
-    "v": 1,
-    "fr": "if(E21=\"Y\",1-B21,1)"
-   },
-   "D21": {
-    "f": null,
-    "v": "All incoming void damage (3 max stacks)",
-    "fr": null
-   },
-   "E21": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "F21": {
-    "f": null,
-    "v": 1.0,
-    "fr": null
-   },
-   "A22": {
-    "f": null,
-    "v": "Stasis Resistance - (Refer to Cell F22)",
-    "fr": null
-   },
-   "B22": {
-    "f": "((-2.5*F22^2)+17.5*F22)%",
-    "v": 0.15,
-    "fr": "((-2.5*F22^2)+17.5*F22)%"
-   },
-   "C22": {
-    "f": "if(E22=\"Y\",1-B22,1)",
-    "v": 1,
-    "fr": "if(E22=\"Y\",1-B22,1)"
-   },
-   "D22": {
-    "f": null,
-    "v": "All incoming stasis damage (3 max stacks)",
-    "fr": null
-   },
-   "E22": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "F22": {
-    "f": null,
-    "v": 1.0,
-    "fr": null
-   },
-   "A23": {
-    "f": null,
-    "v": "Strand Resistance - (Refer to Cell F23)",
-    "fr": null
-   },
-   "B23": {
-    "f": "((-2.5*F23^2)+17.5*F23)%",
-    "v": 0.15,
-    "fr": "((-2.5*F23^2)+17.5*F23)%"
-   },
-   "C23": {
-    "f": "if(E23=\"Y\",1-B23,1)",
-    "v": 1,
-    "fr": "if(E23=\"Y\",1-B23,1)"
-   },
-   "D23": {
-    "f": null,
-    "v": "All incoming strand damage (3 max stacks)",
-    "fr": null
-   },
-   "E23": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "F23": {
-    "f": null,
-    "v": 1.0,
-    "fr": null
-   },
-   "A24": {
-    "f": null,
-    "v": "Energy Diffusion Substrate",
-    "fr": null
-   },
-   "B24": {
-    "f": null,
-    "v": 0.05,
-    "fr": null
-   },
-   "C24": {
-    "f": "if(E24=\"Y\",1-B24,1)",
-    "v": 1,
-    "fr": "if(E24=\"Y\",1-B24,1)"
-   },
-   "D24": {
-    "f": null,
-    "v": "Damage resist against all combatants",
-    "fr": null
-   },
-   "E24": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A25": {
-    "f": null,
-    "v": "Iron Lord's Vigor",
-    "fr": null
-   },
-   "B25": {
-    "f": null,
-    "v": 0.25,
-    "fr": null
-   },
-   "C25": {
-    "f": "if(E25=\"Y\",1-B25,1)",
-    "v": 1,
-    "fr": "if(E25=\"Y\",1-B25,1)"
-   },
-   "D25": {
-    "f": null,
-    "v": "While wielding a sword",
-    "fr": null
-   },
-   "E25": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A26": {
-    "f": null,
-    "v": "Passive Aggressive Guard",
-    "fr": null
-   },
-   "B26": {
-    "f": null,
-    "v": 0.5,
-    "fr": null
-   },
-   "C26": {
-    "f": "if(E26=\"Y\",1-B26,1)",
-    "v": 1,
-    "fr": "if(E26=\"Y\",1-B26,1)"
-   },
-   "D26": {
-    "f": null,
-    "v": "While wielding a glaive",
-    "fr": null
-   },
-   "E26": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A27": {
-    "f": null,
-    "v": "Resist",
-    "fr": null
-   },
-   "B27": {
-    "f": "(-(0.833333*(F27^3))+(5*(F27^2))+(5.83333*(F27))+0)%",
-    "v": 0.09999997,
-    "fr": "(-(0.833333*(F27^3))+(5*(F27^2))+(5.83333*(F27))+0)%"
-   },
-   "C27": {
-    "f": "if(E27=\"Y\",1-B27,1)",
-    "v": 1,
-    "fr": "if(E27=\"Y\",1-B27,1)"
-   },
-   "E27": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "F27": {
-    "f": null,
-    "v": 1.0,
-    "fr": null
-   },
-   "A28": {
-    "f": null,
-    "v": "Amplified",
-    "fr": null
-   },
-   "B28": {
-    "f": null,
-    "v": 0.15,
-    "fr": null
-   },
-   "C28": {
-    "f": "if(E28=\"Y\",1-B28,1)",
-    "v": 1,
-    "fr": "if(E28=\"Y\",1-B28,1)"
-   },
-   "D28": {
-    "f": null,
-    "v": "Enemies become less accurate",
-    "fr": null
-   },
-   "E28": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A29": {
-    "f": null,
-    "v": "Flow State",
-    "fr": null
-   },
-   "B29": {
-    "f": null,
-    "v": 0.66,
-    "fr": null
-   },
-   "C29": {
-    "f": "if(E29=\"Y\",1-B29,1)",
-    "v": 1,
-    "fr": "if(E29=\"Y\",1-B29,1)"
-   },
-   "D29": {
-    "f": null,
-    "v": "Only during dodge animation",
-    "fr": null
-   },
-   "E29": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A30": {
-    "f": null,
-    "v": "Juggernaut Shield - Enemy Damage Resist",
-    "fr": null
-   },
-   "B30": {
-    "f": null,
-    "v": 0.1,
-    "fr": null
-   },
-   "C30": {
-    "f": "if(E30=\"Y\",1-B30,1)",
-    "v": 1,
-    "fr": "if(E30=\"Y\",1-B30,1)"
-   },
-   "D30": {
-    "f": null,
-    "v": "While juggernaut shield is active",
-    "fr": null
-   },
-   "E30": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A31": {
-    "f": null,
-    "v": "Juggernaut Shield - Splash Damage Resist",
-    "fr": null
-   },
-   "B31": {
-    "f": null,
-    "v": 0.6,
-    "fr": null
-   },
-   "C31": {
-    "f": "if(E31=\"Y\",1-B31,1)",
-    "v": 1,
-    "fr": "if(E31=\"Y\",1-B31,1)"
-   },
-   "D31": {
-    "f": null,
-    "v": "While juggernaut shield is active",
-    "fr": null
-   },
-   "E31": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A32": {
-    "f": null,
-    "v": "Spark of Resistence",
-    "fr": null
-   },
-   "B32": {
-    "f": "IF(E27=\"N\",IF(OR(E45=\"Y\",E50=\"Y\"),15%,25%),IF(E27=\"Y\",IF(OR(E45=\"N\",E50=\"N\"),(25-((1.45833*F27^4)-(12.08333*F27^3)+(28.54167*F27^2)-(7.91667*F27)))%,(15-((0.625*F27^4)-(5*F27^3)+(10.625*F27^2)+(1.25*F27)))%)))",
-    "v": 0.25,
-    "fr": "IF(E27=\"N\",IF(OR(E45=\"Y\",E50=\"Y\"),15%,25%),IF(E27=\"Y\",IF(OR(E45=\"N\",E50=\"N\"),(25-((1.45833*F27^4)-(12.08333*F27^3)+(28.54167*F27^2)-(7.91667*F27)))%,(15-((0.625*F27^4)-(5*F27^3)+(10.625*F27^2)+(1.25*F27)))%)))"
-   },
-   "C32": {
-    "f": "if(E32=\"Y\",1-B32,1)",
-    "v": 1,
-    "fr": "if(E32=\"Y\",1-B32,1)"
-   },
-   "D32": {
-    "f": null,
-    "v": "When near 3 enemies (2s linger)",
-    "fr": null
-   },
-   "E32": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A33": {
-    "f": null,
-    "v": "Speed Booster",
-    "fr": null
-   },
-   "B33": {
-    "f": null,
-    "v": 0.15,
-    "fr": null
-   },
-   "C33": {
-    "f": "if(E33=\"Y\",1-B33,1)",
-    "v": 1,
-    "fr": "if(E33=\"Y\",1-B33,1)"
-   },
-   "D33": {
-    "f": null,
-    "v": "While springing (2s linger)",
-    "fr": null
-   },
-   "E33": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A34": {
-    "f": null,
-    "v": "Tempest Strike",
-    "fr": null
-   },
-   "B34": {
-    "f": null,
-    "v": 0.75,
-    "fr": null
-   },
-   "C34": {
-    "f": "if(E34=\"Y\",1-B34,1)",
-    "v": 1,
-    "fr": "if(E34=\"Y\",1-B34,1)"
-   },
-   "D34": {
-    "f": null,
-    "v": "Lingers for 4s after usage",
-    "fr": null
-   },
-   "E34": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A35": {
-    "f": null,
-    "v": "Thunderclap",
-    "fr": null
-   },
-   "B35": {
-    "f": null,
-    "v": 0.8,
-    "fr": null
-   },
-   "C35": {
-    "f": "if(E35=\"Y\",1-B35,1)",
-    "v": 1,
-    "fr": "if(E35=\"Y\",1-B35,1)"
-   },
-   "D35": {
-    "f": null,
-    "v": "Only during charge time animation",
-    "fr": null
-   },
-   "E35": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A36": {
-    "f": null,
-    "v": "Consecration",
-    "fr": null
-   },
-   "B36": {
-    "f": null,
-    "v": 0.25,
-    "fr": null
-   },
-   "C36": {
-    "f": "if(E36=\"Y\",1-B36,1)",
-    "v": 1,
-    "fr": "if(E36=\"Y\",1-B36,1)"
-   },
-   "D36": {
-    "f": null,
-    "v": "Only during animation",
-    "fr": null
-   },
-   "E36": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A37": {
-    "f": null,
-    "v": "Golden Gun",
-    "fr": null
-   },
-   "B37": {
-    "f": null,
-    "v": 0.6,
-    "fr": null
-   },
-   "C37": {
-    "f": "if(E37=\"Y\",1-B37,1)",
-    "v": 1,
-    "fr": "if(E37=\"Y\",1-B37,1)"
-   },
-   "D37": {
-    "f": null,
-    "v": "Base golden gun super DR",
-    "fr": null
-   },
-   "E37": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A38": {
-    "f": null,
-    "v": "Golden Gun - Knock 'Em Down",
-    "fr": null
-   },
-   "B38": {
-    "f": null,
-    "v": 0.15,
-    "fr": null
-   },
-   "C38": {
-    "f": "if(E38=\"Y\",1-B38,1)",
-    "v": 1,
-    "fr": "if(E38=\"Y\",1-B38,1)"
-   },
-   "D38": {
-    "f": null,
-    "v": "Affects Golden Gun: Deadshot only",
-    "fr": null
-   },
-   "E38": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A39": {
-    "f": null,
-    "v": "Song of Flame - (Allies)",
-    "fr": null
-   },
-   "B39": {
-    "f": null,
-    "v": 0.3,
-    "fr": null
-   },
-   "C39": {
-    "f": "if(E39=\"Y\",1-B39,1)",
-    "v": 1,
-    "fr": "if(E39=\"Y\",1-B39,1)"
-   },
-   "D39": {
-    "f": null,
-    "v": "When near a Song of Flame Warlock",
-    "fr": null
-   },
-   "E39": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A40": {
-    "f": null,
-    "v": "Well of Radiance",
-    "fr": null
-   },
-   "B40": {
-    "f": null,
-    "v": 0.2,
-    "fr": null
-   },
-   "C40": {
-    "f": "if(E40=\"Y\",1-B40,1)",
-    "v": 1,
-    "fr": "if(E40=\"Y\",1-B40,1)"
-   },
-   "D40": {
-    "f": null,
-    "v": "While inside Well",
-    "fr": null
-   },
-   "E40": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A41": {
-    "f": null,
-    "v": "Well of Radiance - (vs Bosses)",
-    "fr": null
-   },
-   "B41": {
-    "f": null,
-    "v": 0.1,
-    "fr": null
-   },
-   "C41": {
-    "f": "if(E41=\"Y\",1-B41,1)",
-    "v": 1,
-    "fr": "if(E41=\"Y\",1-B41,1)"
-   },
-   "D41": {
-    "f": null,
-    "v": "While inside Well (gainst Bosses)",
-    "fr": null
-   },
-   "E41": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A42": {
-    "f": null,
-    "v": "Armor of Light",
-    "fr": null
-   },
-   "B42": {
-    "f": null,
-    "v": 0.4,
-    "fr": null
-   },
-   "C42": {
-    "f": "if(E42=\"Y\",1-B42,1)",
-    "v": 1,
-    "fr": "if(E42=\"Y\",1-B42,1)"
-   },
-   "D42": {
-    "f": null,
-    "v": "While standing inside bubble",
-    "fr": null
-   },
-   "E42": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A43": {
-    "f": null,
-    "v": "Unbreakable",
-    "fr": null
-   },
-   "B43": {
-    "f": null,
-    "v": 0.95,
-    "fr": null
-   },
-   "C43": {
-    "f": "if(E43=\"Y\",1-B43,1)",
-    "v": 1,
-    "fr": "if(E43=\"Y\",1-B43,1)"
-   },
-   "D43": {
-    "f": null,
-    "v": "Only on blocked damage",
-    "fr": null
-   },
-   "E43": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A44": {
-    "f": null,
-    "v": "Void Overshield",
-    "fr": null
-   },
-   "B44": {
-    "f": null,
-    "v": 0.7,
-    "fr": null
-   },
-   "C44": {
-    "f": "if(E44=\"Y\",1-B44,1)",
-    "v": 1,
-    "fr": "if(E44=\"Y\",1-B44,1)"
-   },
-   "D44": {
-    "f": null,
-    "v": "DR only affects Overshield",
-    "fr": null
-   },
-   "E44": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A45": {
-    "f": null,
-    "v": "Frost Armor - (Refer to Cell F45)",
-    "fr": null
-   },
-   "B45": {
-    "f": "IFS(AND(E27=\"N\", E50=\"N\"), 7.14*F45%,AND(E27=\"Y\", E50=\"N\"), ((7.14*F45)-8*F27)%,AND(E27=\"N\", E50=\"Y\"), 4.2857*F45%,AND(E27=\"Y\", E50=\"Y\"), ((4.2857*F45)-2*F27)%)",
-    "v": 0.0714,
-    "fr": "IFS(AND(E27=\"N\", E50=\"N\"), 7.14*F45%,AND(E27=\"Y\", E50=\"N\"), ((7.14*F45)-8*F27)%,AND(E27=\"N\", E50=\"Y\"), 4.2857*F45%,AND(E27=\"Y\", E50=\"Y\"), ((4.2857*F45)-2*F27)%)"
-   },
-   "C45": {
-    "f": "if(E45=\"Y\",1-B45,1)",
-    "v": 1,
-    "fr": "if(E45=\"Y\",1-B45,1)"
-   },
-   "D45": {
-    "f": null,
-    "v": "Stasis Shard pickup; x5 base, x7 max",
-    "fr": null
-   },
-   "E45": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "F45": {
-    "f": null,
-    "v": 1.0,
-    "fr": null
-   },
-   "A46": {
-    "f": null,
-    "v": "Winter's Shroud",
-    "fr": null
-   },
-   "B46": {
-    "f": null,
-    "v": 0.5,
-    "fr": null
-   },
-   "C46": {
-    "f": "if(E46=\"Y\",1-B46,1)",
-    "v": 1,
-    "fr": "if(E46=\"Y\",1-B46,1)"
-   },
-   "D46": {
-    "f": null,
-    "v": "Lingers for 4s after dodge",
-    "fr": null
-   },
-   "E46": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A47": {
-    "f": null,
-    "v": "Flechette Storm",
-    "fr": null
-   },
-   "B47": {
-    "f": null,
-    "v": 0.25,
-    "fr": null
-   },
-   "C47": {
-    "f": "if(E47=\"Y\",1-B47,1)",
-    "v": 1,
-    "fr": "if(E47=\"Y\",1-B47,1)"
-   },
-   "D47": {
-    "f": null,
-    "v": "Only during animation",
-    "fr": null
-   },
-   "E47": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A48": {
-    "f": null,
-    "v": "Sever",
-    "fr": null
-   },
-   "B48": {
-    "f": null,
-    "v": 0.4,
-    "fr": null
-   },
-   "C48": {
-    "f": "if(E48=\"Y\",1-B48,1)",
-    "v": 1,
-    "fr": "if(E48=\"Y\",1-B48,1)"
-   },
-   "D48": {
-    "f": null,
-    "v": "Enemy damage reduction",
-    "fr": null
-   },
-   "E48": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A49": {
-    "f": null,
-    "v": "Weavewalk",
-    "fr": null
-   },
-   "B49": {
-    "f": null,
-    "v": 0.9,
-    "fr": null
-   },
-   "C49": {
-    "f": "if(E49=\"Y\",1-B49,1)",
-    "v": 1,
-    "fr": "if(E49=\"Y\",1-B49,1)"
-   },
-   "D49": {
-    "f": null,
-    "v": "Cannot interact nor perform actions while active",
-    "fr": null
-   },
-   "E49": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A50": {
-    "f": null,
-    "v": "Woven Mail",
-    "fr": null
-   },
-   "B50": {
-    "f": null,
-    "v": 0.45,
-    "fr": null
-   },
-   "C50": {
-    "f": "if(E50=\"Y\",1-B50,1)",
-    "v": 1,
-    "fr": "if(E50=\"Y\",1-B50,1)"
-   },
-   "E50": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A51": {
-    "f": null,
-    "v": "Facet of Protection",
-    "fr": null
-   },
-   "B51": {
-    "f": "IFS(AND(E27=\"N\", E52=\"N\"), 15%,AND(E27=\"Y\", E52=\"N\"), (15-((0.625*F27^4)-(5*F27^3)+(10.625*F27^2)+(1.25*F27)))%,AND(E27=\"N\", E52=\"Y\"), 25%,AND(E27=\"Y\", E52=\"Y\"), (25-((1.45833*F27^4)-(12.08333*F27^3)+(28.54167*F27^2)-(7.91667*F27)))%)",
-    "v": 0.15,
-    "fr": "IFS(AND(E27=\"N\", E52=\"N\"), 15%,AND(E27=\"Y\", E52=\"N\"), (15-((0.625*F27^4)-(5*F27^3)+(10.625*F27^2)+(1.25*F27)))%,AND(E27=\"N\", E52=\"Y\"), 25%,AND(E27=\"Y\", E52=\"Y\"), (25-((1.45833*F27^4)-(12.08333*F27^3)+(28.54167*F27^2)-(7.91667*F27)))%)"
-   },
-   "C51": {
-    "f": "if(E51=\"Y\",1-B51,1)",
-    "v": 1,
-    "fr": "if(E51=\"Y\",1-B51,1)"
-   },
-   "D51": {
-    "f": null,
-    "v": "When near 3 enemies",
-    "fr": null
-   },
-   "E51": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A52": {
-    "f": null,
-    "v": "Transcendence",
-    "fr": null
-   },
-   "B52": {
-    "f": null,
-    "v": 0.2,
-    "fr": null
-   },
-   "C52": {
-    "f": "if(E52=\"Y\",1-B52,1)",
-    "v": 1,
-    "fr": "if(E52=\"Y\",1-B52,1)"
-   },
-   "E52": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A53": {
-    "f": null,
-    "v": "Glaive Guard",
-    "fr": null
-   },
-   "B53": {
-    "f": null,
-    "v": 0.975,
-    "fr": null
-   },
-   "C53": {
-    "f": "if(E53=\"Y\",1-B53,1)",
-    "v": 1,
-    "fr": "if(E53=\"Y\",1-B53,1)"
-   },
-   "D53": {
-    "f": null,
-    "v": "Frontal Shield Only",
-    "fr": null
-   },
-   "E53": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A54": {
-    "f": null,
-    "v": "Praxic Blade Guard",
-    "fr": null
-   },
-   "B54": {
-    "f": null,
-    "v": 1.0,
-    "fr": null
-   },
-   "C54": {
-    "f": "if(E54=\"Y\",1-B54,1)",
-    "v": 1,
-    "fr": "if(E54=\"Y\",1-B54,1)"
-   },
-   "D54": {
-    "f": null,
-    "v": "DR only applied in a cone in front of player",
-    "fr": null
-   },
-   "E54": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A55": {
-    "f": null,
-    "v": "Sword Guard - (Refer to Cell F58)",
-    "fr": null
-   },
-   "B55": {
-    "f": "0.825+(0.00125*F55)",
-    "v": 0.825,
-    "fr": "0.825+(0.00125*F55)"
-   },
-   "C55": {
-    "f": "if(E55=\"Y\",1-B55,1)",
-    "v": 1,
-    "fr": "if(E55=\"Y\",1-B55,1)"
-   },
-   "D55": {
-    "f": null,
-    "v": "Frontal Shield Only",
-    "fr": null
-   },
-   "E55": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "F55": {
-    "f": null,
-    "v": 0.0,
-    "fr": null
-   },
-   "A56": {
-    "f": null,
-    "v": "Land Tank - (Refer to Cell F56)",
-    "fr": null
-   },
-   "B56": {
-    "f": "5*F56%",
-    "v": 0.05,
-    "fr": "5*F56%"
-   },
-   "C56": {
-    "f": "if(E56=\"Y\",1-B56,1)",
-    "v": 1,
-    "fr": "if(E56=\"Y\",1-B56,1)"
-   },
-   "D56": {
-    "f": null,
-    "v": "10 bonus health stat per stack (5s linger)",
-    "fr": null
-   },
-   "E56": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "F56": {
-    "f": null,
-    "v": 1.0,
-    "fr": null
-   },
-   "A57": {
-    "f": null,
-    "v": "Vanguard's Vindication - (Refer to Cell F57)",
-    "fr": null
-   },
-   "B57": {
-    "f": "2*F57%",
-    "v": 0.02,
-    "fr": "2*F57%"
-   },
-   "C57": {
-    "f": "if(E57=\"Y\",1-B57,1)",
-    "v": 1,
-    "fr": "if(E57=\"Y\",1-B57,1)"
-   },
-   "D57": {
-    "f": null,
-    "v": "Killing after casting class ability (10s/12.5s linger)",
-    "fr": null
-   },
-   "E57": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "F57": {
-    "f": null,
-    "v": 1.0,
-    "fr": null
-   },
-   "A58": {
-    "f": null,
-    "v": "Arc Conductor",
-    "fr": null
-   },
-   "B58": {
-    "f": null,
-    "v": 0.5,
-    "fr": null
-   },
-   "C58": {
-    "f": "if(E58=\"Y\",1-B58,1)",
-    "v": 1,
-    "fr": "if(E58=\"Y\",1-B58,1)"
-   },
-   "D58": {
-    "f": null,
-    "v": "Only reduces arc damage taken",
-    "fr": null
-   },
-   "E58": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A59": {
-    "f": null,
-    "v": "Ravenous Beast",
-    "fr": null
-   },
-   "B59": {
-    "f": null,
-    "v": 0.5,
-    "fr": null
-   },
-   "C59": {
-    "f": "if(E59=\"Y\",1-B59,1)",
-    "v": 1,
-    "fr": "if(E59=\"Y\",1-B59,1)"
-   },
-   "D59": {
-    "f": null,
-    "v": "Only reduces solar damage taken",
-    "fr": null
-   },
-   "E59": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A60": {
-    "f": null,
-    "v": "Soulfire Zeal",
-    "fr": null
-   },
-   "B60": {
-    "f": null,
-    "v": 0.2,
-    "fr": null
-   },
-   "C60": {
-    "f": "if(E60=\"Y\",1-B60,1)",
-    "v": 1,
-    "fr": "if(E60=\"Y\",1-B60,1)"
-   },
-   "D60": {
-    "f": null,
-    "v": "While being within 15m of a soulfire crystal explosion (20s linger)",
-    "fr": null
-   },
-   "E60": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A61": {
-    "f": null,
-    "v": "Transmutation Sphere",
-    "fr": null
-   },
-   "B61": {
-    "f": null,
-    "v": 0.8,
-    "fr": null
-   },
-   "C61": {
-    "f": "if(E61=\"Y\",1-B61,1)",
-    "v": 1,
-    "fr": "if(E61=\"Y\",1-B61,1)"
-   },
-   "D61": {
-    "f": null,
-    "v": "While blocking with Transmutation Sphere",
-    "fr": null
-   },
-   "E61": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A62": {
-    "f": null,
-    "v": "Wolfsbane - Unyielding Handle",
-    "fr": null
-   },
-   "B62": {
-    "f": null,
-    "v": 0.15,
-    "fr": null
-   },
-   "C62": {
-    "f": "if(E62=\"Y\",1-B62,1)",
-    "v": 1,
-    "fr": "if(E62=\"Y\",1-B62,1)"
-   },
-   "D62": {
-    "f": null,
-    "v": "After 2 light attack hits (5s linger)",
-    "fr": null
-   },
-   "E62": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A63": {
-    "f": null,
-    "v": "Wolfsbane - Rampager's Handle",
-    "fr": null
-   },
-   "B63": {
-    "f": null,
-    "v": 0.2,
-    "fr": null
-   },
-   "C63": {
-    "f": "if(E63=\"Y\",1-B63,1)",
-    "v": 1,
-    "fr": "if(E63=\"Y\",1-B63,1)"
-   },
-   "D63": {
-    "f": null,
-    "v": "After 3 light attack hits (5s linger)",
-    "fr": null
-   },
-   "E63": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A64": {
-    "f": null,
-    "v": "Wolfsbane - Tenacious Handle",
-    "fr": null
-   },
-   "B64": {
-    "f": null,
-    "v": 0.25,
-    "fr": null
-   },
-   "C64": {
-    "f": "if(E64=\"Y\",1-B64,1)",
-    "v": 1,
-    "fr": "if(E64=\"Y\",1-B64,1)"
-   },
-   "D64": {
-    "f": null,
-    "v": "After 4 light attack hits (5s linger)",
-    "fr": null
-   },
-   "E64": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A65": {
-    "f": null,
-    "v": "AION Adapter 4 Set - AoE Resist",
-    "fr": null
-   },
-   "B65": {
-    "f": null,
-    "v": 0.2,
-    "fr": null
-   },
-   "C65": {
-    "f": "if(E65=\"Y\",1-B65,1)",
-    "v": 1,
-    "fr": "if(E65=\"Y\",1-B65,1)"
-   },
-   "D65": {
-    "f": null,
-    "v": "Defeating a target with a micro-missile, rocket or gl shot (15s linger)",
-    "fr": null
-   },
-   "E65": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A66": {
-    "f": null,
-    "v": "AION Adapter 4 Set - Self Dmg",
-    "fr": null
-   },
-   "B66": {
-    "f": null,
-    "v": 0.6,
-    "fr": null
-   },
-   "C66": {
-    "f": "if(E66=\"Y\",1-B66,1)",
-    "v": 1,
-    "fr": "if(E66=\"Y\",1-B66,1)"
-   },
-   "D66": {
-    "f": null,
-    "v": "Explosive self-damage only",
-    "fr": null
-   },
-   "E66": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A67": {
-    "f": null,
-    "v": "Crota's Memory 4 Set - (Refer to Cell F67)",
-    "fr": null
-   },
-   "B67": {
-    "f": "((10*F67)+5)%",
-    "v": 0.15,
-    "fr": "((10*F67)+5)%"
-   },
-   "C67": {
-    "f": "if(E67=\"Y\",1-B67,1)",
-    "v": 1,
-    "fr": "if(E67=\"Y\",1-B67,1)"
-   },
-   "D67": {
-    "f": null,
-    "v": "While being in combat for a period of time",
-    "fr": null
-   },
-   "E67": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "F67": {
-    "f": null,
-    "v": 1.0,
-    "fr": null
-   },
-   "A68": {
-    "f": null,
-    "v": "Exodus Down 4 Set - x2",
-    "fr": null
-   },
-   "B68": {
-    "f": null,
-    "v": 0.13,
-    "fr": null
-   },
-   "C68": {
-    "f": "if(E68=\"Y\",1-B68,1)",
-    "v": 1,
-    "fr": "if(E68=\"Y\",1-B68,1)"
-   },
-   "D68": {
-    "f": null,
-    "v": "Gaining, losing or spending 1 armor charge",
-    "fr": null
-   },
-   "E68": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A69": {
-    "f": null,
-    "v": "Exodus Down 4 Set - x3",
-    "fr": null
-   },
-   "B69": {
-    "f": null,
-    "v": 0.21,
-    "fr": null
-   },
-   "C69": {
-    "f": "if(E69=\"Y\",1-B69,1)",
-    "v": 1,
-    "fr": "if(E69=\"Y\",1-B69,1)"
-   },
-   "D69": {
-    "f": null,
-    "v": "Gaining, losing or spending 2 armor charges",
-    "fr": null
-   },
-   "E69": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A70": {
-    "f": null,
-    "v": "Exodus Down 4 Set - x4",
-    "fr": null
-   },
-   "B70": {
-    "f": null,
-    "v": 0.295,
-    "fr": null
-   },
-   "C70": {
-    "f": "if(E70=\"Y\",1-B70,1)",
-    "v": 1,
-    "fr": "if(E70=\"Y\",1-B70,1)"
-   },
-   "D70": {
-    "f": null,
-    "v": "Gaining, losing or spending 3 armor charges",
-    "fr": null
-   },
-   "E70": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A71": {
-    "f": null,
-    "v": "Exodus Down 4 Set - x5",
-    "fr": null
-   },
-   "B71": {
-    "f": null,
-    "v": 0.31,
-    "fr": null
-   },
-   "C71": {
-    "f": "if(E71=\"Y\",1-B71,1)",
-    "v": 1,
-    "fr": "if(E71=\"Y\",1-B71,1)"
-   },
-   "D71": {
-    "f": null,
-    "v": "Gaining, losing or spending 4 armor charges",
-    "fr": null
-   },
-   "E71": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A72": {
-    "f": null,
-    "v": "Exodus Down 4 Set - x6",
-    "fr": null
-   },
-   "B72": {
-    "f": null,
-    "v": 0.33,
-    "fr": null
-   },
-   "C72": {
-    "f": "if(E72=\"Y\",1-B72,1)",
-    "v": 1,
-    "fr": "if(E72=\"Y\",1-B72,1)"
-   },
-   "D72": {
-    "f": null,
-    "v": "Gaining, losing or spending 5 armor charges",
-    "fr": null
-   },
-   "E72": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A73": {
-    "f": null,
-    "v": "Exodus Down 4 Set - x7",
-    "fr": null
-   },
-   "B73": {
-    "f": null,
-    "v": 0.35,
-    "fr": null
-   },
-   "C73": {
-    "f": "if(E73=\"Y\",1-B73,1)",
-    "v": 1,
-    "fr": "if(E73=\"Y\",1-B73,1)"
-   },
-   "D73": {
-    "f": null,
-    "v": "Gaining, losing or spending 6 armor charges",
-    "fr": null
-   },
-   "E73": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A74": {
-    "f": null,
-    "v": "Iron Panoply 4 Set",
-    "fr": null
-   },
-   "B74": {
-    "f": null,
-    "v": 0.15,
-    "fr": null
-   },
-   "C74": {
-    "f": "if(E74=\"Y\",1-B74,1)",
-    "v": 1,
-    "fr": "if(E74=\"Y\",1-B74,1)"
-   },
-   "D74": {
-    "f": null,
-    "v": "While shields are depleted; DR applies to enemies within 15m (7s linger)",
-    "fr": null
-   },
-   "E74": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A75": {
-    "f": null,
-    "v": "Nezarec's Nightmare 4 Set",
-    "fr": null
-   },
-   "B75": {
-    "f": null,
-    "v": 0.2,
-    "fr": null
-   },
-   "C75": {
-    "f": "if(E75=\"Y\",1-B75,1)",
-    "v": 1,
-    "fr": "if(E75=\"Y\",1-B75,1)"
-   },
-   "D75": {
-    "f": null,
-    "v": "While devour is active",
-    "fr": null
-   },
-   "E75": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A76": {
-    "f": null,
-    "v": "Smoke Jumper 2 Set - (Refer to Cell F76)",
-    "fr": null
-   },
-   "B76": {
-    "f": "((0.017778*(F76^3))-(0.1244444*(F76^2))+(0.3466667*(F76))+0)",
-    "v": 0.2400003,
-    "fr": "((0.017778*(F76^3))-(0.1244444*(F76^2))+(0.3466667*(F76))+0)"
-   },
-   "C76": {
-    "f": "if(E76=\"Y\",1-B76,1)",
-    "v": 1,
-    "fr": "if(E76=\"Y\",1-B76,1)"
-   },
-   "D76": {
-    "f": null,
-    "v": "Needs testing; Upon orb pick up (3s linger; dr scales down over time)",
-    "fr": null
-   },
-   "E76": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "F76": {
-    "f": null,
-    "v": 1.0,
-    "fr": null
-   },
-   "A77": {
-    "f": null,
-    "v": "Techeun's Regalia 4 Set - Refer to Cell F77)",
-    "fr": null
-   },
-   "B77": {
-    "f": "(((4.03218*10^(-8))*(F77^3))-(0.0000704827*(F77^2))+(0.0502213*(F77))-5.03017)%",
-    "v": 0.03750014375,
-    "fr": "(((4.03218*10^(-8))*(F77^3))-(0.0000704827*(F77^2))+(0.0502213*(F77))-5.03017)%"
-   },
-   "C77": {
-    "f": "if(E77=\"Y\",1-B77,1)",
-    "v": 1,
-    "fr": "if(E77=\"Y\",1-B77,1)"
-   },
-   "D77": {
-    "f": null,
-    "v": "Stacks obtained from dealing dmg, defeats and finishers (999 max stacks)",
-    "fr": null
-   },
-   "E77": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "F77": {
-    "f": null,
-    "v": 250.0,
-    "fr": null
-   },
-   "A78": {
-    "f": null,
-    "v": "Thunderhead 2 Set - (Refer to Cell F78)",
-    "fr": null
-   },
-   "B78": {
-    "f": "(10+(F78*2))%",
-    "v": 0.12,
-    "fr": "(10+(F78*2))%"
-   },
-   "C78": {
-    "f": "if(E78=\"Y\",1-B78,1)",
-    "v": 1,
-    "fr": "if(E78=\"Y\",1-B78,1)"
-   },
-   "D78": {
-    "f": null,
-    "v": "Reduces all incoming damage from  combatants within <5m (x3)",
-    "fr": null
-   },
-   "E78": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "F78": {
-    "f": null,
-    "v": 1.0,
-    "fr": null
-   },
-   "A79": {
-    "f": null,
-    "v": "Yearning Echo 2 Set - (Refer to Cell F79)",
-    "fr": null
-   },
-   "B79": {
-    "f": "((-0.0000666667*(F79^4))+(0.00466667*(F79^3))-(0.118333*(F79^2))+(1.68333*(F79)))%",
-    "v": 0.05999992063,
-    "fr": "((-0.0000666667*(F79^4))+(0.00466667*(F79^3))-(0.118333*(F79^2))+(1.68333*(F79)))%"
-   },
-   "C79": {
-    "f": "if(E79=\"Y\",1-B79,1)",
-    "v": 1,
-    "fr": "if(E79=\"Y\",1-B79,1)"
-   },
-   "D79": {
-    "f": null,
-    "v": "Can go to 100 stacks, but DR caps at 25 stacks; 10 stacks are lost upon reaching critical health",
-    "fr": null
-   },
-   "E79": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "F79": {
-    "f": null,
-    "v": 5.0,
-    "fr": null
-   },
-   "A80": {
-    "f": null,
-    "v": "ACD/0 Feedback Fence - x1",
-    "fr": null
-   },
-   "B80": {
-    "f": null,
-    "v": 0.233,
-    "fr": null
-   },
-   "C80": {
-    "f": "if(E80=\"Y\",1-B80,1)",
-    "v": 1,
-    "fr": "if(E80=\"Y\",1-B80,1)"
-   },
-   "D80": {
-    "f": null,
-    "v": "Melee damage only",
-    "fr": null
-   },
-   "E80": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A81": {
-    "f": null,
-    "v": "ACD/0 Feedback Fence - x2",
-    "fr": null
-   },
-   "B81": {
-    "f": null,
-    "v": 0.467,
-    "fr": null
-   },
-   "C81": {
-    "f": "if(E81=\"Y\",1-B81,1)",
-    "v": 1,
-    "fr": "if(E81=\"Y\",1-B81,1)"
-   },
-   "E81": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A82": {
-    "f": null,
-    "v": "ACD/0 Feedback Fence - x3",
-    "fr": null
-   },
-   "B82": {
-    "f": null,
-    "v": 0.7,
-    "fr": null
-   },
-   "C82": {
-    "f": "if(E82=\"Y\",1-B82,1)",
-    "v": 1,
-    "fr": "if(E82=\"Y\",1-B82,1)"
-   },
-   "E82": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A83": {
-    "f": null,
-    "v": "ACD/0 Feedback Fence - x4",
-    "fr": null
-   },
-   "B83": {
-    "f": null,
-    "v": 0.733,
-    "fr": null
-   },
-   "C83": {
-    "f": "if(E83=\"Y\",1-B83,1)",
-    "v": 1,
-    "fr": "if(E83=\"Y\",1-B83,1)"
-   },
-   "E83": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A84": {
-    "f": null,
-    "v": "ACD/0 Feedback Fence - x5",
-    "fr": null
-   },
-   "B84": {
-    "f": null,
-    "v": 0.767,
-    "fr": null
-   },
-   "C84": {
-    "f": "if(E84=\"Y\",1-B84,1)",
-    "v": 1,
-    "fr": "if(E84=\"Y\",1-B84,1)"
-   },
-   "E84": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A85": {
-    "f": null,
-    "v": "ACD/0 Feedback Fence - x6",
-    "fr": null
-   },
-   "B85": {
-    "f": null,
-    "v": 0.8,
-    "fr": null
-   },
-   "C85": {
-    "f": "if(E85=\"Y\",1-B85,1)",
-    "v": 1,
-    "fr": "if(E85=\"Y\",1-B85,1)"
-   },
-   "E85": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A86": {
-    "f": null,
-    "v": "Blastwave Striders",
-    "fr": null
-   },
-   "B86": {
-    "f": null,
-    "v": 0.75,
-    "fr": null
-   },
-   "C86": {
-    "f": "if(E86=\"Y\",1-B86,1)",
-    "v": 1,
-    "fr": "if(E86=\"Y\",1-B86,1)"
-   },
-   "D86": {
-    "f": null,
-    "v": "Explosive self-damage only",
-    "fr": null
-   },
-   "E86": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A87": {
-    "f": null,
-    "v": "Controverse Holds",
-    "fr": null
-   },
-   "B87": {
-    "f": null,
-    "v": 0.2,
-    "fr": null
-   },
-   "C87": {
-    "f": "if(E87=\"Y\",1-B87,1)",
-    "v": 1,
-    "fr": "if(E87=\"Y\",1-B87,1)"
-   },
-   "D87": {
-    "f": null,
-    "v": "While overcharging grenade",
-    "fr": null
-   },
-   "E87": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A88": {
-    "f": null,
-    "v": "Renewal Grasps - Duskfields",
-    "fr": null
-   },
-   "B88": {
-    "f": null,
-    "v": 0.5,
-    "fr": null
-   },
-   "C88": {
-    "f": "if(E88=\"Y\",1-B88,1)",
-    "v": 1,
-    "fr": "if(E88=\"Y\",1-B88,1)"
-   },
-   "D88": {
-    "f": null,
-    "v": "Enemy damage reduction",
-    "fr": null
-   },
-   "E88": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A89": {
-    "f": null,
-    "v": "St0mp-EE5",
-    "fr": null
-   },
-   "B89": {
-    "f": null,
-    "v": 0.3,
-    "fr": null
-   },
-   "C89": {
-    "f": "if(E89=\"Y\",1-B89,1)",
-    "v": 1,
-    "fr": "if(E89=\"Y\",1-B89,1)"
-   },
-   "D89": {
-    "f": null,
-    "v": "While airborne",
-    "fr": null
-   },
-   "E89": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A90": {
-    "f": null,
-    "v": "Sect of Vigor - Critical Health",
-    "fr": null
-   },
-   "B90": {
-    "f": null,
-    "v": 0.25,
-    "fr": null
-   },
-   "C90": {
-    "f": "if(E90=\"Y\",1-B90,1)",
-    "v": 1,
-    "fr": "if(E90=\"Y\",1-B90,1)"
-   },
-   "D90": {
-    "f": null,
-    "v": "Applies to allies at critical health (1s linger)",
-    "fr": null
-   },
-   "E90": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A91": {
-    "f": null,
-    "v": "Sect of Vigor - Death/Revive",
-    "fr": null
-   },
-   "B91": {
-    "f": null,
-    "v": 0.4,
-    "fr": null
-   },
-   "C91": {
-    "f": "if(E91=\"Y\",1-B91,1)",
-    "v": 1,
-    "fr": "if(E91=\"Y\",1-B91,1)"
-   },
-   "D91": {
-    "f": null,
-    "v": "Upon ally dying/being revived (15s/10s linger)",
-    "fr": null
-   },
-   "E91": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A92": {
-    "f": null,
-    "v": "Wings of Sacred Dawn",
-    "fr": null
-   },
-   "B92": {
-    "f": null,
-    "v": 0.15,
-    "fr": null
-   },
-   "C92": {
-    "f": "if(E92=\"Y\",1-B92,1)",
-    "v": 1,
-    "fr": "if(E92=\"Y\",1-B92,1)"
-   },
-   "D92": {
-    "f": null,
-    "v": "While airborne",
-    "fr": null
-   },
-   "E92": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A93": {
-    "f": null,
-    "v": "Glass Cannon",
-    "fr": null
-   },
-   "B93": {
-    "f": null,
-    "v": 0.5,
-    "fr": null
-   },
-   "C93": {
-    "f": "if(E93=\"Y\",1-B93,1)",
-    "v": 1,
-    "fr": "if(E93=\"Y\",1-B93,1)"
-   },
-   "D93": {
-    "f": null,
-    "v": "Intented effect: Take 50% more dmg; Currently reduces 50% dmg (bugged but unlikely to get patched)",
-    "fr": null
-   },
-   "E93": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A94": {
-    "f": null,
-    "v": "Grit - (Refer to Cell F94)",
-    "fr": null
-   },
-   "B94": {
-    "f": "3*F94%",
-    "v": 0.9,
-    "fr": "3*F94%"
-   },
-   "C94": {
-    "f": "if(E94=\"Y\",1-B94,1)",
-    "v": 1,
-    "fr": "if(E94=\"Y\",1-B94,1)"
-   },
-   "D94": {
-    "f": null,
-    "v": "Dying grants a stack of grit (30 max stacks)",
-    "fr": null
-   },
-   "E94": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "F94": {
-    "f": null,
-    "v": 30.0,
-    "fr": null
-   },
-   "A95": {
-    "f": null,
-    "v": "Shot Caller",
-    "fr": null
-   },
-   "B95": {
-    "f": null,
-    "v": 0.2,
-    "fr": null
-   },
-   "C95": {
-    "f": "if(E95=\"Y\",1-B95,1)",
-    "v": 1,
-    "fr": "if(E95=\"Y\",1-B95,1)"
-   },
-   "D95": {
-    "f": null,
-    "v": "3 rapid precision hits (15s linger)",
-    "fr": null
-   },
-   "E95": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A96": {
-    "f": null,
-    "v": "Stunning Emotes",
-    "fr": null
-   },
-   "B96": {
-    "f": null,
-    "v": 0.5,
-    "fr": null
-   },
-   "C96": {
-    "f": "if(E96=\"Y\",1-B96,1)",
-    "v": 1,
-    "fr": "if(E96=\"Y\",1-B96,1)"
-   },
-   "D96": {
-    "f": null,
-    "v": "Getting 57 kills",
-    "fr": null
-   },
-   "E96": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   },
-   "A97": {
-    "f": null,
-    "v": "Taking Cover",
-    "fr": null
-   },
-   "B97": {
-    "f": null,
-    "v": 1.0,
-    "fr": null
-   },
-   "C97": {
-    "f": "if(E97=\"Y\",1-B97,1)",
-    "v": 1,
-    "fr": "if(E97=\"Y\",1-B97,1)"
-   },
-   "D97": {
-    "f": null,
-    "v": "Who would've thought, not taking damage does give you 100% DR",
-    "fr": null
-   },
-   "E97": {
-    "f": null,
-    "v": "N",
-    "fr": null
-   }
-  }
- }
+    "meta": {
+        "source": "data\\source.xlsx",
+        "extracted": "2026-11-27T16:51:45+01:00",
+        "sheets": [
+            "Credits",
+            "Changelog",
+            "Damage Resist Calculator"
+        ],
+        "cell_count": 502,
+        "formula_count": 115
+    },
+    "tables": {
+        "DR_Stacking": {
+            "sheet": "Damage Resist Calculator",
+            "ref": "A8:E97",
+            "columns": [
+                "Damage Resist Source",
+                "Resist Value",
+                "Damage Received",
+                "Notes and Info",
+                "Active"
+            ]
+        }
+    },
+    "sheets": {
+        "Credits": {
+            "F2": {
+                "f": null,
+                "v": "Destiny 2 Damage Resist Calculator",
+                "fr": null
+            },
+            "E3": {
+                "f": null,
+                "v": "Updated for Monuments of Triumph",
+                "fr": null
+            },
+            "F6": {
+                "f": null,
+                "v": "All information comes from the Destiny Data Compendum, would not\nhave been able to create this without their efforts",
+                "fr": null
+            },
+            "F8": {
+                "f": null,
+                "v": "Link to the Compendium",
+                "fr": null
+            },
+            "F11": {
+                "f": null,
+                "v": "Made by Kaio But Stupid. Make sure to make your copy of the spreadsheet to edit it.\nFor any questions or any potential contributions to the DR calculator, \ncontact kaiobutstupid on discord. ",
+                "fr": null
+            },
+            "F12": {
+                "f": null,
+                "v": "State you want to talk about the calc as otherwise I might assume it's just spam or a scammer",
+                "fr": null
+            },
+            "E13": {
+                "f": null,
+                "v": "Do not go gentle into that good night",
+                "fr": null
+            },
+            "E14": {
+                "f": null,
+                "v": "Rage, rage against the dying of the light.",
+                "fr": null
+            }
+        },
+        "Changelog": {
+            "A1": {
+                "f": null,
+                "v": "Changelog",
+                "fr": null
+            },
+            "A2": {
+                "f": null,
+                "v": "Date (D/M/Y)",
+                "fr": null
+            },
+            "B2": {
+                "f": null,
+                "v": "Description",
+                "fr": null
+            },
+            "A3": {
+                "f": null,
+                "v": "24/11/2026",
+                "fr": null
+            },
+            "B3": {
+                "f": null,
+                "v": "Condensed all of Resist x# cells into a singular cell\nChanged the way DR is calculated for the following sources due to a recent bug discovery\n     Spark of Resistance\n     Frost Armor\n     Facet of Protection\nMore information about the bug can be found in this post",
+                "fr": null
+            },
+            "A4": {
+                "f": null,
+                "v": "14/09/2026",
+                "fr": null
+            },
+            "B4": {
+                "f": null,
+                "v": "Added the Effective Hit Point Calculator\nReorganized certain columns\n   No values were changed, visual change\nRemoved Class Stat DR as it only applies within PvP scenarios\nAdded an easter egg\n   Better go find it",
+                "fr": null
+            },
+            "A5": {
+                "f": null,
+                "v": "13/08/2026",
+                "fr": null
+            },
+            "B5": {
+                "f": null,
+                "v": "Relisted Promised 2 set under resist x2's extra cell info\nAdded Glass Cannon modifier (bugged to give DR instead of increasing dmg taken)\nAdded stack value for Yearning Echo 2 set\nChanged Exhaust's DR to 25% instead of the listed 10%\n   Me and Exhaust, name a more iconic rivalry",
+                "fr": null
+            },
+            "A6": {
+                "f": null,
+                "v": "30/06/2026",
+                "fr": null
+            },
+            "B6": {
+                "f": null,
+                "v": "Relisted CODA 4 set under resist x3's extra info cell\nAdded class stat overshield damage resist",
+                "fr": null
+            },
+            "A7": {
+                "f": null,
+                "v": "24/06/2026",
+                "fr": null
+            },
+            "B7": {
+                "f": null,
+                "v": "Added the Artifact category\nReorganized all categories in the following order:\n   Generic damage resist, armor mods, artifact mods, resist x stacks, subclass effects,\n   frontal shields, origin traits, exotic weapons, set bonuses, exotic armors and activity\n   modifiers\nRelisted exhaust from it's own category to generic damage resist\nListed Armosmith artifact perk and Great Hunt 2 set under resist x1's extra cell info\nListed Heavy Ordnance Regen, Shoulder to Shoulder and Total Carnage under resist x2's\nextra cell info\nListed Triumphal Anthem 4 Set bonus under resist x4's extra cell info\nAdded the following set bonuses:\n   Coda 4 set, Crota 4 set, Exudos Down 4 set, Nezarec's Nightmare 4 set, Promised 2 set,\n   Techeun's Regalia 4 Set, Thunderhead 2 set, Yearning Echo 4 set",
+                "fr": null
+            },
+            "A8": {
+                "f": null,
+                "v": 46328.0,
+                "fr": null
+            },
+            "B8": {
+                "f": null,
+                "v": "Removed Stronghold's DR cell\nAdded Stronghold as an extention to resist x4's extra info cell\nRemoved Ferropotent's individual row; still listed under resist x1's extra info cell\nSeperated generic chest resist mods into seperate categories\nRemoved version update from the sheet's name",
+                "fr": null
+            },
+            "A9": {
+                "f": null,
+                "v": "29/12/2025",
+                "fr": null
+            },
+            "B9": {
+                "f": null,
+                "v": "Reverted Stronghold DR to pre-Ash of Iron fuctionality\nAdded Ferropotent 2 set bonus\nAdded Iron Panoply 4 set bonus\nAdded Smoke Jumper 2 set bonus\nAdded Swordmaster 4 set bonus\nAdded Praxic Blade DR\nAdded Wolfsbane DR",
+                "fr": null
+            },
+            "A10": {
+                "f": null,
+                "v": 45909.0,
+                "fr": null
+            },
+            "B10": {
+                "f": null,
+                "v": "Stronghold DR changed from 50% (resist x4) while blocking to 30% for 1.5s after blocking;\nReworked Sword Guard Resist calculation;\nAdded dropdown selection for dr sources with linear increases per stack;\nUpdated description of Land Tank, Vanguard's Vindication, Golden Gun and Frost Armor ",
+                "fr": null
+            },
+            "A11": {
+                "f": null,
+                "v": 45878.0,
+                "fr": null
+            },
+            "B11": {
+                "f": null,
+                "v": "Added Chagelog sheet",
+                "fr": null
+            }
+        },
+        "Damage Resist Calculator": {
+            "A1": {
+                "f": null,
+                "v": "Total Damage Resistance",
+                "fr": null
+            },
+            "A2": {
+                "f": "1-product(DR_Stacking[Damage Received])",
+                "v": 0,
+                "fr": "1-product('Damage Resist Calculator'!C9:C97)"
+            },
+            "A3": {
+                "f": null,
+                "v": "Effective HP (Health)",
+                "fr": null
+            },
+            "D3": {
+                "f": null,
+                "v": "Effective HP (Shields)",
+                "fr": null
+            },
+            "A4": {
+                "f": "70/PRODUCT(C9:C43,C45:C96)",
+                "v": 70,
+                "fr": "70/PRODUCT(C9:C43,C45:C96)"
+            },
+            "D4": {
+                "f": "130/PRODUCT(C9:C11,C13:C43,C45:C96)",
+                "v": 130,
+                "fr": "130/PRODUCT(C9:C11,C13:C43,C45:C96)"
+            },
+            "A5": {
+                "f": null,
+                "v": "Effective HP (Void Overshields)",
+                "fr": null
+            },
+            "D5": {
+                "f": null,
+                "v": "Total Effective HP",
+                "fr": null
+            },
+            "A6": {
+                "f": "(if(E44=\"Y\",40,0))/PRODUCT(DR_Stacking[Damage Received])",
+                "v": 0,
+                "fr": "(if(E44=\"Y\",40,0))/PRODUCT('Damage Resist Calculator'!C9:C97)"
+            },
+            "D6": {
+                "f": "A4+A6+D4",
+                "v": 200,
+                "fr": "A4+A6+D4"
+            },
+            "A7": {
+                "f": null,
+                "v": "PvE Values Only",
+                "fr": null
+            },
+            "A8": {
+                "f": null,
+                "v": "Damage Resist Source",
+                "fr": null
+            },
+            "B8": {
+                "f": null,
+                "v": "Resist Value",
+                "fr": null
+            },
+            "C8": {
+                "f": null,
+                "v": "Damage Received",
+                "fr": null
+            },
+            "D8": {
+                "f": null,
+                "v": "Notes and Info",
+                "fr": null
+            },
+            "E8": {
+                "f": null,
+                "v": "Active",
+                "fr": null
+            },
+            "F8": {
+                "f": null,
+                "v": "Stacks",
+                "fr": null
+            },
+            "A9": {
+                "f": null,
+                "v": "Barricade/Rift - Cast Animation",
+                "fr": null
+            },
+            "B9": {
+                "f": null,
+                "v": 0.2,
+                "fr": null
+            },
+            "C9": {
+                "f": "if(E9=\"Y\",1-B9,1)",
+                "v": 1,
+                "fr": "if(E9=\"Y\",1-B9,1)"
+            },
+            "D9": {
+                "f": null,
+                "v": "Only during cast animation",
+                "fr": null
+            },
+            "E9": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A10": {
+                "f": null,
+                "v": "Barricade - Splash Damage Resist",
+                "fr": null
+            },
+            "B10": {
+                "f": null,
+                "v": 0.8,
+                "fr": null
+            },
+            "C10": {
+                "f": "if(E10=\"Y\",1-B10,1)",
+                "v": 1,
+                "fr": "if(E10=\"Y\",1-B10,1)"
+            },
+            "D10": {
+                "f": null,
+                "v": "While behind barricade",
+                "fr": null
+            },
+            "E10": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A11": {
+                "f": null,
+                "v": "Base PvE DR - Always Active",
+                "fr": null
+            },
+            "B11": {
+                "f": null,
+                "v": 0.3,
+                "fr": null
+            },
+            "C11": {
+                "f": "if(E11=\"Y\",1-B11,1)",
+                "v": 1,
+                "fr": "if(E11=\"Y\",1-B11,1)"
+            },
+            "D11": {
+                "f": null,
+                "v": "Always active within PvE instances",
+                "fr": null
+            },
+            "E11": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A12": {
+                "f": null,
+                "v": "Critical Health Damage Resist",
+                "fr": null
+            },
+            "B12": {
+                "f": null,
+                "v": 0.345,
+                "fr": null
+            },
+            "C12": {
+                "f": "if(E12=\"Y\",1-B12,1)",
+                "v": 1,
+                "fr": "if(E12=\"Y\",1-B12,1)"
+            },
+            "D12": {
+                "f": null,
+                "v": "While shields are depleted",
+                "fr": null
+            },
+            "E12": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A13": {
+                "f": null,
+                "v": "Exhaust",
+                "fr": null
+            },
+            "B13": {
+                "f": null,
+                "v": 0.25,
+                "fr": null
+            },
+            "C13": {
+                "f": "if(E13=\"Y\",1-B13,1)",
+                "v": 1,
+                "fr": "if(E13=\"Y\",1-B13,1)"
+            },
+            "D13": {
+                "f": null,
+                "v": "Enemy damage reduction; This buff is my mortal enemy",
+                "fr": null
+            },
+            "E13": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A14": {
+                "f": null,
+                "v": "Roaming/Instant Super",
+                "fr": null
+            },
+            "B14": {
+                "f": null,
+                "v": 0.9,
+                "fr": null
+            },
+            "C14": {
+                "f": "if(E14=\"Y\",1-B14,1)",
+                "v": 1,
+                "fr": "if(E14=\"Y\",1-B14,1)"
+            },
+            "D14": {
+                "f": null,
+                "v": "Consists of the majority of the Supers in-game",
+                "fr": null
+            },
+            "E14": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A15": {
+                "f": null,
+                "v": "Concussive Dampener - (Refer to Cell F15)",
+                "fr": null
+            },
+            "B15": {
+                "f": "((-2.5*F15^2)+17.5*F15)%",
+                "v": 0.15,
+                "fr": "((-2.5*F15^2)+17.5*F15)%"
+            },
+            "C15": {
+                "f": "if(E15=\"Y\",1-B15,1)",
+                "v": 1,
+                "fr": "if(E15=\"Y\",1-B15,1)"
+            },
+            "D15": {
+                "f": null,
+                "v": "Reduces all incoming AoE damage (3 max stacks)",
+                "fr": null
+            },
+            "E15": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "F15": {
+                "f": null,
+                "v": 1.0,
+                "fr": null
+            },
+            "A16": {
+                "f": null,
+                "v": "Emergency Reinforcement",
+                "fr": null
+            },
+            "B16": {
+                "f": null,
+                "v": 0.1,
+                "fr": null
+            },
+            "C16": {
+                "f": "if(E16=\"Y\",1-B16,1)",
+                "v": 1,
+                "fr": "if(E16=\"Y\",1-B16,1)"
+            },
+            "D16": {
+                "f": null,
+                "v": "Duration increases with Armor Charge stacks consumed",
+                "fr": null
+            },
+            "E16": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A17": {
+                "f": null,
+                "v": "Melee Resistance - (Refer to Cell F17)",
+                "fr": null
+            },
+            "B17": {
+                "f": "((-2.5*F17^2)+17.5*F17)%",
+                "v": 0.15,
+                "fr": "((-2.5*F17^2)+17.5*F17)%"
+            },
+            "C17": {
+                "f": "if(E17=\"Y\",1-B17,1)",
+                "v": 1,
+                "fr": "if(E17=\"Y\",1-B17,1)"
+            },
+            "D17": {
+                "f": null,
+                "v": "Reduces all incoming damage from <4m (3 max stacks)",
+                "fr": null
+            },
+            "E17": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "F17": {
+                "f": null,
+                "v": 1.0,
+                "fr": null
+            },
+            "A18": {
+                "f": null,
+                "v": "Sniper Resistance - (Refer to Cell F18)",
+                "fr": null
+            },
+            "B18": {
+                "f": "((-2.5*F18^2)+17.5*F18)%",
+                "v": 0.15,
+                "fr": "((-2.5*F18^2)+17.5*F18)%"
+            },
+            "C18": {
+                "f": "if(E18=\"Y\",1-B18,1)",
+                "v": 1,
+                "fr": "if(E18=\"Y\",1-B18,1)"
+            },
+            "D18": {
+                "f": null,
+                "v": "Reduces all incoming damage from >29m (x3)",
+                "fr": null
+            },
+            "E18": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "F18": {
+                "f": null,
+                "v": 1.0,
+                "fr": null
+            },
+            "A19": {
+                "f": null,
+                "v": "Arc Resistance - (Refer to Cell F19)",
+                "fr": null
+            },
+            "B19": {
+                "f": "((-2.5*F19^2)+17.5*F19)%",
+                "v": 0.15,
+                "fr": "((-2.5*F19^2)+17.5*F19)%"
+            },
+            "C19": {
+                "f": "if(E19=\"Y\",1-B19,1)",
+                "v": 1,
+                "fr": "if(E19=\"Y\",1-B19,1)"
+            },
+            "D19": {
+                "f": null,
+                "v": "All incoming arc damage (3 max stacks)",
+                "fr": null
+            },
+            "E19": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "F19": {
+                "f": null,
+                "v": 1.0,
+                "fr": null
+            },
+            "A20": {
+                "f": null,
+                "v": "Solar Resistance - (Refer to Cell F20)",
+                "fr": null
+            },
+            "B20": {
+                "f": "((-2.5*F20^2)+17.5*F20)%",
+                "v": 0.15,
+                "fr": "((-2.5*F20^2)+17.5*F20)%"
+            },
+            "C20": {
+                "f": "if(E20=\"Y\",1-B20,1)",
+                "v": 1,
+                "fr": "if(E20=\"Y\",1-B20,1)"
+            },
+            "D20": {
+                "f": null,
+                "v": "All incoming solar damage (3 max stacks)",
+                "fr": null
+            },
+            "E20": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "F20": {
+                "f": null,
+                "v": 1.0,
+                "fr": null
+            },
+            "A21": {
+                "f": null,
+                "v": "Void Resistance - (Refer to Cell F21)",
+                "fr": null
+            },
+            "B21": {
+                "f": "((-2.5*F21^2)+17.5*F21)%",
+                "v": 0.15,
+                "fr": "((-2.5*F21^2)+17.5*F21)%"
+            },
+            "C21": {
+                "f": "if(E21=\"Y\",1-B21,1)",
+                "v": 1,
+                "fr": "if(E21=\"Y\",1-B21,1)"
+            },
+            "D21": {
+                "f": null,
+                "v": "All incoming void damage (3 max stacks)",
+                "fr": null
+            },
+            "E21": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "F21": {
+                "f": null,
+                "v": 1.0,
+                "fr": null
+            },
+            "A22": {
+                "f": null,
+                "v": "Stasis Resistance - (Refer to Cell F22)",
+                "fr": null
+            },
+            "B22": {
+                "f": "((-2.5*F22^2)+17.5*F22)%",
+                "v": 0.15,
+                "fr": "((-2.5*F22^2)+17.5*F22)%"
+            },
+            "C22": {
+                "f": "if(E22=\"Y\",1-B22,1)",
+                "v": 1,
+                "fr": "if(E22=\"Y\",1-B22,1)"
+            },
+            "D22": {
+                "f": null,
+                "v": "All incoming stasis damage (3 max stacks)",
+                "fr": null
+            },
+            "E22": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "F22": {
+                "f": null,
+                "v": 1.0,
+                "fr": null
+            },
+            "A23": {
+                "f": null,
+                "v": "Strand Resistance - (Refer to Cell F23)",
+                "fr": null
+            },
+            "B23": {
+                "f": "((-2.5*F23^2)+17.5*F23)%",
+                "v": 0.15,
+                "fr": "((-2.5*F23^2)+17.5*F23)%"
+            },
+            "C23": {
+                "f": "if(E23=\"Y\",1-B23,1)",
+                "v": 1,
+                "fr": "if(E23=\"Y\",1-B23,1)"
+            },
+            "D23": {
+                "f": null,
+                "v": "All incoming strand damage (3 max stacks)",
+                "fr": null
+            },
+            "E23": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "F23": {
+                "f": null,
+                "v": 1.0,
+                "fr": null
+            },
+            "A24": {
+                "f": null,
+                "v": "Energy Diffusion Substrate",
+                "fr": null
+            },
+            "B24": {
+                "f": null,
+                "v": 0.05,
+                "fr": null
+            },
+            "C24": {
+                "f": "if(E24=\"Y\",1-B24,1)",
+                "v": 1,
+                "fr": "if(E24=\"Y\",1-B24,1)"
+            },
+            "D24": {
+                "f": null,
+                "v": "Damage resist against all combatants",
+                "fr": null
+            },
+            "E24": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A25": {
+                "f": null,
+                "v": "Iron Lord's Vigor",
+                "fr": null
+            },
+            "B25": {
+                "f": null,
+                "v": 0.25,
+                "fr": null
+            },
+            "C25": {
+                "f": "if(E25=\"Y\",1-B25,1)",
+                "v": 1,
+                "fr": "if(E25=\"Y\",1-B25,1)"
+            },
+            "D25": {
+                "f": null,
+                "v": "While wielding a sword",
+                "fr": null
+            },
+            "E25": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A26": {
+                "f": null,
+                "v": "Passive Aggressive Guard",
+                "fr": null
+            },
+            "B26": {
+                "f": null,
+                "v": 0.5,
+                "fr": null
+            },
+            "C26": {
+                "f": "if(E26=\"Y\",1-B26,1)",
+                "v": 1,
+                "fr": "if(E26=\"Y\",1-B26,1)"
+            },
+            "D26": {
+                "f": null,
+                "v": "While wielding a glaive",
+                "fr": null
+            },
+            "E26": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A27": {
+                "f": null,
+                "v": "Resist",
+                "fr": null
+            },
+            "B27": {
+                "f": "(-(0.833333*(F27^3))+(5*(F27^2))+(5.83333*(F27))+0)%",
+                "v": 0.09999997,
+                "fr": "(-(0.833333*(F27^3))+(5*(F27^2))+(5.83333*(F27))+0)%"
+            },
+            "C27": {
+                "f": "if(E27=\"Y\",1-B27,1)",
+                "v": 1,
+                "fr": "if(E27=\"Y\",1-B27,1)"
+            },
+            "E27": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "F27": {
+                "f": null,
+                "v": 1.0,
+                "fr": null
+            },
+            "A28": {
+                "f": null,
+                "v": "Amplified",
+                "fr": null
+            },
+            "B28": {
+                "f": null,
+                "v": 0.15,
+                "fr": null
+            },
+            "C28": {
+                "f": "if(E28=\"Y\",1-B28,1)",
+                "v": 1,
+                "fr": "if(E28=\"Y\",1-B28,1)"
+            },
+            "D28": {
+                "f": null,
+                "v": "Enemies become less accurate",
+                "fr": null
+            },
+            "E28": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A29": {
+                "f": null,
+                "v": "Flow State",
+                "fr": null
+            },
+            "B29": {
+                "f": null,
+                "v": 0.66,
+                "fr": null
+            },
+            "C29": {
+                "f": "if(E29=\"Y\",1-B29,1)",
+                "v": 1,
+                "fr": "if(E29=\"Y\",1-B29,1)"
+            },
+            "D29": {
+                "f": null,
+                "v": "Only during dodge animation",
+                "fr": null
+            },
+            "E29": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A30": {
+                "f": null,
+                "v": "Juggernaut Shield - Enemy Damage Resist",
+                "fr": null
+            },
+            "B30": {
+                "f": null,
+                "v": 0.1,
+                "fr": null
+            },
+            "C30": {
+                "f": "if(E30=\"Y\",1-B30,1)",
+                "v": 1,
+                "fr": "if(E30=\"Y\",1-B30,1)"
+            },
+            "D30": {
+                "f": null,
+                "v": "While juggernaut shield is active",
+                "fr": null
+            },
+            "E30": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A31": {
+                "f": null,
+                "v": "Juggernaut Shield - Splash Damage Resist",
+                "fr": null
+            },
+            "B31": {
+                "f": null,
+                "v": 0.6,
+                "fr": null
+            },
+            "C31": {
+                "f": "if(E31=\"Y\",1-B31,1)",
+                "v": 1,
+                "fr": "if(E31=\"Y\",1-B31,1)"
+            },
+            "D31": {
+                "f": null,
+                "v": "While juggernaut shield is active",
+                "fr": null
+            },
+            "E31": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A32": {
+                "f": null,
+                "v": "Spark of Resistence",
+                "fr": null
+            },
+            "B32": {
+                "f": "IF(E27=\"N\",IF(OR(E45=\"Y\",E50=\"Y\"),15%,25%),IF(E27=\"Y\",IF(OR(E45=\"N\",E50=\"N\"),(25-((1.45833*F27^4)-(12.08333*F27^3)+(28.54167*F27^2)-(7.91667*F27)))%,(15-((0.625*F27^4)-(5*F27^3)+(10.625*F27^2)+(1.25*F27)))%)))",
+                "v": 0.25,
+                "fr": "IF(E27=\"N\",IF(OR(E45=\"Y\",E50=\"Y\"),15%,25%),IF(E27=\"Y\",IF(OR(E45=\"N\",E50=\"N\"),(25-((1.45833*F27^4)-(12.08333*F27^3)+(28.54167*F27^2)-(7.91667*F27)))%,(15-((0.625*F27^4)-(5*F27^3)+(10.625*F27^2)+(1.25*F27)))%)))"
+            },
+            "C32": {
+                "f": "if(E32=\"Y\",1-B32,1)",
+                "v": 1,
+                "fr": "if(E32=\"Y\",1-B32,1)"
+            },
+            "D32": {
+                "f": null,
+                "v": "When near 3 enemies (2s linger)",
+                "fr": null
+            },
+            "E32": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A33": {
+                "f": null,
+                "v": "Speed Booster",
+                "fr": null
+            },
+            "B33": {
+                "f": null,
+                "v": 0.15,
+                "fr": null
+            },
+            "C33": {
+                "f": "if(E33=\"Y\",1-B33,1)",
+                "v": 1,
+                "fr": "if(E33=\"Y\",1-B33,1)"
+            },
+            "D33": {
+                "f": null,
+                "v": "While springing (2s linger)",
+                "fr": null
+            },
+            "E33": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A34": {
+                "f": null,
+                "v": "Tempest Strike",
+                "fr": null
+            },
+            "B34": {
+                "f": null,
+                "v": 0.75,
+                "fr": null
+            },
+            "C34": {
+                "f": "if(E34=\"Y\",1-B34,1)",
+                "v": 1,
+                "fr": "if(E34=\"Y\",1-B34,1)"
+            },
+            "D34": {
+                "f": null,
+                "v": "Lingers for 4s after usage",
+                "fr": null
+            },
+            "E34": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A35": {
+                "f": null,
+                "v": "Thunderclap",
+                "fr": null
+            },
+            "B35": {
+                "f": null,
+                "v": 0.8,
+                "fr": null
+            },
+            "C35": {
+                "f": "if(E35=\"Y\",1-B35,1)",
+                "v": 1,
+                "fr": "if(E35=\"Y\",1-B35,1)"
+            },
+            "D35": {
+                "f": null,
+                "v": "Only during charge time animation",
+                "fr": null
+            },
+            "E35": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A36": {
+                "f": null,
+                "v": "Consecration",
+                "fr": null
+            },
+            "B36": {
+                "f": null,
+                "v": 0.25,
+                "fr": null
+            },
+            "C36": {
+                "f": "if(E36=\"Y\",1-B36,1)",
+                "v": 1,
+                "fr": "if(E36=\"Y\",1-B36,1)"
+            },
+            "D36": {
+                "f": null,
+                "v": "Only during animation",
+                "fr": null
+            },
+            "E36": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A37": {
+                "f": null,
+                "v": "Golden Gun",
+                "fr": null
+            },
+            "B37": {
+                "f": null,
+                "v": 0.6,
+                "fr": null
+            },
+            "C37": {
+                "f": "if(E37=\"Y\",1-B37,1)",
+                "v": 1,
+                "fr": "if(E37=\"Y\",1-B37,1)"
+            },
+            "D37": {
+                "f": null,
+                "v": "Base golden gun super DR",
+                "fr": null
+            },
+            "E37": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A38": {
+                "f": null,
+                "v": "Golden Gun - Knock 'Em Down",
+                "fr": null
+            },
+            "B38": {
+                "f": null,
+                "v": 0.15,
+                "fr": null
+            },
+            "C38": {
+                "f": "if(E38=\"Y\",1-B38,1)",
+                "v": 1,
+                "fr": "if(E38=\"Y\",1-B38,1)"
+            },
+            "D38": {
+                "f": null,
+                "v": "Affects Golden Gun: Deadshot only",
+                "fr": null
+            },
+            "E38": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A39": {
+                "f": null,
+                "v": "Song of Flame - (Allies)",
+                "fr": null
+            },
+            "B39": {
+                "f": null,
+                "v": 0.3,
+                "fr": null
+            },
+            "C39": {
+                "f": "if(E39=\"Y\",1-B39,1)",
+                "v": 1,
+                "fr": "if(E39=\"Y\",1-B39,1)"
+            },
+            "D39": {
+                "f": null,
+                "v": "When near a Song of Flame Warlock",
+                "fr": null
+            },
+            "E39": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A40": {
+                "f": null,
+                "v": "Well of Radiance",
+                "fr": null
+            },
+            "B40": {
+                "f": null,
+                "v": 0.2,
+                "fr": null
+            },
+            "C40": {
+                "f": "if(E40=\"Y\",1-B40,1)",
+                "v": 1,
+                "fr": "if(E40=\"Y\",1-B40,1)"
+            },
+            "D40": {
+                "f": null,
+                "v": "While inside Well",
+                "fr": null
+            },
+            "E40": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A41": {
+                "f": null,
+                "v": "Well of Radiance - (vs Bosses)",
+                "fr": null
+            },
+            "B41": {
+                "f": null,
+                "v": 0.1,
+                "fr": null
+            },
+            "C41": {
+                "f": "if(E41=\"Y\",1-B41,1)",
+                "v": 1,
+                "fr": "if(E41=\"Y\",1-B41,1)"
+            },
+            "D41": {
+                "f": null,
+                "v": "While inside Well (gainst Bosses)",
+                "fr": null
+            },
+            "E41": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A42": {
+                "f": null,
+                "v": "Armor of Light",
+                "fr": null
+            },
+            "B42": {
+                "f": null,
+                "v": 0.4,
+                "fr": null
+            },
+            "C42": {
+                "f": "if(E42=\"Y\",1-B42,1)",
+                "v": 1,
+                "fr": "if(E42=\"Y\",1-B42,1)"
+            },
+            "D42": {
+                "f": null,
+                "v": "While standing inside bubble",
+                "fr": null
+            },
+            "E42": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A43": {
+                "f": null,
+                "v": "Unbreakable",
+                "fr": null
+            },
+            "B43": {
+                "f": null,
+                "v": 0.95,
+                "fr": null
+            },
+            "C43": {
+                "f": "if(E43=\"Y\",1-B43,1)",
+                "v": 1,
+                "fr": "if(E43=\"Y\",1-B43,1)"
+            },
+            "D43": {
+                "f": null,
+                "v": "Only on blocked damage",
+                "fr": null
+            },
+            "E43": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A44": {
+                "f": null,
+                "v": "Void Overshield",
+                "fr": null
+            },
+            "B44": {
+                "f": null,
+                "v": 0.7,
+                "fr": null
+            },
+            "C44": {
+                "f": "if(E44=\"Y\",1-B44,1)",
+                "v": 1,
+                "fr": "if(E44=\"Y\",1-B44,1)"
+            },
+            "D44": {
+                "f": null,
+                "v": "DR only affects Overshield",
+                "fr": null
+            },
+            "E44": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A45": {
+                "f": null,
+                "v": "Frost Armor - (Refer to Cell F45)",
+                "fr": null
+            },
+            "B45": {
+                "f": "IFS(AND(E27=\"N\", E50=\"N\"), 7.14*F45%,AND(E27=\"Y\", E50=\"N\"), ((7.14*F45)-8*F27)%,AND(E27=\"N\", E50=\"Y\"), 4.2857*F45%,AND(E27=\"Y\", E50=\"Y\"), ((4.2857*F45)-2*F27)%)",
+                "v": 0.0714,
+                "fr": "IFS(AND(E27=\"N\", E50=\"N\"), 7.14*F45%,AND(E27=\"Y\", E50=\"N\"), ((7.14*F45)-8*F27)%,AND(E27=\"N\", E50=\"Y\"), 4.2857*F45%,AND(E27=\"Y\", E50=\"Y\"), ((4.2857*F45)-2*F27)%)"
+            },
+            "C45": {
+                "f": "if(E45=\"Y\",1-B45,1)",
+                "v": 1,
+                "fr": "if(E45=\"Y\",1-B45,1)"
+            },
+            "D45": {
+                "f": null,
+                "v": "Stasis Shard pickup; x5 base, x7 max",
+                "fr": null
+            },
+            "E45": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "F45": {
+                "f": null,
+                "v": 1.0,
+                "fr": null
+            },
+            "A46": {
+                "f": null,
+                "v": "Winter's Shroud",
+                "fr": null
+            },
+            "B46": {
+                "f": null,
+                "v": 0.5,
+                "fr": null
+            },
+            "C46": {
+                "f": "if(E46=\"Y\",1-B46,1)",
+                "v": 1,
+                "fr": "if(E46=\"Y\",1-B46,1)"
+            },
+            "D46": {
+                "f": null,
+                "v": "Lingers for 4s after dodge",
+                "fr": null
+            },
+            "E46": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A47": {
+                "f": null,
+                "v": "Flechette Storm",
+                "fr": null
+            },
+            "B47": {
+                "f": null,
+                "v": 0.25,
+                "fr": null
+            },
+            "C47": {
+                "f": "if(E47=\"Y\",1-B47,1)",
+                "v": 1,
+                "fr": "if(E47=\"Y\",1-B47,1)"
+            },
+            "D47": {
+                "f": null,
+                "v": "Only during animation",
+                "fr": null
+            },
+            "E47": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A48": {
+                "f": null,
+                "v": "Sever",
+                "fr": null
+            },
+            "B48": {
+                "f": null,
+                "v": 0.4,
+                "fr": null
+            },
+            "C48": {
+                "f": "if(E48=\"Y\",1-B48,1)",
+                "v": 1,
+                "fr": "if(E48=\"Y\",1-B48,1)"
+            },
+            "D48": {
+                "f": null,
+                "v": "Enemy damage reduction",
+                "fr": null
+            },
+            "E48": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A49": {
+                "f": null,
+                "v": "Weavewalk",
+                "fr": null
+            },
+            "B49": {
+                "f": null,
+                "v": 0.9,
+                "fr": null
+            },
+            "C49": {
+                "f": "if(E49=\"Y\",1-B49,1)",
+                "v": 1,
+                "fr": "if(E49=\"Y\",1-B49,1)"
+            },
+            "D49": {
+                "f": null,
+                "v": "Cannot interact nor perform actions while active",
+                "fr": null
+            },
+            "E49": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A50": {
+                "f": null,
+                "v": "Woven Mail",
+                "fr": null
+            },
+            "B50": {
+                "f": null,
+                "v": 0.45,
+                "fr": null
+            },
+            "C50": {
+                "f": "if(E50=\"Y\",1-B50,1)",
+                "v": 1,
+                "fr": "if(E50=\"Y\",1-B50,1)"
+            },
+            "E50": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A51": {
+                "f": null,
+                "v": "Facet of Protection",
+                "fr": null
+            },
+            "B51": {
+                "f": "IFS(AND(E27=\"N\", E52=\"N\"), 15%,AND(E27=\"Y\", E52=\"N\"), (15-((0.625*F27^4)-(5*F27^3)+(10.625*F27^2)+(1.25*F27)))%,AND(E27=\"N\", E52=\"Y\"), 25%,AND(E27=\"Y\", E52=\"Y\"), (25-((1.45833*F27^4)-(12.08333*F27^3)+(28.54167*F27^2)-(7.91667*F27)))%)",
+                "v": 0.15,
+                "fr": "IFS(AND(E27=\"N\", E52=\"N\"), 15%,AND(E27=\"Y\", E52=\"N\"), (15-((0.625*F27^4)-(5*F27^3)+(10.625*F27^2)+(1.25*F27)))%,AND(E27=\"N\", E52=\"Y\"), 25%,AND(E27=\"Y\", E52=\"Y\"), (25-((1.45833*F27^4)-(12.08333*F27^3)+(28.54167*F27^2)-(7.91667*F27)))%)"
+            },
+            "C51": {
+                "f": "if(E51=\"Y\",1-B51,1)",
+                "v": 1,
+                "fr": "if(E51=\"Y\",1-B51,1)"
+            },
+            "D51": {
+                "f": null,
+                "v": "When near 3 enemies",
+                "fr": null
+            },
+            "E51": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A52": {
+                "f": null,
+                "v": "Transcendence",
+                "fr": null
+            },
+            "B52": {
+                "f": null,
+                "v": 0.2,
+                "fr": null
+            },
+            "C52": {
+                "f": "if(E52=\"Y\",1-B52,1)",
+                "v": 1,
+                "fr": "if(E52=\"Y\",1-B52,1)"
+            },
+            "E52": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A53": {
+                "f": null,
+                "v": "Glaive Guard",
+                "fr": null
+            },
+            "B53": {
+                "f": null,
+                "v": 0.975,
+                "fr": null
+            },
+            "C53": {
+                "f": "if(E53=\"Y\",1-B53,1)",
+                "v": 1,
+                "fr": "if(E53=\"Y\",1-B53,1)"
+            },
+            "D53": {
+                "f": null,
+                "v": "Frontal Shield Only",
+                "fr": null
+            },
+            "E53": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A54": {
+                "f": null,
+                "v": "Praxic Blade Guard",
+                "fr": null
+            },
+            "B54": {
+                "f": null,
+                "v": 1.0,
+                "fr": null
+            },
+            "C54": {
+                "f": "if(E54=\"Y\",1-B54,1)",
+                "v": 1,
+                "fr": "if(E54=\"Y\",1-B54,1)"
+            },
+            "D54": {
+                "f": null,
+                "v": "DR only applied in a cone in front of player",
+                "fr": null
+            },
+            "E54": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A55": {
+                "f": null,
+                "v": "Sword Guard - (Refer to Cell F58)",
+                "fr": null
+            },
+            "B55": {
+                "f": "0.825+(0.00125*F55)",
+                "v": 0.825,
+                "fr": "0.825+(0.00125*F55)"
+            },
+            "C55": {
+                "f": "if(E55=\"Y\",1-B55,1)",
+                "v": 1,
+                "fr": "if(E55=\"Y\",1-B55,1)"
+            },
+            "D55": {
+                "f": null,
+                "v": "Frontal Shield Only",
+                "fr": null
+            },
+            "E55": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "F55": {
+                "f": null,
+                "v": 0.0,
+                "fr": null
+            },
+            "A56": {
+                "f": null,
+                "v": "Land Tank - (Refer to Cell F56)",
+                "fr": null
+            },
+            "B56": {
+                "f": "5*F56%",
+                "v": 0.05,
+                "fr": "5*F56%"
+            },
+            "C56": {
+                "f": "if(E56=\"Y\",1-B56,1)",
+                "v": 1,
+                "fr": "if(E56=\"Y\",1-B56,1)"
+            },
+            "D56": {
+                "f": null,
+                "v": "10 bonus health stat per stack (5s linger)",
+                "fr": null
+            },
+            "E56": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "F56": {
+                "f": null,
+                "v": 1.0,
+                "fr": null
+            },
+            "A57": {
+                "f": null,
+                "v": "Vanguard's Vindication - (Refer to Cell F57)",
+                "fr": null
+            },
+            "B57": {
+                "f": "2*F57%",
+                "v": 0.02,
+                "fr": "2*F57%"
+            },
+            "C57": {
+                "f": "if(E57=\"Y\",1-B57,1)",
+                "v": 1,
+                "fr": "if(E57=\"Y\",1-B57,1)"
+            },
+            "D57": {
+                "f": null,
+                "v": "Killing after casting class ability (10s/12.5s linger)",
+                "fr": null
+            },
+            "E57": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "F57": {
+                "f": null,
+                "v": 1.0,
+                "fr": null
+            },
+            "A58": {
+                "f": null,
+                "v": "Arc Conductor",
+                "fr": null
+            },
+            "B58": {
+                "f": null,
+                "v": 0.5,
+                "fr": null
+            },
+            "C58": {
+                "f": "if(E58=\"Y\",1-B58,1)",
+                "v": 1,
+                "fr": "if(E58=\"Y\",1-B58,1)"
+            },
+            "D58": {
+                "f": null,
+                "v": "Only reduces arc damage taken",
+                "fr": null
+            },
+            "E58": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A59": {
+                "f": null,
+                "v": "Ravenous Beast",
+                "fr": null
+            },
+            "B59": {
+                "f": null,
+                "v": 0.5,
+                "fr": null
+            },
+            "C59": {
+                "f": "if(E59=\"Y\",1-B59,1)",
+                "v": 1,
+                "fr": "if(E59=\"Y\",1-B59,1)"
+            },
+            "D59": {
+                "f": null,
+                "v": "Only reduces solar damage taken",
+                "fr": null
+            },
+            "E59": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A60": {
+                "f": null,
+                "v": "Soulfire Zeal",
+                "fr": null
+            },
+            "B60": {
+                "f": null,
+                "v": 0.2,
+                "fr": null
+            },
+            "C60": {
+                "f": "if(E60=\"Y\",1-B60,1)",
+                "v": 1,
+                "fr": "if(E60=\"Y\",1-B60,1)"
+            },
+            "D60": {
+                "f": null,
+                "v": "While being within 15m of a soulfire crystal explosion (20s linger)",
+                "fr": null
+            },
+            "E60": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A61": {
+                "f": null,
+                "v": "Transmutation Sphere",
+                "fr": null
+            },
+            "B61": {
+                "f": null,
+                "v": 0.8,
+                "fr": null
+            },
+            "C61": {
+                "f": "if(E61=\"Y\",1-B61,1)",
+                "v": 1,
+                "fr": "if(E61=\"Y\",1-B61,1)"
+            },
+            "D61": {
+                "f": null,
+                "v": "While blocking with Transmutation Sphere",
+                "fr": null
+            },
+            "E61": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A62": {
+                "f": null,
+                "v": "Wolfsbane - Unyielding Handle",
+                "fr": null
+            },
+            "B62": {
+                "f": null,
+                "v": 0.15,
+                "fr": null
+            },
+            "C62": {
+                "f": "if(E62=\"Y\",1-B62,1)",
+                "v": 1,
+                "fr": "if(E62=\"Y\",1-B62,1)"
+            },
+            "D62": {
+                "f": null,
+                "v": "After 2 light attack hits (5s linger)",
+                "fr": null
+            },
+            "E62": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A63": {
+                "f": null,
+                "v": "Wolfsbane - Rampager's Handle",
+                "fr": null
+            },
+            "B63": {
+                "f": null,
+                "v": 0.2,
+                "fr": null
+            },
+            "C63": {
+                "f": "if(E63=\"Y\",1-B63,1)",
+                "v": 1,
+                "fr": "if(E63=\"Y\",1-B63,1)"
+            },
+            "D63": {
+                "f": null,
+                "v": "After 3 light attack hits (5s linger)",
+                "fr": null
+            },
+            "E63": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A64": {
+                "f": null,
+                "v": "Wolfsbane - Tenacious Handle",
+                "fr": null
+            },
+            "B64": {
+                "f": null,
+                "v": 0.25,
+                "fr": null
+            },
+            "C64": {
+                "f": "if(E64=\"Y\",1-B64,1)",
+                "v": 1,
+                "fr": "if(E64=\"Y\",1-B64,1)"
+            },
+            "D64": {
+                "f": null,
+                "v": "After 4 light attack hits (5s linger)",
+                "fr": null
+            },
+            "E64": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A65": {
+                "f": null,
+                "v": "AION Adapter 4 Set - AoE Resist",
+                "fr": null
+            },
+            "B65": {
+                "f": null,
+                "v": 0.2,
+                "fr": null
+            },
+            "C65": {
+                "f": "if(E65=\"Y\",1-B65,1)",
+                "v": 1,
+                "fr": "if(E65=\"Y\",1-B65,1)"
+            },
+            "D65": {
+                "f": null,
+                "v": "Defeating a target with a micro-missile, rocket or gl shot (15s linger)",
+                "fr": null
+            },
+            "E65": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A66": {
+                "f": null,
+                "v": "AION Adapter 4 Set - Self Dmg",
+                "fr": null
+            },
+            "B66": {
+                "f": null,
+                "v": 0.6,
+                "fr": null
+            },
+            "C66": {
+                "f": "if(E66=\"Y\",1-B66,1)",
+                "v": 1,
+                "fr": "if(E66=\"Y\",1-B66,1)"
+            },
+            "D66": {
+                "f": null,
+                "v": "Explosive self-damage only",
+                "fr": null
+            },
+            "E66": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A67": {
+                "f": null,
+                "v": "Crota's Memory 4 Set - (Refer to Cell F67)",
+                "fr": null
+            },
+            "B67": {
+                "f": "((10*F67)+5)%",
+                "v": 0.15,
+                "fr": "((10*F67)+5)%"
+            },
+            "C67": {
+                "f": "if(E67=\"Y\",1-B67,1)",
+                "v": 1,
+                "fr": "if(E67=\"Y\",1-B67,1)"
+            },
+            "D67": {
+                "f": null,
+                "v": "While being in combat for a period of time",
+                "fr": null
+            },
+            "E67": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "F67": {
+                "f": null,
+                "v": 1.0,
+                "fr": null
+            },
+            "A68": {
+                "f": null,
+                "v": "Exodus Down 4 Set - x2",
+                "fr": null
+            },
+            "B68": {
+                "f": null,
+                "v": 0.13,
+                "fr": null
+            },
+            "C68": {
+                "f": "if(E68=\"Y\",1-B68,1)",
+                "v": 1,
+                "fr": "if(E68=\"Y\",1-B68,1)"
+            },
+            "D68": {
+                "f": null,
+                "v": "Gaining, losing or spending 1 armor charge",
+                "fr": null
+            },
+            "E68": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A69": {
+                "f": null,
+                "v": "Exodus Down 4 Set - x3",
+                "fr": null
+            },
+            "B69": {
+                "f": null,
+                "v": 0.21,
+                "fr": null
+            },
+            "C69": {
+                "f": "if(E69=\"Y\",1-B69,1)",
+                "v": 1,
+                "fr": "if(E69=\"Y\",1-B69,1)"
+            },
+            "D69": {
+                "f": null,
+                "v": "Gaining, losing or spending 2 armor charges",
+                "fr": null
+            },
+            "E69": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A70": {
+                "f": null,
+                "v": "Exodus Down 4 Set - x4",
+                "fr": null
+            },
+            "B70": {
+                "f": null,
+                "v": 0.295,
+                "fr": null
+            },
+            "C70": {
+                "f": "if(E70=\"Y\",1-B70,1)",
+                "v": 1,
+                "fr": "if(E70=\"Y\",1-B70,1)"
+            },
+            "D70": {
+                "f": null,
+                "v": "Gaining, losing or spending 3 armor charges",
+                "fr": null
+            },
+            "E70": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A71": {
+                "f": null,
+                "v": "Exodus Down 4 Set - x5",
+                "fr": null
+            },
+            "B71": {
+                "f": null,
+                "v": 0.31,
+                "fr": null
+            },
+            "C71": {
+                "f": "if(E71=\"Y\",1-B71,1)",
+                "v": 1,
+                "fr": "if(E71=\"Y\",1-B71,1)"
+            },
+            "D71": {
+                "f": null,
+                "v": "Gaining, losing or spending 4 armor charges",
+                "fr": null
+            },
+            "E71": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A72": {
+                "f": null,
+                "v": "Exodus Down 4 Set - x6",
+                "fr": null
+            },
+            "B72": {
+                "f": null,
+                "v": 0.33,
+                "fr": null
+            },
+            "C72": {
+                "f": "if(E72=\"Y\",1-B72,1)",
+                "v": 1,
+                "fr": "if(E72=\"Y\",1-B72,1)"
+            },
+            "D72": {
+                "f": null,
+                "v": "Gaining, losing or spending 5 armor charges",
+                "fr": null
+            },
+            "E72": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A73": {
+                "f": null,
+                "v": "Exodus Down 4 Set - x7",
+                "fr": null
+            },
+            "B73": {
+                "f": null,
+                "v": 0.35,
+                "fr": null
+            },
+            "C73": {
+                "f": "if(E73=\"Y\",1-B73,1)",
+                "v": 1,
+                "fr": "if(E73=\"Y\",1-B73,1)"
+            },
+            "D73": {
+                "f": null,
+                "v": "Gaining, losing or spending 6 armor charges",
+                "fr": null
+            },
+            "E73": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A74": {
+                "f": null,
+                "v": "Iron Panoply 4 Set",
+                "fr": null
+            },
+            "B74": {
+                "f": null,
+                "v": 0.15,
+                "fr": null
+            },
+            "C74": {
+                "f": "if(E74=\"Y\",1-B74,1)",
+                "v": 1,
+                "fr": "if(E74=\"Y\",1-B74,1)"
+            },
+            "D74": {
+                "f": null,
+                "v": "While shields are depleted; DR applies to enemies within 15m (7s linger)",
+                "fr": null
+            },
+            "E74": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A75": {
+                "f": null,
+                "v": "Nezarec's Nightmare 4 Set",
+                "fr": null
+            },
+            "B75": {
+                "f": null,
+                "v": 0.2,
+                "fr": null
+            },
+            "C75": {
+                "f": "if(E75=\"Y\",1-B75,1)",
+                "v": 1,
+                "fr": "if(E75=\"Y\",1-B75,1)"
+            },
+            "D75": {
+                "f": null,
+                "v": "While devour is active",
+                "fr": null
+            },
+            "E75": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A76": {
+                "f": null,
+                "v": "Smoke Jumper 2 Set - (Refer to Cell F76)",
+                "fr": null
+            },
+            "B76": {
+                "f": "((0.017778*(F76^3))-(0.1244444*(F76^2))+(0.3466667*(F76))+0)",
+                "v": 0.2400003,
+                "fr": "((0.017778*(F76^3))-(0.1244444*(F76^2))+(0.3466667*(F76))+0)"
+            },
+            "C76": {
+                "f": "if(E76=\"Y\",1-B76,1)",
+                "v": 1,
+                "fr": "if(E76=\"Y\",1-B76,1)"
+            },
+            "D76": {
+                "f": null,
+                "v": "Needs testing; Upon orb pick up (3s linger; dr scales down over time)",
+                "fr": null
+            },
+            "E76": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "F76": {
+                "f": null,
+                "v": 1.0,
+                "fr": null
+            },
+            "A77": {
+                "f": null,
+                "v": "Techeun's Regalia 4 Set - Refer to Cell F77)",
+                "fr": null
+            },
+            "B77": {
+                "f": "(((4.03218*10^(-8))*(F77^3))-(0.0000704827*(F77^2))+(0.0502213*(F77))-5.03017)%",
+                "v": 0.03750014375,
+                "fr": "(((4.03218*10^(-8))*(F77^3))-(0.0000704827*(F77^2))+(0.0502213*(F77))-5.03017)%"
+            },
+            "C77": {
+                "f": "if(E77=\"Y\",1-B77,1)",
+                "v": 1,
+                "fr": "if(E77=\"Y\",1-B77,1)"
+            },
+            "D77": {
+                "f": null,
+                "v": "Stacks obtained from dealing dmg, defeats and finishers (999 max stacks)",
+                "fr": null
+            },
+            "E77": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "F77": {
+                "f": null,
+                "v": 250.0,
+                "fr": null
+            },
+            "A78": {
+                "f": null,
+                "v": "Thunderhead 2 Set - (Refer to Cell F78)",
+                "fr": null
+            },
+            "B78": {
+                "f": "(10+(F78*2))%",
+                "v": 0.12,
+                "fr": "(10+(F78*2))%"
+            },
+            "C78": {
+                "f": "if(E78=\"Y\",1-B78,1)",
+                "v": 1,
+                "fr": "if(E78=\"Y\",1-B78,1)"
+            },
+            "D78": {
+                "f": null,
+                "v": "Reduces all incoming damage from  combatants within <5m (x3)",
+                "fr": null
+            },
+            "E78": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "F78": {
+                "f": null,
+                "v": 1.0,
+                "fr": null
+            },
+            "A79": {
+                "f": null,
+                "v": "Yearning Echo 2 Set - (Refer to Cell F79)",
+                "fr": null
+            },
+            "B79": {
+                "f": "((-0.0000666667*(F79^4))+(0.00466667*(F79^3))-(0.118333*(F79^2))+(1.68333*(F79)))%",
+                "v": 0.05999992063,
+                "fr": "((-0.0000666667*(F79^4))+(0.00466667*(F79^3))-(0.118333*(F79^2))+(1.68333*(F79)))%"
+            },
+            "C79": {
+                "f": "if(E79=\"Y\",1-B79,1)",
+                "v": 1,
+                "fr": "if(E79=\"Y\",1-B79,1)"
+            },
+            "D79": {
+                "f": null,
+                "v": "Can go to 100 stacks, but DR caps at 25 stacks; 10 stacks are lost upon reaching critical health",
+                "fr": null
+            },
+            "E79": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "F79": {
+                "f": null,
+                "v": 5.0,
+                "fr": null
+            },
+            "A80": {
+                "f": null,
+                "v": "ACD/0 Feedback Fence - x1",
+                "fr": null
+            },
+            "B80": {
+                "f": null,
+                "v": 0.233,
+                "fr": null
+            },
+            "C80": {
+                "f": "if(E80=\"Y\",1-B80,1)",
+                "v": 1,
+                "fr": "if(E80=\"Y\",1-B80,1)"
+            },
+            "D80": {
+                "f": null,
+                "v": "Melee damage only",
+                "fr": null
+            },
+            "E80": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A81": {
+                "f": null,
+                "v": "ACD/0 Feedback Fence - x2",
+                "fr": null
+            },
+            "B81": {
+                "f": null,
+                "v": 0.467,
+                "fr": null
+            },
+            "C81": {
+                "f": "if(E81=\"Y\",1-B81,1)",
+                "v": 1,
+                "fr": "if(E81=\"Y\",1-B81,1)"
+            },
+            "E81": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A82": {
+                "f": null,
+                "v": "ACD/0 Feedback Fence - x3",
+                "fr": null
+            },
+            "B82": {
+                "f": null,
+                "v": 0.7,
+                "fr": null
+            },
+            "C82": {
+                "f": "if(E82=\"Y\",1-B82,1)",
+                "v": 1,
+                "fr": "if(E82=\"Y\",1-B82,1)"
+            },
+            "E82": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A83": {
+                "f": null,
+                "v": "ACD/0 Feedback Fence - x4",
+                "fr": null
+            },
+            "B83": {
+                "f": null,
+                "v": 0.733,
+                "fr": null
+            },
+            "C83": {
+                "f": "if(E83=\"Y\",1-B83,1)",
+                "v": 1,
+                "fr": "if(E83=\"Y\",1-B83,1)"
+            },
+            "E83": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A84": {
+                "f": null,
+                "v": "ACD/0 Feedback Fence - x5",
+                "fr": null
+            },
+            "B84": {
+                "f": null,
+                "v": 0.767,
+                "fr": null
+            },
+            "C84": {
+                "f": "if(E84=\"Y\",1-B84,1)",
+                "v": 1,
+                "fr": "if(E84=\"Y\",1-B84,1)"
+            },
+            "E84": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A85": {
+                "f": null,
+                "v": "ACD/0 Feedback Fence - x6",
+                "fr": null
+            },
+            "B85": {
+                "f": null,
+                "v": 0.8,
+                "fr": null
+            },
+            "C85": {
+                "f": "if(E85=\"Y\",1-B85,1)",
+                "v": 1,
+                "fr": "if(E85=\"Y\",1-B85,1)"
+            },
+            "E85": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A86": {
+                "f": null,
+                "v": "Blastwave Striders",
+                "fr": null
+            },
+            "B86": {
+                "f": null,
+                "v": 0.75,
+                "fr": null
+            },
+            "C86": {
+                "f": "if(E86=\"Y\",1-B86,1)",
+                "v": 1,
+                "fr": "if(E86=\"Y\",1-B86,1)"
+            },
+            "D86": {
+                "f": null,
+                "v": "Explosive self-damage only",
+                "fr": null
+            },
+            "E86": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A87": {
+                "f": null,
+                "v": "Controverse Holds",
+                "fr": null
+            },
+            "B87": {
+                "f": null,
+                "v": 0.2,
+                "fr": null
+            },
+            "C87": {
+                "f": "if(E87=\"Y\",1-B87,1)",
+                "v": 1,
+                "fr": "if(E87=\"Y\",1-B87,1)"
+            },
+            "D87": {
+                "f": null,
+                "v": "While overcharging grenade",
+                "fr": null
+            },
+            "E87": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A88": {
+                "f": null,
+                "v": "Renewal Grasps - Duskfields",
+                "fr": null
+            },
+            "B88": {
+                "f": null,
+                "v": 0.5,
+                "fr": null
+            },
+            "C88": {
+                "f": "if(E88=\"Y\",1-B88,1)",
+                "v": 1,
+                "fr": "if(E88=\"Y\",1-B88,1)"
+            },
+            "D88": {
+                "f": null,
+                "v": "Enemy damage reduction",
+                "fr": null
+            },
+            "E88": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A89": {
+                "f": null,
+                "v": "St0mp-EE5",
+                "fr": null
+            },
+            "B89": {
+                "f": null,
+                "v": 0.3,
+                "fr": null
+            },
+            "C89": {
+                "f": "if(E89=\"Y\",1-B89,1)",
+                "v": 1,
+                "fr": "if(E89=\"Y\",1-B89,1)"
+            },
+            "D89": {
+                "f": null,
+                "v": "While airborne",
+                "fr": null
+            },
+            "E89": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A90": {
+                "f": null,
+                "v": "Sect of Vigor - Critical Health",
+                "fr": null
+            },
+            "B90": {
+                "f": null,
+                "v": 0.25,
+                "fr": null
+            },
+            "C90": {
+                "f": "if(E90=\"Y\",1-B90,1)",
+                "v": 1,
+                "fr": "if(E90=\"Y\",1-B90,1)"
+            },
+            "D90": {
+                "f": null,
+                "v": "Applies to allies at critical health (1s linger)",
+                "fr": null
+            },
+            "E90": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A91": {
+                "f": null,
+                "v": "Sect of Vigor - Death/Revive",
+                "fr": null
+            },
+            "B91": {
+                "f": null,
+                "v": 0.4,
+                "fr": null
+            },
+            "C91": {
+                "f": "if(E91=\"Y\",1-B91,1)",
+                "v": 1,
+                "fr": "if(E91=\"Y\",1-B91,1)"
+            },
+            "D91": {
+                "f": null,
+                "v": "Upon ally dying/being revived (15s/10s linger)",
+                "fr": null
+            },
+            "E91": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A92": {
+                "f": null,
+                "v": "Wings of Sacred Dawn",
+                "fr": null
+            },
+            "B92": {
+                "f": null,
+                "v": 0.15,
+                "fr": null
+            },
+            "C92": {
+                "f": "if(E92=\"Y\",1-B92,1)",
+                "v": 1,
+                "fr": "if(E92=\"Y\",1-B92,1)"
+            },
+            "D92": {
+                "f": null,
+                "v": "While airborne",
+                "fr": null
+            },
+            "E92": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A93": {
+                "f": null,
+                "v": "Glass Cannon",
+                "fr": null
+            },
+            "B93": {
+                "f": null,
+                "v": 0.5,
+                "fr": null
+            },
+            "C93": {
+                "f": "if(E93=\"Y\",1-B93,1)",
+                "v": 1,
+                "fr": "if(E93=\"Y\",1-B93,1)"
+            },
+            "D93": {
+                "f": null,
+                "v": "Intented effect: Take 50% more dmg; Currently reduces 50% dmg (bugged but unlikely to get patched)",
+                "fr": null
+            },
+            "E93": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A94": {
+                "f": null,
+                "v": "Grit - (Refer to Cell F94)",
+                "fr": null
+            },
+            "B94": {
+                "f": "3*F94%",
+                "v": 0.9,
+                "fr": "3*F94%"
+            },
+            "C94": {
+                "f": "if(E94=\"Y\",1-B94,1)",
+                "v": 1,
+                "fr": "if(E94=\"Y\",1-B94,1)"
+            },
+            "D94": {
+                "f": null,
+                "v": "Dying grants a stack of grit (30 max stacks)",
+                "fr": null
+            },
+            "E94": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "F94": {
+                "f": null,
+                "v": 30.0,
+                "fr": null
+            },
+            "A95": {
+                "f": null,
+                "v": "Shot Caller",
+                "fr": null
+            },
+            "B95": {
+                "f": null,
+                "v": 0.2,
+                "fr": null
+            },
+            "C95": {
+                "f": "if(E95=\"Y\",1-B95,1)",
+                "v": 1,
+                "fr": "if(E95=\"Y\",1-B95,1)"
+            },
+            "D95": {
+                "f": null,
+                "v": "3 rapid precision hits (15s linger)",
+                "fr": null
+            },
+            "E95": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A96": {
+                "f": null,
+                "v": "Stunning Emotes",
+                "fr": null
+            },
+            "B96": {
+                "f": null,
+                "v": 0.5,
+                "fr": null
+            },
+            "C96": {
+                "f": "if(E96=\"Y\",1-B96,1)",
+                "v": 1,
+                "fr": "if(E96=\"Y\",1-B96,1)"
+            },
+            "D96": {
+                "f": null,
+                "v": "Getting 57 kills",
+                "fr": null
+            },
+            "E96": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            },
+            "A97": {
+                "f": null,
+                "v": "Taking Cover",
+                "fr": null
+            },
+            "B97": {
+                "f": null,
+                "v": 1.0,
+                "fr": null
+            },
+            "C97": {
+                "f": "if(E97=\"Y\",1-B97,1)",
+                "v": 1,
+                "fr": "if(E97=\"Y\",1-B97,1)"
+            },
+            "D97": {
+                "f": null,
+                "v": "Who would've thought, not taking damage does give you 100% DR",
+                "fr": null
+            },
+            "E97": {
+                "f": null,
+                "v": "N",
+                "fr": null
+            }
+        }
+    }
 }
