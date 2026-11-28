@@ -3,8 +3,8 @@
  *
  * This file is the site's source of truth. Values and interactions were
  * transcribed from the community "Destiny 2 Damage Resist Calculator" sheet
- * and corrected against `docs/glossary.md`. Both files in `docs/` are reference
- * material only; the website never reads them.
+ * and corrected against the Destiny Data Compendium. The files in `docs/` are
+ * reference material only; the website never reads them.
  */
 
 const ICON_BASE = 'https://www.bungie.net/common/destiny2_content/icons/';
@@ -892,7 +892,7 @@ export const SOURCES = [
     name: 'Armor of Light',
     element: 'void',
     note: 'Ward of Dawn · 40% inside the bubble',
-    info: 'Armor of Light grants 40% damage resistance while you stand inside the Ward of Dawn bubble. The glossary still marks the dome itself as needing testing.',
+    info: 'Armor of Light grants 40% damage resistance while you stand inside the Ward of Dawn bubble. The dome itself is still being tested.',
     icon: icon('1caf1eccf1072969ab93bd35fde62599.png'),
     color: C.void,
     kind: 'toggle',
