@@ -1,6 +1,7 @@
 import {
   CATEGORIES,
   MOD_CAP,
+  SET_PIECES,
   SOURCES,
   SOURCE_BY_ID,
   activeSuper,
@@ -11,10 +12,12 @@ import {
   elementalMod,
   encodeShare,
   isActive,
+  isArmorSet,
   isSuperAbility,
   modRoom,
   overshieldHP,
   resistGranted,
+  setRoom,
   shieldBonusFor,
   stacksIn,
   statLabel,
@@ -269,6 +272,8 @@ const optionDisabled = (source, option) => {
   if (source.id === 'resist') return option < highestProvider(state);
   // Resistance mods share 3 slots, so options past the free slots are locked.
   if (source.cat === 'mods' && source.kind === 'stacks') return option > modRoom(state, source);
+  // Armor sets share the 5 armor pieces, so a locked set has no options.
+  if (isArmorSet(source)) return setLocked(source);
   return false;
 };
 
@@ -277,6 +282,11 @@ const modLocked = (source) => source.cat === 'mods'
   && source.kind === 'stacks'
   && !isActive(source, state)
   && modRoom(state, source) < 1;
+
+/** A set bonus that cannot be equipped because too few armor pieces are free. */
+const setLocked = (source) => isArmorSet(source)
+  && !isActive(source, state)
+  && setRoom(state, source) < source.setPieces;
 
 /* Persistence & sharing */
 
@@ -520,7 +530,7 @@ const updateCard = (source) => {
   const count = displayCount(source);
 
   ref.el.classList.toggle('is-active', active);
-  ref.el.classList.toggle('is-locked', modLocked(source));
+  ref.el.classList.toggle('is-locked', modLocked(source) || setLocked(source));
   if (ref.toggle) ref.toggle.setAttribute('aria-pressed', active ? 'true' : 'false');
 
   const grant = grantText(source, count);
@@ -560,6 +570,10 @@ const updateCard = (source) => {
     chip = `${verb} by <strong>${esc(superName())}</strong>`;
   }
   else if (source.id === 'resist') chip = resistChip();
+  else if (setLocked(source)) {
+    const used = SET_PIECES - setRoom(state, source);
+    chip = `Set bonuses use <strong>${used} of ${SET_PIECES}</strong> pieces`;
+  }
   else if (source.resistGrant) chip = providerChip(source);
   else if (blocked) chip = `Prevented by <strong>${esc(blocked.name)}</strong>`;
   else if (missing) chip = `Requires <strong>${esc(missing.name)}</strong>`;
@@ -664,6 +678,15 @@ const toast = (message) => {
   toastTimer = window.setTimeout(() => el.classList.remove('is-visible'), 2200);
 };
 
+/** Refuse a set bonus that no longer fits the remaining armor pieces. */
+const refuseSetBonus = (source) => {
+  if (!setLocked(source)) return false;
+  const room = setRoom(state, source);
+  toast(`A ${source.setPieces}-piece set bonus needs ${source.setPieces} armor pieces; only ${room} ${room === 1 ? 'is' : 'are'} free`);
+  updateAll();
+  return true;
+};
+
 const toggleSource = (source) => {
   if (source.id === 'resist' && highestProvider(state) > 0) {
     toast('Resist is being granted by an active source');
@@ -674,6 +697,8 @@ const toggleSource = (source) => {
     toast(`All ${MOD_CAP} resistance mods are equipped`);
     return;
   }
+
+  if (refuseSetBonus(source)) return;
 
   if (isActive(source, state)) {
     memory[source.id] = displayCount(source);
@@ -705,6 +730,7 @@ const toggleSource = (source) => {
 
 const setStack = (source, value) => {
   let next = value;
+  if (value > 0 && refuseSetBonus(source)) return;
   if (source.cat === 'mods' && source.kind === 'stacks') {
     const room = modRoom(state, source);
     if (next > room) {
@@ -734,6 +760,7 @@ const setNumber = (source, raw) => {
   const next = source.kind === 'stat'
     ? clamped
     : Math.min(input.max, input.min + Math.round((clamped - input.min) / input.step) * input.step);
+  if (refuseSetBonus(source)) return;
   state[stateKey(source)] = next;
   memory[source.id] = next;
   updateAll();

@@ -1364,6 +1364,8 @@ export const SOURCES = [
     id: 'queensfoil-rush',
     code: 'qr',
     cat: 'sets',
+    armorSet: 'queensfoil-rush',
+    setPieces: 2,
     name: 'Queensfoil Rush 2 pcs',
     note: '200 HP overshield after a finisher (2 s)',
     info: 'Finishers grant a 200 HP overshield for 2 seconds and inflict x10 Slow on enemies within 6 metres for 4.75 seconds.',
@@ -1376,6 +1378,8 @@ export const SOURCES = [
     id: 'aion-splash',
     code: 'as',
     cat: 'sets',
+    armorSet: 'aion-adapter',
+    setPieces: 2,
     name: 'AION Adapter 2 pcs',
     note: 'Splash damage after a missile / rocket / GL kill (16 s)',
     info: 'Force Absorption: scoring a missile, Rocket Launcher or Grenade Launcher kill grants 20% splash damage resist and 60% explosive self-damage resist for 16 seconds.',
@@ -1389,6 +1393,8 @@ export const SOURCES = [
     id: 'aion-self',
     code: 'ais',
     cat: 'sets',
+    armorSet: 'aion-adapter',
+    setPieces: 2,
     name: 'AION Adapter 2 pcs',
     note: 'Explosive self-damage after a missile / rocket / GL kill (16 s)',
     info: 'Force Absorption: reduces your own explosive self-damage by 60% for 16 seconds after a qualifying kill.',
@@ -1403,6 +1409,8 @@ export const SOURCES = [
     id: 'crotas-memory',
     code: 'cm',
     cat: 'sets',
+    armorSet: 'crotas-memory',
+    setPieces: 4,
     name: "Crota's Memory 4 pcs",
     note: 'In combat for 12 / 24 s',
     info: 'Power of the Son: staying in combat for 12 seconds grants x1 (15% damage resist against combatants), and 24 seconds grants x2 (25%).',
@@ -1416,6 +1424,8 @@ export const SOURCES = [
     id: 'exodus-down',
     code: 'exd',
     cat: 'sets',
+    armorSet: 'exodus-down',
+    setPieces: 4,
     name: 'Exodus Down 4 pcs',
     note: '1–6 Armor Charge gained, lost or spent',
     info: 'Repurposed Charge: gaining, losing or spending Armor Charge grants damage reduction for a short time, scaling with the amount: 13% / 21% / 29.5% / 31% / 33% / 35%.',
@@ -1429,6 +1439,8 @@ export const SOURCES = [
     id: 'iron-panoply',
     code: 'ip',
     cat: 'sets',
+    armorSet: 'iron-panoply',
+    setPieces: 4,
     name: 'Iron Panoply 4 pcs',
     note: 'At critical health, within 10 m (7 s)',
     info: 'Iron Conviction: when your shields break you gain 15% damage resist against combatants within 10 metres for 7 seconds. Final blows extend the effect.',
@@ -1441,6 +1453,8 @@ export const SOURCES = [
     id: 'rapid-repair',
     code: 'rr',
     cat: 'sets',
+    armorSet: 'ferropotent',
+    setPieces: 2,
     name: 'Ferropotent 2 pcs',
     note: 'Resist x1 when shields start regenerating (7 s)',
     info: 'Rapid Repair: healing shield HP grants 10% damage resist (Resist x1) and 10% flinch resist for 7 seconds. It can only trigger once per full heal. Resist sources do not stack; the calculator keeps the highest tier.',
@@ -1454,6 +1468,8 @@ export const SOURCES = [
     id: 'shoot-to-scoot',
     code: 'sht',
     cat: 'sets',
+    armorSet: 'triumphal-anthem',
+    setPieces: 4,
     name: 'Triumphal Anthem 4 pcs',
     note: 'Resist x4 while scooting (3 s)',
     info: 'Shoot to Scoot: dealing weapon damage extends your slide distance for 3 seconds. While scooting you gain 50% damage resist (Resist x4). Resist sources do not stack; the calculator keeps the highest tier.',
@@ -1466,6 +1482,8 @@ export const SOURCES = [
     id: 'so-very-thin',
     code: 'svt',
     cat: 'sets',
+    armorSet: 'coda',
+    setPieces: 4,
     name: 'CODA 4 pcs',
     note: 'Resist x3 after alternating Light/Dark kills (5 s)',
     info: 'So Very Thin: scoring a Light weapon kill within 10 seconds of a Dark or Kinetic kill (or vice versa) grants 40% damage resist (Resist x3) for 5 seconds. Resist sources do not stack; the calculator keeps the highest tier.',
@@ -1479,6 +1497,8 @@ export const SOURCES = [
     id: 'unfaltering-focus',
     code: 'uf',
     cat: 'sets',
+    armorSet: 'bushido',
+    setPieces: 4,
     name: 'Bushido 4 pcs',
     note: 'Resist x1 after bow / shotgun / sword kills (7 s)',
     info: 'Unfaltering Focus: bow, shotgun or sword final blows grant 10% damage resist (Resist x1) for 7 seconds. Further weapon damage extends it by 2 seconds, up to 10 seconds. Resist sources do not stack; the calculator keeps the highest tier.',
@@ -1492,6 +1512,8 @@ export const SOURCES = [
     id: 'nezarecs-nightmare',
     code: 'nn',
     cat: 'sets',
+    armorSet: 'nezarecs-nightmare',
+    setPieces: 4,
     name: "Nezarec's Nightmare 4 pcs",
     note: 'While Devour is active',
     info: 'Dream-Devourer: performing an Elite+ finisher grants Devour. While Devour is active you gain 20% damage resist against combatants.',
@@ -1504,6 +1526,8 @@ export const SOURCES = [
     id: 'promised',
     code: 'pro',
     cat: 'sets',
+    armorSet: 'promised',
+    setPieces: 2,
     name: 'Promised 2 pcs',
     note: 'Resist x2 after an Elite+ kill (12.5 s)',
     info: 'Stable Resonance: defeating a powerful combatant grants 7% increased weapon damage and Resist x2 (25% damage resist) for 12.5 seconds. Resist sources do not stack; the calculator keeps the highest tier.',
@@ -1517,6 +1541,8 @@ export const SOURCES = [
     id: 'great-hunt',
     code: 'gh',
     cat: 'sets',
+    armorSet: 'great-hunt',
+    setPieces: 2,
     name: 'Great Hunt 2 pcs',
     note: 'Resist x1 for 7 s after a grenade kill',
     info: 'Taken Barrier: grenade final blows grant 10% damage resist (Resist x1) for 7 seconds. Resist sources do not stack; the calculator keeps the highest tier.',
@@ -1530,6 +1556,8 @@ export const SOURCES = [
     id: 'watchtower',
     code: 'wat',
     cat: 'sets',
+    armorSet: 'wildwood',
+    setPieces: 2,
     name: 'Wildwood 2 pcs',
     note: 'Resist x2 while aiming down sights after a kill',
     info: 'Watchtower: precision final blows while aiming down sights grant 25% damage resist (Resist x2) until you stop aiming. Resist sources do not stack; the calculator keeps the highest tier.',
@@ -1543,6 +1571,8 @@ export const SOURCES = [
     id: 'cursed-fist',
     code: 'cuf',
     cat: 'sets',
+    armorSet: 'crotas-memory',
+    setPieces: 2,
     name: "Crota's Memory 2 pcs",
     note: 'Cursed Thrall damage only',
     info: 'Cursed Fist: melee final blows trigger a Cursed Thrall explosion, and you passively take 50% less damage from Cursed Thralls.',
@@ -1555,6 +1585,8 @@ export const SOURCES = [
     id: 'radiolaria-breach',
     code: 'rab',
     cat: 'sets',
+    armorSet: 'atheons-memory',
+    setPieces: 2,
     name: "Atheon's Memory 2 pcs",
     note: 'Vex Exploder damage only',
     info: 'Radiolaria Breach: picking up an Orb of Power or taking Radiolaria damage grants 50% damage resist against Vex Exploder combatants. Losing your shields consumes the buff to heal you and release a radiolaria burst.',
@@ -1567,6 +1599,8 @@ export const SOURCES = [
     id: 'smoke-jumper',
     code: 'sj',
     cat: 'sets',
+    armorSet: 'smoke-jumper',
+    setPieces: 2,
     name: 'Smoke Jumper 2 pcs',
     note: 'Orb pickup (3 s, rapidly decaying)',
     info: 'Ride Together, Die Together: picking up an Orb of Power grants 40% damage resist. Damage resist rapidly scales down over time for 3 seconds, being most effective within the first 1.5 seconds.',
@@ -1579,6 +1613,8 @@ export const SOURCES = [
     id: 'swordmaster',
     code: 'swo',
     cat: 'sets',
+    armorSet: 'swordmaster',
+    setPieces: 4,
     name: 'Swordmaster 4 pcs',
     note: 'Resist x4 after blocking (3 s)',
     info: 'Stesso Tempo: blocking damage with a glaive or sword grants Resist x4 (50% damage resist) for 3 seconds once you drop your guard. Resist sources do not stack; the calculator keeps the highest tier.',
@@ -1591,6 +1627,8 @@ export const SOURCES = [
     id: 'techeuns-regalia',
     code: 'tr',
     cat: 'sets',
+    armorSet: 'techeuns-regalia',
+    setPieces: 4,
     name: "Techeun's Regalia 4 pcs",
     note: 'Stacks from damage, defeats and finishers',
     info: 'Truth to Power: damage, defeats and finishers build stacks that grant damage resist, up to 15% at 999 stacks. 250 = 3.75%, 500 = 7.5%, 750 = 10%.',
@@ -1604,6 +1642,8 @@ export const SOURCES = [
     id: 'thunderhead',
     code: 'thd',
     cat: 'sets',
+    armorSet: 'thunderhead',
+    setPieces: 2,
     name: 'Thunderhead 2 pcs',
     note: 'Close range (<5 m)',
     info: 'License to Thrill: using a grenade or triggering a missile origin trait grants a stack for 15 seconds, up to 10 stacks. Stacks do not scale linearly: it grants 11.3% damage resist against enemies within 5 metres at x1, then 16.7% / 19.8% / 22.8% / 24.7% / 26% / 27.4% / 28.7% / 29.7% / 30% at x2–x10.',
@@ -1617,6 +1657,8 @@ export const SOURCES = [
     id: 'yearning-echo',
     code: 'ye',
     cat: 'sets',
+    armorSet: 'yearning-echo',
+    setPieces: 2,
     name: 'Yearning Echo 2 pcs',
     note: 'Stacks from pickups',
     info: 'Untold Greed: picking up ammo, Orbs, Elemental pickups or destroying a Tangle grants a stack, up to 100. Damage resist caps at 25 stacks: x5 = 6%, x10 = 9%, x15 = 11%, x20 = 13%, x25 = 15%. Reaching critical health removes 5 stacks.',
@@ -2057,6 +2099,39 @@ export const activeSuper = (state) => SOURCES.find(
 /** True while a Super Ability itself is active. */
 export const superActive = (state) => activeSuper(state) !== null;
 
+/**
+ * Armor sets share the five armor pieces the way resistance mods share the
+ * three chest slots: a 4-piece bonus leaves one spare piece, while two
+ * different 2-piece bonuses fill four. Rows of the same set describe one set of
+ * armor, so a set always costs its highest active tier rather than the sum.
+ */
+export const SET_PIECES = 5;
+
+export const isArmorSet = (source) => source.cat === 'sets' && Boolean(source.armorSet);
+
+/** Pieces each armor set currently holds, keyed by set. */
+const piecesBySet = (state) => {
+  const held = new Map();
+  for (const source of SOURCES) {
+    if (!isArmorSet(source) || !isActive(source, state)) continue;
+    held.set(source.armorSet, Math.max(held.get(source.armorSet) ?? 0, source.setPieces));
+  }
+  return held;
+};
+
+const totalPieces = (held) => [...held.values()].reduce((total, pieces) => total + pieces, 0);
+
+/** Armor pieces committed to set bonuses. */
+export const setPiecesEquipped = (state) => totalPieces(piecesBySet(state));
+
+const roomIn = (held, source) => {
+  const own = held.get(source.armorSet) ?? 0;
+  return Math.max(0, SET_PIECES - (totalPieces(held) - own));
+};
+
+/** Pieces this set bonus may use, keeping the pieces its own set already holds. */
+export const setRoom = (state, source) => (isArmorSet(source) ? roomIn(piecesBySet(state), source) : 0);
+
 /** Resist stacks a single source grants while active. */
 export const resistGranted = (source, state) => {
   if (!source.resistGrant || !isActive(source, state)) return 0;
@@ -2143,6 +2218,19 @@ export const sanitizeState = (raw) => {
     const allowed = Math.min(stacksIn(state, key), room);
     state[key] = allowed;
     room -= allowed;
+  }
+
+  // Five armor pieces fit one 4-piece bonus or two different 2-piece bonuses, so
+  // drop whatever an older link crammed in, keeping the larger bonus.
+  const held = new Map();
+  const setSources = SOURCES.filter(isArmorSet).sort((a, b) => b.setPieces - a.setPieces);
+  for (const source of setSources) {
+    if (!isActive(source, state)) continue;
+    if (roomIn(held, source) < source.setPieces) {
+      state[stateKey(source)] = source.kind === 'stacks' ? 0 : false;
+      continue;
+    }
+    held.set(source.armorSet, Math.max(held.get(source.armorSet) ?? 0, source.setPieces));
   }
 
   return state;

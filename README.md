@@ -40,6 +40,11 @@ Open the URL that `serve` prints. Any static file server works.
   element still stack, and Concussive, Melee and Sniper mods multiply with the
   elemental one. A chest holds **3 resistance mods**, so the calculator locks
   the remaining mods once 3 stacks are equipped.
+- **Armor sets:** the **5 armor pieces** a build wears are shared the same way,
+  so a build fits **one 4-piece set** (leaving a single spare piece) or **two
+  different 2-piece sets**, never a third set. Rows of the same set describe one
+  set of armor, so a 4-piece bonus still pairs with that set's 2-piece bonus and
+  costs 4 pieces, not 6. The calculator locks the set cards that no longer fit.
 - **Supers:** Guardians in a Super already take 20 % of incoming PvE damage
   (40 % for Golden Gun), and that scalar stacks on top of the PvP Super
   resistance: `PvE DR = 1 − (1 − PvP DR) × 0.2` (0.4 for Golden Gun). Each card
