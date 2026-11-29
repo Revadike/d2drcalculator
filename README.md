@@ -12,7 +12,7 @@ A lightweight Destiny 2 PvE damage resistance calculator with accurate stacking 
 - **Total damage resistance:** View damage reduction, damage multiplier and effective health, including shields and overshields.
 - **Customization:** Adjust resistance, health, bonuses and stack counts within set limits.
 - **Stacking:** Apply correct stacking rules to overlapping resistance sources.
-- **Navigation:** Find sources using search, category filters, icons and descriptions.
+- **Navigation:** Find sources using search and filters for category, class and subclass.
 - **Accessibility:** Choose distinct source colours, dark or light themes, keyboard-friendly controls and a responsive layout.
 - **Save and share builds:** Keep builds saved automatically and share them through links.
 

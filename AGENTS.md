@@ -44,6 +44,9 @@ node -e "import('./assets/sources.js').then(m=>{const s=m.defaults();s['woven-ma
 
 # Source well-formedness: "ok 142" (id, code, colour, icon|glyph, category, valid stacks)
 node -e "import('./assets/sources.js').then(m=>{const bad=m.SOURCES.filter(s=>!(s.id&&s.code&&s.color?.startsWith('#')&&(s.icon||s.glyph)&&m.CATEGORIES.some(c=>c.id===s.cat)&&(s.kind!=='stacks'||s.stacks.input||s.stacks.options?.includes(s.stacks.initial))));console.log(bad.length?'BAD '+bad.map(s=>s.id):'ok '+m.SOURCES.length)})"
+
+# Class/subclass facet tags: "ok 142" (omitted tags mean any)
+node -e "import('./assets/sources.js').then(m=>{const bad=[]; for(const s of m.SOURCES){const c=m.CATEGORIES.find(c=>c.id===s.cat); if(!c.facets) continue; for(const k of s.classes??[]) if(!m.CLASSES.some(x=>x.id===k)) bad.push(s.id+':'+k); for(const e of m.subclassesFor(s)??[]) if(!m.SUBCLASSES.some(x=>x.id===e)) bad.push(s.id+':'+e);} console.log(bad.length?'BAD '+bad.join(', '):'ok '+m.SOURCES.length)})"
 ```
 
 `assets/app.js` only runs in a browser: verify UI changes against `npx serve`. The checks
@@ -52,9 +55,13 @@ that catch real regressions: equip 3 chest mods and confirm the fourth refuses w
 Resistance and confirm the `Removed by` / `Disabled by` chips; enable one 2-piece set bonus
 and confirm 4-piece sets show `Set bonuses use 2 of 5 pieces`; try search and the Active
 chip (groups auto-expand, and a source switched off stays listed until the chip is clicked
-again); load a share link and confirm it opens on the Active chip; open a Details dialog;
-toggle the theme and reload to confirm the build and theme survive. A clean load logs
-nothing to the console. Do this in both themes and at a narrow viewport.
+again); set Titan in Supers and confirm the Subclass & Abilities and Exotic Armor rows
+follow, the X clears all three, and Active hides the rows; pick Prismatic and confirm the
+overlapping abilities/supers remain and the Prismatic tooltip explains the overlap; pick
+Hunter + Solar and confirm the Subclass group stays visible with its empty message; load a
+share link and confirm it opens on the Active chip; open a Details dialog; toggle the theme
+and reload to confirm the build and theme survive. A clean load logs nothing to the console.
+Do this in both themes and at a narrow viewport.
 
 Deployment: GitHub Pages publishes `master` verbatim from the repository root (legacy
 build, `.nojekyll`). There is no CI, so a push is a release.
@@ -96,6 +103,12 @@ Each `SOURCES` entry is a plain object:
 - `name`, `note` (card subtitle), `info` (dialog body, PvE-only), `detail` (extra nuance).
 - `icon` (Bungie CDN URL via `icon()`) or `glyph` (must exist in `GLYPHS` in `app.js`;
   falls back to the shield glyph), `color` from palette `C`, optional `element`.
+- `classes` / `subclasses`: added by the `AVAILABILITY` table after `SOURCE_BY_ID`, not
+  written inline. Omitted `classes` means every class; omitted `subclasses` means the
+  source's native `element` (or every subclass when it has none); explicit `null` means
+  any. `CATEGORIES[].facets` decides which groups expose the filter rows
+  (`['class']` for Exotic Armor, `['class', 'element']` for Subclass & Abilities and
+  Supers). `CLASSES`, `SUBCLASSES` and `SUBCLASS_NAMES` live next to `CATEGORIES`.
 - `kind` — `toggle`, `stacks` or `stat`:
   - `stacks: { options | input, initial, unit?, labels?, zeroActive? }`
   - `stat: { initial, options?, labels?, bonus?, input }`
@@ -113,7 +126,11 @@ Each `SOURCES` entry is a plain object:
 
 Adding a source means: pick a unique `id` and `code`, place it under the matching
 `/* Section */` comment, add `color`/`icon`, and give it `dr`, `overshield` or
-`resistGrant`. Counts in the UI are computed; nothing else needs updating.
+`resistGrant`. If it lands in one of the three facet groups, add it to `AVAILABILITY`
+when it is class- or subclass-specific; otherwise it is neutral. List every Prismatic
+overlap explicitly (Thunderclap, Consecration, Unbreakable, Winter's Shroud, Healing Rift,
+Amplified, Speed Booster, Void Overshield, Frost Armor, Woven Mail and the five Prismatic
+Supers per class). Counts in the UI are computed; nothing else needs updating.
 
 Well-formedness (the checks the removed test suite enforced, also covered by the command
 above): unique `id`, unique `code`, `cat` in `CATEGORIES`, `color` starting with `#`, an
@@ -196,9 +213,22 @@ footer or hint copy, and the maths in `sources.js` together.
   those strings, because nothing else surfaces the interaction.
 - Theme toggling swaps `favicon.svg`/`favicon-light.svg`, updates the `theme-color` meta,
   and persists to `d2dr:theme:v1`; the first visit follows `prefers-color-scheme`.
-- The Active chip and the per-group `active/total` counters ignore `stat` cards (always
+- The Active chip and the per-group `active/visible` counters ignore `stat` cards (always
   applied, never "active"), while the Active counter still counts every toggled row, so a
   `sync` pair counts twice.
+- Class/subclass filters live inside the Subclass & Abilities, Exotic Armor and Supers
+  groups, not in the toolbar. The rows are icon-only (class crests and subclass icons) with
+  `title`/`aria-label` tooltips and a round X clear button; the class and subclass selection
+  is shared across all three rows. Single-select; click a selected icon to clear it. They
+  are view state only: not persisted and not encoded in `?s=`.
+- The Active chip hides and ignores those rows. Outside Active, an active source that does
+  not match the facets stays visible so the EHP total never hides a contributor; the group
+  counter then reads `active/visible`, and the category chips count what their group would
+  show. A group filtered to zero (Hunter + Solar in Subclass & Abilities) stays visible with
+  its filter row and an empty message so it can be cleared.
+- Prismatic overlap is data, never inferred from `element`. Team auras (Well of Radiance,
+  Song of Flame allies, Armor of Light) are neutral and remain visible under every
+  class/subclass filter; The Stag and Precious Scars stay tagged by their wearer class.
 - The Active filter is sticky: a card switched off while it is engaged stays listed
   (dimmed, counting as inactive) until the Active chip is clicked again, another chip is
   picked, or the page reloads. That lets a shared build be edited in place. A URL that
@@ -230,3 +260,6 @@ footer or hint copy, and the maths in `sources.js` together.
 - Sources in the Supers category without `super: false` count as being in a Super and
   suppress Woven Mail and the surround fragments; effects granted by a Super (Well of
   Radiance, Armor of Light, Song of Flame ally buff) must keep `super: false`.
+- Prismatic is not "everything": only sources tagged with `prismatic` in `AVAILABILITY` are
+  available there. Do not infer overlap from `element`, and do not add class/subclass
+  filters to a category without `facets`.

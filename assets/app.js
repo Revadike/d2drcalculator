@@ -1,9 +1,12 @@
 import {
   CATEGORIES,
+  CLASSES,
   MOD_CAP,
   SET_PIECES,
   SOURCES,
   SOURCE_BY_ID,
+  SUBCLASSES,
+  SUBCLASS_NAMES,
   activeSuper,
   compute,
   decodeShare,
@@ -14,6 +17,8 @@ import {
   isActive,
   isArmorSet,
   isSuperAbility,
+  matchesClass,
+  matchesSubclass,
   modRoom,
   overshieldHP,
   resistGranted,
@@ -29,14 +34,7 @@ import {
 const STORAGE_KEY = 'd2dr:state:v2';
 const THEME_KEY = 'd2dr:theme:v1';
 
-const ELEMENT_NAMES = {
-  arc: 'Arc',
-  solar: 'Solar',
-  void: 'Void',
-  stasis: 'Stasis',
-  strand: 'Strand',
-  prismatic: 'Prismatic',
-};
+const ELEMENT_NAMES = Object.fromEntries(SUBCLASSES.map((subclass) => [subclass.id, subclass.name]));
 
 const CAT_BY_ID = Object.fromEntries(CATEGORIES.map((category) => [category.id, category]));
 
@@ -71,6 +69,7 @@ const GLYPHS = {
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/>',
   moon: '<path d="M20 14.4A8.4 8.4 0 0 1 9.6 4a8.4 8.4 0 1 0 10.4 10.4Z"/>',
   chevron: '<path d="m6 9 6 6 6-6"/>',
+  close: '<path d="m6.5 6.5 11 11"/><path d="m17.5 6.5-11 11"/>',
   spark: '<path d="M12 3.2 13.7 9l5.8 1.7-5.8 1.7L12 18.2 10.3 12.4 4.5 10.7 10.3 9z"/>',
 };
 
@@ -164,7 +163,7 @@ let groupRefs = {};
 let urlTimer = null;
 let toastTimer = null;
 
-const filter = { q: '', cat: sharedFromUrl ? 'active' : 'all' };
+const filter = { q: '', cat: sharedFromUrl ? 'active' : 'all', classId: null, elementId: null };
 const haystacks = {};
 
 /* Sources switched off while the Active filter is engaged; they stay listed until it is reset. */
@@ -376,6 +375,40 @@ const cardHTML = (source) => {
   </article>`;
 };
 
+const classFacetHTML = (category, entry) => `<button class="facet facet--class" type="button"
+    data-class="${entry.id}" aria-pressed="false" aria-controls="group-${category.id}"
+    title="${esc(entry.name)}" aria-label="${esc(entry.name)}">
+    <img src="${esc(entry.icon)}" alt="" aria-hidden="true">
+  </button>`;
+
+const elementFacetHTML = (category, entry) => `<button class="facet facet--element" type="button"
+    data-element="${entry.id}" aria-pressed="false" aria-controls="group-${category.id}"
+    style="${colorVars(entry.color)}" title="${esc(entry.name)}" aria-label="${esc(entry.name)}">
+    <img src="${esc(entry.icon)}" alt="" aria-hidden="true"${entry.id === 'prismatic' ? ' data-role="prismatic-icon"' : ''}>
+  </button>`;
+
+const facetsHTML = (category) => {
+  const facets = category.facets ?? [];
+  if (!facets.length) return '';
+  const classGroup = facets.includes('class') ? `
+      <div class="facets" role="group" aria-label="Class">
+        ${CLASSES.map((entry) => classFacetHTML(category, entry)).join('')}
+      </div>` : '';
+  const elementGroup = facets.includes('element') ? `
+      <div class="facets" role="group" aria-label="Subclass">
+        ${SUBCLASSES.map((entry) => elementFacetHTML(category, entry)).join('')}
+      </div>` : '';
+  return `<div class="group__filters" data-role="filters" data-cat="${category.id}" role="group" aria-label="Filter ${esc(category.name)}">
+      ${classGroup}
+      ${classGroup && elementGroup ? '<span class="group__filters-divider" aria-hidden="true"></span>' : ''}
+      ${elementGroup}
+      <span class="group__filters-divider" data-role="clear-divider" aria-hidden="true" hidden></span>
+      <button class="group__filters-clear" type="button" data-role="clear-filters"
+        aria-controls="group-${category.id}" aria-label="Clear class and subclass filters"
+        title="Clear filters" hidden>${svg('close')}</button>
+    </div>`;
+};
+
 const groupHTML = (category) => {
   const list = SOURCES.filter((source) => source.cat === category.id);
   return `<section class="group" data-cat="${category.id}" style="${colorVars(category.color)}">
@@ -390,7 +423,9 @@ const groupHTML = (category) => {
         <span class="group__chevron">${svg('chevron')}</span>
       </span>
     </button>
+    ${facetsHTML(category)}
     <div class="cards" id="group-${category.id}">${list.map(cardHTML).join('')}</div>
+    <p class="group__empty" data-role="group-empty" hidden></p>
   </section>`;
 };
 
@@ -398,7 +433,7 @@ const chipHTML = (category) => {
   const count = SOURCES.filter((source) => source.cat === category.id).length;
   return `<button class="chip-filter" type="button" data-cat="${category.id}" aria-pressed="false" style="${colorVars(category.color)}">
     <span class="dot" aria-hidden="true"></span>${esc(category.name)}
-    <span class="count">${count}</span>
+    <span class="count" data-role="chip-count" data-cat="${category.id}">${count}</span>
   </button>`;
 };
 
@@ -435,6 +470,12 @@ const cacheRefs = () => {
       el,
       head: el.querySelector('.group__head'),
       count: el.querySelector('[data-role="catcount"]'),
+      filters: el.querySelector('[data-role="filters"]'),
+      filterClear: el.querySelector('[data-role="clear-filters"]'),
+      filterClearDivider: el.querySelector('[data-role="clear-divider"]'),
+      filterEmpty: el.querySelector('[data-role="group-empty"]'),
+      classButtons: [...el.querySelectorAll('.group__filters .facet[data-class]')],
+      elementButtons: [...el.querySelectorAll('.group__filters .facet[data-element]')],
     };
   });
 };
@@ -447,7 +488,7 @@ const build = () => {
   document.getElementById('chips').innerHTML =
     `<button class="chip-filter" type="button" data-cat="all" aria-pressed="true" style="--cat-dark:var(--accent);--cat-light:var(--accent)">
       <span class="dot" aria-hidden="true"></span>All
-      <span class="count">${SOURCES.length}</span>
+      <span class="count" data-role="all-count">${SOURCES.length}</span>
     </button>
     <button class="chip-filter" type="button" data-cat="active" aria-pressed="false" style="--cat-dark:var(--accent);--cat-light:var(--accent)">
       <span class="dot" aria-hidden="true"></span>Active
@@ -604,12 +645,29 @@ const removedBySuper = (source) =>
   && isActive(source, state)
   && superActive(state);
 
+/** Whether a source passes the class/subclass facets of its own group. Active
+ *  sources stay visible so the EHP total never hides a contributor, and the
+ *  Active view ignores the facets entirely. */
+const matchesGroupFacets = (source) => {
+  if (filter.cat === 'active') return true;
+  const facets = CAT_BY_ID[source.cat]?.facets ?? [];
+  if (!facets.length) return true;
+  if (cardActive(source)) return true;
+  if (facets.includes('class') && filter.classId && !matchesClass(source, filter.classId)) return false;
+  if (facets.includes('element') && filter.elementId && !matchesSubclass(source, filter.elementId)) return false;
+  return true;
+};
+
 const updateGroup = (category) => {
   const group = groupRefs[category.id];
   if (!group) return;
   const list = SOURCES.filter((source) => source.cat === category.id);
-  const active = list.filter(cardActive).length;
-  group.count.textContent = `${active}/${list.length}`;
+  const visible = list.filter(matchesGroupFacets);
+  const active = visible.filter(cardActive).length;
+  group.count.textContent = `${active}/${visible.length}`;
+  group.count.title = visible.length === list.length
+    ? `${active} of ${list.length} active`
+    : `${active} of ${visible.length} shown by this filter (${list.length} in the group)`;
   group.el.classList.toggle('has-active', active > 0);
 };
 
@@ -630,7 +688,6 @@ const updateAll = () => {
   const result = compute(state);
   renderResults(result);
   SOURCES.forEach(updateCard);
-  CATEGORIES.forEach(updateGroup);
   document.getElementById('activeChipCount').textContent = String(result.activeCount);
   trackActivePins();
   applyFilter();
@@ -660,6 +717,91 @@ const paintChips = () => {
   });
 };
 
+/** Sync every group's class/subclass row with the shared filter state. */
+const paintFacets = () => {
+  const show = filter.cat !== 'active';
+  CATEGORIES.forEach((category) => {
+    const group = groupRefs[category.id];
+    if (!group) return;
+    const facets = category.facets ?? [];
+    if (group.filters) group.filters.hidden = !facets.length || !show;
+    if (!facets.length) return;
+
+    const classApplied = facets.includes('class') && Boolean(filter.classId);
+    const elementApplied = facets.includes('element') && Boolean(filter.elementId);
+
+    group.classButtons.forEach((button) => {
+      const id = button.getAttribute('data-class');
+      const entry = CLASSES.find((item) => item.id === id);
+      if (!entry) return;
+      const pressed = filter.classId === id;
+      button.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+      button.title = pressed ? `${entry.name} (click to clear)` : entry.name;
+      button.setAttribute('aria-label', entry.name);
+    });
+
+    group.elementButtons.forEach((button) => {
+      const id = button.getAttribute('data-element');
+      const entry = SUBCLASSES.find((item) => item.id === id);
+      if (!entry) return;
+      const name = (filter.classId && SUBCLASS_NAMES[filter.classId]?.[id]) || entry.name;
+      const base = id === 'prismatic'
+        ? `${name}. Includes compatible sources from other subclasses.`
+        : name;
+      const pressed = filter.elementId === id;
+      button.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+      button.title = pressed ? `${base} Click to clear.` : base;
+      button.setAttribute('aria-label', name);
+      if (id === 'prismatic') {
+        button.setAttribute('aria-description', 'Includes compatible sources from other subclasses.');
+        const img = button.querySelector('[data-role="prismatic-icon"]');
+        const src = (filter.classId && entry.classIcons?.[filter.classId]) || entry.icon;
+        if (img && img.getAttribute('src') !== src) img.setAttribute('src', src);
+      } else {
+        button.removeAttribute('aria-description');
+      }
+    });
+
+    if (group.filterClear) {
+      group.filterClear.hidden = !show || !(classApplied || elementApplied);
+      if (group.filterClearDivider) group.filterClearDivider.hidden = group.filterClear.hidden;
+    }
+  });
+};
+
+/** Category chips count the sources their group would show under the facets. */
+const paintChipCounts = () => {
+  const counts = {};
+  let all = 0;
+  SOURCES.forEach((source) => {
+    if (!matchesGroupFacets(source)) return;
+    counts[source.cat] = (counts[source.cat] ?? 0) + 1;
+    all += 1;
+  });
+  document.querySelectorAll('[data-role="chip-count"]').forEach((el) => {
+    const cat = el.getAttribute('data-cat');
+    const count = counts[cat] ?? 0;
+    el.textContent = String(count);
+    const button = el.closest('.chip-filter');
+    const total = SOURCES.filter((source) => source.cat === cat).length;
+    if (button) {
+      button.title = filter.cat !== 'active' && count !== total
+        ? `Showing ${count} of ${total} under the current class and subclass filter`
+        : '';
+    }
+  });
+  const allCount = document.querySelector('[data-role="all-count"]');
+  if (allCount) {
+    allCount.textContent = String(all);
+    const button = allCount.closest('.chip-filter');
+    if (button) {
+      button.title = filter.cat !== 'active' && all !== SOURCES.length
+        ? `Showing ${all} of ${SOURCES.length} under the current class and subclass filter`
+        : '';
+    }
+  }
+};
+
 const applyFilter = (expandGroups = false) => {
   const query = filter.q.trim().toLowerCase();
   let visible = 0;
@@ -670,28 +812,51 @@ const applyFilter = (expandGroups = false) => {
     const inCat = filter.cat === 'active'
       ? cardActive(source) || pinned.has(source.id)
       : filter.cat === 'all' || source.cat === filter.cat;
-    const ok = inCat && (!query || haystack(source).includes(query));
+    const ok = inCat && matchesGroupFacets(source) && (!query || haystack(source).includes(query));
     ref.el.hidden = !ok;
     if (ok) visible += 1;
   });
 
+  let shownGroups = 0;
+
   CATEGORIES.forEach((category) => {
     const group = groupRefs[category.id];
     if (!group) return;
+    const inView = filter.cat === 'all' || filter.cat === 'active' || filter.cat === category.id;
     const any = SOURCES.some((source) => source.cat === category.id && !refs[source.id].el.hidden);
-    group.el.hidden = !any;
-    if ((query || expandGroups) && any) {
+    const facets = category.facets ?? [];
+    const filtered = filter.cat !== 'active' && (
+      (facets.includes('class') && filter.classId)
+      || (facets.includes('element') && filter.elementId)
+    );
+    const keepEmpty = inView && !any && filtered;
+    const show = inView && (any || keepEmpty);
+
+    group.el.hidden = !show;
+    if (group.filterEmpty) {
+      group.filterEmpty.hidden = !keepEmpty;
+      group.filterEmpty.textContent = query
+        ? 'No sources match this search and filter.'
+        : 'No sources match this class and subclass.';
+    }
+    if (show) shownGroups += 1;
+    if ((query || expandGroups) && (any || keepEmpty)) {
       group.el.classList.remove('is-collapsed');
       group.head.setAttribute('aria-expanded', 'true');
     }
   });
 
   const empty = document.getElementById('empty');
-  empty.hidden = visible !== 0;
+  empty.hidden = shownGroups !== 0;
   empty.textContent = filter.cat === 'active' && !query
     ? 'No sources selected yet.'
-    : 'No sources match that search.';
+    : (filter.classId || filter.elementId)
+      ? 'No sources match these filters.'
+      : 'No sources match that search.';
   document.getElementById('resultCount').textContent = `${visible} ${visible === 1 ? 'source' : 'sources'}`;
+  CATEGORIES.forEach(updateGroup);
+  paintFacets();
+  paintChipCounts();
 };
 
 /* Interactions */
@@ -940,6 +1105,22 @@ const toggleTheme = () => {
 const bind = () => {
   const list = document.getElementById('list');
   list.addEventListener('click', (event) => {
+    const facet = event.target.closest('.facet');
+    if (facet) {
+      const classId = facet.getAttribute('data-class');
+      const elementId = facet.getAttribute('data-element');
+      if (classId) filter.classId = filter.classId === classId ? null : classId;
+      else if (elementId) filter.elementId = filter.elementId === elementId ? null : elementId;
+      updateAll();
+      return;
+    }
+    const clearFilters = event.target.closest('[data-role="clear-filters"]');
+    if (clearFilters) {
+      filter.classId = null;
+      filter.elementId = null;
+      updateAll();
+      return;
+    }
     const segment = event.target.closest('.seg__btn');
     if (segment) {
       setStack(SOURCE_BY_ID[segment.closest('.card').getAttribute('data-id')], Number(segment.getAttribute('data-n')));

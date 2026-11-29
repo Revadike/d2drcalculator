@@ -31,17 +31,51 @@ const C = {
   super: '#7B8BF0',
 };
 
+/* Classes and subclasses (the group filter facets) */
+
+export const CLASSES = [
+  { id: 'hunter', name: 'Hunter', icon: icon('05e32a388d9a65a0ef59b2193eee2db4.png') },
+  { id: 'titan', name: 'Titan', icon: icon('46a19ddd00d0f6ca822230943103b54a.png') },
+  { id: 'warlock', name: 'Warlock', icon: icon('e4006d9a8fe167bd7e83193d7601c89a.png') },
+];
+
+export const SUBCLASSES = [
+  { id: 'arc', name: 'Arc', icon: icon('24932build_arc0.v2.png'), color: C.arc },
+  { id: 'solar', name: 'Solar', icon: icon('24421build_thermal0.v2.png'), color: C.solar },
+  { id: 'void', name: 'Void', icon: icon('23462build_void0.v2.png'), color: C.void },
+  { id: 'stasis', name: 'Stasis', icon: icon('20902build_stasis0.v2.png'), color: C.stasis },
+  { id: 'strand', name: 'Strand', icon: icon('26104build_strand0.v2.png'), color: C.strand },
+  {
+    id: 'prismatic',
+    name: 'Prismatic',
+    icon: icon('4647800a51389db133279a8ccf87f8be.png'),
+    color: C.prismatic,
+    classIcons: {
+      hunter: icon('fab506e62fa4f188bfe2fb6d56b39614.png'),
+      titan: icon('c1740d829e62afc40a9e57af4e3cad4c.png'),
+      warlock: icon('652406349e99e3db0c3198f78af4eeae.png'),
+    },
+  },
+];
+
+/** Class-specific subclass names, used for the icon tooltips. */
+export const SUBCLASS_NAMES = {
+  hunter: { arc: 'Arcstrider', solar: 'Gunslinger', void: 'Nightstalker', stasis: 'Revenant', strand: 'Threadrunner', prismatic: 'Prismatic Hunter' },
+  titan: { arc: 'Striker', solar: 'Sunbreaker', void: 'Sentinel', stasis: 'Behemoth', strand: 'Berserker', prismatic: 'Prismatic Titan' },
+  warlock: { arc: 'Stormcaller', solar: 'Dawnblade', void: 'Voidwalker', stasis: 'Shadebinder', strand: 'Broodweaver', prismatic: 'Prismatic Warlock' },
+};
+
 export const CATEGORIES = [
   { id: 'general', name: 'General', glyph: 'shield', color: C.neutral, blurb: 'Global PvE rules, enemy debuffs and Resist stacks' },
-  { id: 'subclass', name: 'Subclass & Abilities', glyph: 'spark', color: C.arc, blurb: 'Aspects, fragments and class abilities' },
+  { id: 'subclass', name: 'Subclass & Abilities', glyph: 'spark', color: C.arc, blurb: 'Aspects, fragments and class abilities', facets: ['class', 'element'] },
   { id: 'mods', name: 'Armor Mods', glyph: 'mod', color: C.mod, blurb: 'Chest resistance mods and class armor mods' },
   { id: 'artifact', name: 'Artifact Perks', glyph: 'artifact', color: C.artifact, blurb: 'Seasonal artifact resistance perks' },
   { id: 'sets', name: 'Armor Sets', glyph: 'set', color: C.set, blurb: '2-piece and 4-piece set bonuses' },
-  { id: 'exotics', name: 'Exotic Armor', glyph: 'armor', color: C.exotic, blurb: 'Exotic armor perks' },
+  { id: 'exotics', name: 'Exotic Armor', glyph: 'armor', color: C.exotic, blurb: 'Exotic armor perks', facets: ['class'] },
   { id: 'weapons', name: 'Exotic Weapons', glyph: 'weapon', color: C.weapon, blurb: 'Weapon-granted resistance' },
   { id: 'origin', name: 'Origin Traits', glyph: 'trait', color: C.origin, blurb: 'Weapon origin traits' },
   { id: 'guards', name: 'Guards & Blocking', glyph: 'guard', color: C.guard, blurb: 'Glaive, sword and shield guards' },
-  { id: 'supers', name: 'Supers', glyph: 'super', color: C.super, blurb: 'Super Ability resistance, grouped by element' },
+  { id: 'supers', name: 'Supers', glyph: 'super', color: C.super, blurb: 'Super Ability resistance, grouped by element', facets: ['class', 'element'] },
   { id: 'activity', name: 'Activity modifiers', glyph: 'activity', color: C.activity, blurb: 'Activity, raid and encounter-specific resistance' },
 ];
 
@@ -2032,6 +2066,129 @@ export const SOURCES = [
 ];
 
 export const SOURCE_BY_ID = Object.fromEntries(SOURCES.map((source) => [source.id, source]));
+
+/**
+ * Class and subclass availability for the three facet groups. Sources not listed are
+ * open on the omitted dimension: no `classes` means every class, no `subclasses` means
+ * the source's own `element` (or every subclass when it has none). `null` is an explicit
+ * "any", used by team auras such as Well of Radiance.
+ *
+ * Prismatic overlaps are data, not inference: Thunderclap, Consecration, Unbreakable,
+ * Winter's Shroud and Healing Rift are available on Prismatic, as are Amplified, Speed
+ * Booster, Void Overshield, Frost Armor and Woven Mail. The five Prismatic Supers per
+ * class are tagged the same way.
+ */
+const AVAILABILITY = {
+  /* Subclass & Abilities */
+  'barricade-cast': { classes: ['titan', 'warlock'] },
+  'barricade-splash': { classes: ['titan'] },
+  'amplified': { subclasses: ['arc', 'prismatic'] },
+  'flow-state': { classes: ['hunter'] },
+  'juggernaut-enemy': { classes: ['titan'] },
+  'juggernaut-splash': { classes: ['titan'] },
+  'juggernaut-overshield': { classes: ['titan'] },
+  'speed-booster': { subclasses: ['arc', 'prismatic'] },
+  'tempest-strike': { classes: ['hunter'] },
+  'thunderclap': { classes: ['titan'], subclasses: ['arc', 'prismatic'] },
+  'consecration': { classes: ['titan'], subclasses: ['solar', 'prismatic'] },
+  'unbreakable': { classes: ['titan'], subclasses: ['void', 'prismatic'] },
+  'void-overshield': { subclasses: ['void', 'prismatic'] },
+  'healing-rift': { classes: ['warlock'], subclasses: ['solar', 'prismatic'] },
+  'frost-armor': { subclasses: ['stasis', 'prismatic'] },
+  'winters-shroud': { classes: ['hunter'], subclasses: ['stasis', 'prismatic'] },
+  'cryoclasm': { classes: ['titan'] },
+  'shatterdive': { classes: ['hunter'] },
+  'flechette-storm': { classes: ['hunter'] },
+  'weavewalk': { classes: ['warlock'] },
+  'woven-mail': { subclasses: ['strand', 'prismatic'] },
+
+  /* Exotic Armor */
+  'acd0-feedback': { classes: ['titan'] },
+  'blastwave-striders': { classes: ['titan'] },
+  'contraverse-hold': { classes: ['warlock'] },
+  'gifted-conviction': { classes: ['hunter'] },
+  'glorious-charge': { classes: ['titan'] },
+  'icefall-mantle': { classes: ['titan'] },
+  'omnioculus': { classes: ['hunter'] },
+  'skull-of-dire-ahamkara': { classes: ['warlock'] },
+  'the-stag': { classes: ['warlock'] },
+  'renewal-grasps': { classes: ['hunter'] },
+  'stomp-ee5': { classes: ['hunter'] },
+  'wings-of-sacred-dawn': { classes: ['warlock'] },
+  'eternal-warrior': { classes: ['titan'] },
+  'one-eyed-mask': { classes: ['titan'] },
+  'precious-scars': { classes: ['titan'] },
+  'star-eater-scales': { classes: ['hunter'] },
+
+  /* Supers */
+  'super-fists-of-havoc': { classes: ['titan'] },
+  'super-thundercrash': { classes: ['titan'], subclasses: ['arc', 'prismatic'] },
+  'super-storms-edge': { classes: ['hunter'], subclasses: ['arc', 'prismatic'] },
+  'super-chaos-reach': { classes: ['warlock'] },
+  'super-stormtrance': { classes: ['warlock'], subclasses: ['arc', 'prismatic'] },
+  'super-arc-staff': { classes: ['hunter'] },
+  'super-gathering-storm': { classes: ['hunter'] },
+  'super-hammer-of-sol': { classes: ['titan'], subclasses: ['solar', 'prismatic'] },
+  'super-burning-maul': { classes: ['titan'] },
+  'super-daybreak': { classes: ['warlock'] },
+  'super-blade-barrage': { classes: ['hunter'] },
+  'golden-gun': { classes: ['hunter'], subclasses: ['solar', 'prismatic'] },
+  'knock-em-down': { classes: ['hunter'] },
+  'well-of-radiance': { classes: null, subclasses: null },
+  'well-vs-bosses': { classes: null, subclasses: null },
+  'song-of-flame': { classes: null, subclasses: null },
+  'song-of-flame-caster': { classes: ['warlock'], subclasses: ['solar', 'prismatic'] },
+  'super-nova-bomb-vortex': { classes: ['warlock'] },
+  'super-nova-bomb-cataclysm': { classes: ['warlock'], subclasses: ['void', 'prismatic'] },
+  'super-nova-warp': { classes: ['warlock'] },
+  'super-spectral-blades': { classes: ['hunter'] },
+  'super-shadowshot-deadfall': { classes: ['hunter'], subclasses: ['void', 'prismatic'] },
+  'super-moebius-quiver': { classes: ['hunter'] },
+  'super-sentinel-shield': { classes: ['titan'] },
+  'armor-of-light': { classes: null, subclasses: null },
+  'super-twilight-arsenal': { classes: ['titan'], subclasses: ['void', 'prismatic'] },
+  'super-winters-wrath': { classes: ['warlock'], subclasses: ['stasis', 'prismatic'] },
+  'super-silence-and-squall': { classes: ['hunter'], subclasses: ['stasis', 'prismatic'] },
+  'super-glacial-quake': { classes: ['titan'], subclasses: ['stasis', 'prismatic'] },
+  'super-bladefury': { classes: ['titan'], subclasses: ['strand', 'prismatic'] },
+  'super-silkstrike': { classes: ['hunter'], subclasses: ['strand', 'prismatic'] },
+  'super-needlestorm': { classes: ['warlock'], subclasses: ['strand', 'prismatic'] },
+};
+
+const CLASS_IDS = new Set(CLASSES.map((entry) => entry.id));
+const SUBCLASS_IDS = new Set(SUBCLASSES.map((entry) => entry.id));
+
+for (const [id, tags] of Object.entries(AVAILABILITY)) {
+  const source = SOURCE_BY_ID[id];
+  if (!source) {
+    console.warn(`Class/subclass tags for unknown source: ${id}`);
+    continue;
+  }
+  if ('classes' in tags) {
+    source.classes = tags.classes;
+    for (const classId of tags.classes ?? []) {
+      if (!CLASS_IDS.has(classId)) console.warn(`Unknown class on ${id}: ${classId}`);
+    }
+  }
+  if ('subclasses' in tags) {
+    source.subclasses = tags.subclasses;
+    for (const subclassId of tags.subclasses ?? []) {
+      if (!SUBCLASS_IDS.has(subclassId)) console.warn(`Unknown subclass on ${id}: ${subclassId}`);
+    }
+  }
+}
+
+/** Subclasses a source belongs to; `null` means every subclass. */
+export const subclassesFor = (source) => ('subclasses' in source
+  ? source.subclasses
+  : (source.element ? [source.element] : null));
+
+export const matchesClass = (source, classId) => !source.classes || source.classes.includes(classId);
+
+export const matchesSubclass = (source, subclassId) => {
+  const subclasses = subclassesFor(source);
+  return !subclasses || subclasses.includes(subclassId);
+};
 
 /* State helpers */
 
