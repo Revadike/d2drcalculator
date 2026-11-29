@@ -51,9 +51,10 @@ that catch real regressions: equip 3 chest mods and confirm the fourth refuses w
 `All 3 resistance mods are equipped`; enable a Super together with Woven Mail and Spark of
 Resistance and confirm the `Removed by` / `Disabled by` chips; enable one 2-piece set bonus
 and confirm 4-piece sets show `Set bonuses use 2 of 5 pieces`; try search and the Active
-chip (groups auto-expand); open a Details dialog; toggle the theme and reload to confirm
-the build and theme survive. A clean load logs nothing to the console. Do this in both
-themes and at a narrow viewport.
+chip (groups auto-expand, and a source switched off stays listed until the chip is clicked
+again); load a share link and confirm it opens on the Active chip; open a Details dialog;
+toggle the theme and reload to confirm the build and theme survive. A clean load logs
+nothing to the console. Do this in both themes and at a narrow viewport.
 
 Deployment: GitHub Pages publishes `master` verbatim from the repository root (legacy
 build, `.nojekyll`). There is no CI, so a push is a release.
@@ -198,6 +199,11 @@ footer or hint copy, and the maths in `sources.js` together.
 - The Active chip and the per-group `active/total` counters ignore `stat` cards (always
   applied, never "active"), while the Active counter still counts every toggled row, so a
   `sync` pair counts twice.
+- The Active filter is sticky: a card switched off while it is engaged stays listed
+  (dimmed, counting as inactive) until the Active chip is clicked again, another chip is
+  picked, or the page reloads. That lets a shared build be edited in place. A URL that
+  carries a build (`?s=`) therefore opens with the Active filter selected; the bare URL
+  still opens on All.
 - Health Stat and Class Stat are `stat` sources: free-form numeric input, and the button
   reads "Clear" (reset to 0) once the value is non-zero. Health Stat adds shield HP above the
   130 base; Class Stat grants an overshield at 0.4 HP per point above 100 with 25% DR on its

@@ -164,8 +164,12 @@ let groupRefs = {};
 let urlTimer = null;
 let toastTimer = null;
 
-const filter = { q: '', cat: 'all' };
+const filter = { q: '', cat: sharedFromUrl ? 'active' : 'all' };
 const haystacks = {};
+
+/* Sources switched off while the Active filter is engaged; they stay listed until it is reset. */
+const pinned = new Set();
+let lastActive = new Set();
 
 /* Helpers */
 
@@ -628,12 +632,33 @@ const updateAll = () => {
   SOURCES.forEach(updateCard);
   CATEGORIES.forEach(updateGroup);
   document.getElementById('activeChipCount').textContent = String(result.activeCount);
+  trackActivePins();
   applyFilter();
   saveState();
   scheduleUrl();
 };
 
 /* Filtering */
+
+/**
+ * Keep cards that leave the build pinned while the Active filter is engaged, so a shared
+ * build can be edited without the row disappearing. Pins last until the chip is clicked
+ * again or the page reloads; sources that come back to the build leave the pinned set.
+ */
+const trackActivePins = () => {
+  const active = new Set(SOURCES.filter(cardActive).map((source) => source.id));
+  if (filter.cat === 'active') {
+    for (const id of lastActive) if (!active.has(id)) pinned.add(id);
+    for (const id of active) pinned.delete(id);
+  }
+  lastActive = active;
+};
+
+const paintChips = () => {
+  document.querySelectorAll('.chip-filter').forEach((button) => {
+    button.setAttribute('aria-pressed', button.getAttribute('data-cat') === filter.cat ? 'true' : 'false');
+  });
+};
 
 const applyFilter = (expandGroups = false) => {
   const query = filter.q.trim().toLowerCase();
@@ -642,8 +667,9 @@ const applyFilter = (expandGroups = false) => {
   SOURCES.forEach((source) => {
     const ref = refs[source.id];
     if (!ref) return;
-    const inCat = filter.cat === 'all'
-      || (filter.cat === 'active' ? cardActive(source) : source.cat === filter.cat);
+    const inCat = filter.cat === 'active'
+      ? cardActive(source) || pinned.has(source.id)
+      : filter.cat === 'all' || source.cat === filter.cat;
     const ok = inCat && (!query || haystack(source).includes(query));
     ref.el.hidden = !ok;
     if (ok) visible += 1;
@@ -861,6 +887,8 @@ const copyLink = () => {
 const reset = () => {
   state = defaults();
   memory = {};
+  pinned.clear();
+  lastActive = new Set();
   try {
     window.localStorage.removeItem(STORAGE_KEY);
   } catch {
@@ -973,9 +1001,8 @@ const bind = () => {
     const chip = event.target.closest('.chip-filter');
     if (!chip) return;
     filter.cat = chip.getAttribute('data-cat');
-    document.querySelectorAll('.chip-filter').forEach((button) => {
-      button.setAttribute('aria-pressed', button === chip ? 'true' : 'false');
-    });
+    pinned.clear();
+    paintChips();
     applyFilter(true);
   });
 
@@ -1009,6 +1036,7 @@ const bind = () => {
 initTheme();
 build();
 bind();
+paintChips();
 updateAll();
 applyFilter();
 
