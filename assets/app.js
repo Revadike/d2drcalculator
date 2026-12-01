@@ -1068,10 +1068,10 @@ const reset = () => {
 
 const applyTheme = (theme) => {
   document.documentElement.setAttribute('data-theme', theme);
-  const button = document.getElementById('themeToggle');
-  button.innerHTML = `<span class="icon-btn__glyph">${svg(theme === 'dark' ? 'sun' : 'moon')}</span>`;
-  button.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
-  button.setAttribute('title', theme === 'dark' ? 'Light theme' : 'Dark theme');
+  const toggle = document.getElementById('themeToggle');
+  toggle.dataset.pos = theme === 'dark' ? '1' : '0';
+  toggle.setAttribute('aria-checked', String(theme === 'dark'));
+  toggle.setAttribute('title', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
   const iconLink = document.querySelector('link[rel="icon"]');
   if (iconLink) iconLink.setAttribute('href', theme === 'light' ? 'favicon-light.svg' : 'favicon.svg');
   const meta = document.querySelector('meta[name="theme-color"]');
@@ -1090,14 +1090,18 @@ const initTheme = () => {
   applyTheme(theme);
 };
 
-const toggleTheme = () => {
-  const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-  applyTheme(next);
+const setTheme = (theme) => {
+  if (document.documentElement.getAttribute('data-theme') === theme) return;
+  applyTheme(theme);
   try {
-    window.localStorage.setItem(THEME_KEY, next);
+    window.localStorage.setItem(THEME_KEY, theme);
   } catch {
     // Ignore.
   }
+};
+
+const toggleTheme = () => {
+  setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
 };
 
 /* Events */
@@ -1196,6 +1200,16 @@ const bind = () => {
   document.getElementById('copyLink').addEventListener('click', copyLink);
   document.getElementById('reset').addEventListener('click', reset);
   document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+
+  const calcSwitch = document.getElementById('calcSwitch');
+  calcSwitch.addEventListener('click', (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    calcSwitch.dataset.pos = calcSwitch.dataset.pos === '0' ? '1' : '0';
+    window.setTimeout(() => {
+      window.location.href = calcSwitch.href;
+    }, 200);
+  });
 
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && document.activeElement === search && search.value) {

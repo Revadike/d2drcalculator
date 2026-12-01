@@ -1,4 +1,4 @@
-/* Destiny 2 Damage Resist Calculator */
+﻿/* Destiny 2 Damage Resist Calculator */
 
 @property --deg {
   syntax: '<angle>';
@@ -226,7 +226,7 @@ html[data-theme='light'] .brand__mark {
   gap: 6px;
 }
 
-.topnav a {
+.topnav > a:not(.topseg) {
   padding: 8px 10px;
   border-radius: 9px;
   color: var(--muted);
@@ -235,10 +235,73 @@ html[data-theme='light'] .brand__mark {
   white-space: nowrap;
 }
 
-.topnav a:hover {
+.topnav > a:not(.topseg):hover {
   color: var(--text);
   background: var(--panel-raised);
   text-decoration: none;
+}
+
+.topseg {
+  --seg-size: 30px;
+  --seg-gap: 2px;
+  position: relative;
+  display: inline-flex;
+  gap: var(--seg-gap);
+  height: 34px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-raised);
+  color: var(--muted);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.topseg:hover {
+  color: var(--text);
+  border-color: var(--line-strong);
+  text-decoration: none;
+}
+
+.topseg__icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--seg-size);
+  transition: color 0.18s ease;
+}
+
+.topseg__icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.topseg__thumb {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: var(--seg-size);
+  border-radius: 7px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: 0 6px 18px -14px var(--accent);
+  pointer-events: none;
+  transition: transform 0.22s cubic-bezier(0.34, 1.2, 0.64, 1);
+}
+
+.topseg[data-pos='1'] .topseg__thumb {
+  transform: translateX(calc(var(--seg-size) + var(--seg-gap)));
+}
+
+.topseg[data-pos='0'] .topseg__icon:nth-child(1),
+.topseg[data-pos='1'] .topseg__icon:nth-child(2) {
+  color: #0b0d15;
+}
+
+html[data-theme='light'] .topseg[data-pos='0'] .topseg__icon:nth-child(1),
+html[data-theme='light'] .topseg[data-pos='1'] .topseg__icon:nth-child(2) {
+  color: #fff;
 }
 
 .icon-btn {
@@ -264,11 +327,6 @@ html[data-theme='light'] .brand__mark {
 .icon-btn svg {
   width: 17px;
   height: 17px;
-}
-
-.icon-btn__glyph {
-  display: grid;
-  place-items: center;
 }
 
 /* Layout */
@@ -1628,6 +1686,17 @@ html[data-theme='light'] .facet {
 
   .browser__head h2 {
     font-size: 1.15rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .topnav > a:not(.topseg) {
+    display: none;
+  }
+
+  .topseg {
+    --seg-size: 28px;
+    --seg-gap: 1px;
   }
 }
 
