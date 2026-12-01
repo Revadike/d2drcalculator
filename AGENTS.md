@@ -51,13 +51,17 @@ node -e "import('./assets/sources.js').then(m=>{const bad=[]; for(const s of m.S
 
 `assets/app.js` only runs in a browser: verify UI changes against `npx serve`. The checks
 that catch real regressions: equip 3 chest mods and confirm the fourth refuses with
-`All 3 resistance mods are equipped`; enable a Super together with Woven Mail and Spark of
-Resistance and confirm the `Removed by` / `Disabled by` chips; enable one 2-piece set bonus
-and confirm 4-piece sets show `Set bonuses use 2 of 5 pieces`; try search and the Active
-chip (groups auto-expand, and a source switched off stays listed until the chip is clicked
-again); set Titan in Supers and confirm the Subclass & Abilities and Exotic Armor rows
-follow, the X clears all three, and Active hides the rows; pick Prismatic and confirm the
-overlapping abilities/supers remain and the Prismatic tooltip explains the overlap; pick
+`All 3 resistance mods are equipped` (Emergency Reinforcement counts as one); enable a
+Super together with Woven Mail and Spark of Resistance and confirm the `Removed by` /
+`Disabled by` chips; enable two 2-piece set bonuses from different sets and confirm a
+third set card reads `2 set bonuses equipped` and toasts `Two set bonuses are already
+equipped` (a 4-piece set on its own is two bonuses); try search and the Active chip
+(groups auto-expand, and a source switched off stays listed until the chip is clicked
+again; search is owned by the active tab, so another chip clears the box and coming back
+restores that tab's query); set Titan in Supers and confirm the Subclass & Abilities and
+Exotic Armor rows follow, the X clears all three, and Active hides the rows; pick Prismatic
+and confirm the overlapping abilities/supers remain and the Prismatic tooltip explains the
+overlap; pick
 Hunter + Solar and confirm the Subclass group stays visible with its empty message; load a
 share link and confirm it opens on the Active chip; open a Details dialog; toggle the theme
 and reload to confirm the build and theme survive. A clean load logs nothing to the console.
@@ -119,7 +123,8 @@ Each `SOURCES` entry is a plain object:
 - Relations and flags: `affectedBy` (which sources adjust it), `requires` (id that must be
   active), `blockedBy` (ids that suppress it), `sync` (another row of the same buff that
   shares state), `appliesTo` (which overshield a `shieldOnly` row boosts),
-  `disabledInSuper`, `resistGrant` (Resist tier it grants), `armorSet` + `setPieces`,
+  `disabledInSuper`, `resistGrant` (Resist tier it grants), `chestMod` (a toggle
+  that still takes a chest mod slot), `armorSet` + `setPieces`,
   `super: false` for cards in the Supers category that are not a Super Ability, and
   `worksInSuper` (descriptive only — nothing reads it, so the `dr` function must return the
   in-Super value itself, as Frost Armor and Flow State do).
@@ -183,9 +188,11 @@ footer or hint copy, and the maths in `sources.js` together.
 - `app.js` keeps a separate `memory` of the last stack count per card, so toggling a card
   off and on restores the previous selection, and an inactive card still displays the value
   it would contribute. Its `note`/value is the remembered count, not zero.
-- Limits enforced in both UI and `sanitizeState`: 3 chest resistance mods (`MOD_CAP`), and
+- Limits enforced in both UI and `sanitizeState`: 3 chest resistance mods (`MOD_CAP`;
+  Emergency Reinforcement is a `chestMod` toggle and uses one of them), and
   5 armor pieces shared by set bonuses (`SET_PIECES`; a set always costs its highest active
-  tier, so one 4-piece or two 2-piece bonuses fit). Only one Super Ability at a time.
+  tier, so one 4-piece or two 2-piece bonuses fit, reported as
+  `setBonusesEquipped`). Only one Super Ability at a time.
 - `sanitizeState` iterates `SOURCES` in array order and keeps the sets sorted by
   `setPieces` descending, so array order decides which entries survive an over-full
   legacy link.
@@ -221,6 +228,9 @@ footer or hint copy, and the maths in `sources.js` together.
   `title`/`aria-label` tooltips and a round X clear button; the class and subclass selection
   is shared across all three rows. Single-select; click a selected icon to clear it. They
   are view state only: not persisted and not encoded in `?s=`.
+- `filter.q` is view state that belongs to the active category chip; `tabQueries` keeps one
+  query per chip so `switchTab()` clears the search box on a tab change and restores the
+  query when returning. Neither is persisted or encoded in `?s=`.
 - The Active chip hides and ignores those rows. Outside Active, an active source that does
   not match the facets stays visible so the EHP total never hides a contributor; the group
   counter then reads `active/visible`, and the category chips count what their group would

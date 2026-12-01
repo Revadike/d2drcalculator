@@ -248,11 +248,12 @@ export const SOURCES = [
     cat: 'mods',
     name: 'Emergency Reinforcement',
     note: 'Resist x1 when shields break (3+ Armor Charge)',
-    info: 'When your shields break at 3 or more Armor Charge, you gain Resist x1 (10% damage reduction) for 6–15 seconds depending on the charges spent. Resist sources do not stack; the calculator keeps the highest tier.',
+    info: 'When your shields break at 3 or more Armor Charge, you gain Resist x1 (10% damage reduction) for 6–15 seconds depending on the charges spent. Resist sources do not stack; the calculator keeps the highest tier. It is a chest armor mod, so it uses one of the three chest mod slots.',
     detail: 'In-game it only applies while no stronger Resist is active.',
     icon: icon('270088b5b11f0bf479e9c86ec8730c84.png'),
     color: C.mod,
     kind: 'toggle',
+    chestMod: true,
     resistGrant: 1,
   },
   {
@@ -2200,15 +2201,20 @@ export const stacksIn = (state, id) => {
 /** Chest armor holds 3 resistance mods; every stack counts against them. */
 export const MOD_CAP = 3;
 
-const isMod = (source) => source.cat === 'mods' && source.kind === 'stacks';
+/**
+ * Chest armor mods occupy a shared slot: stack mods once per stack, and
+ * `chestMod` toggles such as Emergency Reinforcement once while on.
+ */
+export const isMod = (source) => source.cat === 'mods'
+  && (source.kind === 'stacks' || source.chestMod === true);
 
-/** Resistance mod stacks currently equipped. */
+/** Chest armor mod slots currently used. */
 export const modsEquipped = (state) => SOURCES.reduce(
   (total, source) => (isMod(source) ? total + stacksIn(state, source.id) : total),
   0,
 );
 
-/** Stacks this mod may hold, keeping the slots its own stacks already use. */
+/** Slots this mod may use, keeping the slots its own stacks or toggle already take. */
 export const modRoom = (state, source) => {
   if (!isMod(source)) return 0;
   const own = stacksIn(state, source.id);
@@ -2280,6 +2286,13 @@ const totalPieces = (held) => [...held.values()].reduce((total, pieces) => total
 
 /** Armor pieces committed to set bonuses. */
 export const setPiecesEquipped = (state) => totalPieces(piecesBySet(state));
+
+/**
+ * Set bonuses equipped: a 4-piece bonus comes with its 2-piece bonus, so one
+ * 4-piece set is two bonuses and two 2-piece sets are two as well. Never more.
+ */
+export const setBonusesEquipped = (state) => [...piecesBySet(state).values()]
+  .reduce((total, pieces) => total + (pieces === 4 ? 2 : 1), 0);
 
 const roomIn = (held, source) => {
   const own = held.get(source.armorSet) ?? 0;
@@ -2367,14 +2380,16 @@ export const sanitizeState = (raw) => {
     }
   }
 
-  // Older links and saves may hold more than 3 resistance mods; trim the extras.
+  // Older links and saves may hold more than 3 chest mods; trim the extras.
   let room = MOD_CAP;
   for (const source of SOURCES) {
     if (!isMod(source)) continue;
     const key = stateKey(source);
-    const allowed = Math.min(stacksIn(state, key), room);
-    state[key] = allowed;
-    room -= allowed;
+    const used = source.kind === 'stacks'
+      ? Math.min(stacksIn(state, key), room)
+      : Math.min(stacksIn(state, key) ? 1 : 0, room);
+    state[key] = source.kind === 'stacks' ? used : used > 0;
+    room -= used;
   }
 
   // Five armor pieces fit one 4-piece bonus or two different 2-piece bonuses, so

@@ -2,7 +2,6 @@ import {
   CATEGORIES,
   CLASSES,
   MOD_CAP,
-  SET_PIECES,
   SOURCES,
   SOURCE_BY_ID,
   SUBCLASSES,
@@ -16,12 +15,14 @@ import {
   encodeShare,
   isActive,
   isArmorSet,
+  isMod,
   isSuperAbility,
   matchesClass,
   matchesSubclass,
   modRoom,
   overshieldHP,
   resistGranted,
+  setBonusesEquipped,
   setRoom,
   shieldBonusFor,
   stacksIn,
@@ -164,6 +165,8 @@ let urlTimer = null;
 let toastTimer = null;
 
 const filter = { q: '', cat: sharedFromUrl ? 'active' : 'all', classId: null, elementId: null };
+/** Search text per filter tab, so switching tabs clears the box and restores its own query. */
+let tabQueries = Object.create(null);
 const haystacks = {};
 
 /* Sources switched off while the Active filter is engaged; they stay listed until it is reset. */
@@ -273,20 +276,19 @@ const overshieldText = (source, count) => {
 
 const optionDisabled = (source, option) => {
   if (source.id === 'resist') return option < highestProvider(state);
-  // Resistance mods share 3 slots, so options past the free slots are locked.
-  if (source.cat === 'mods' && source.kind === 'stacks') return option > modRoom(state, source);
-  // Armor sets share the 5 armor pieces, so a locked set has no options.
+  // Chest mods share 3 slots, so options past the free slots are locked.
+  if (isMod(source)) return option > modRoom(state, source);
+  // Set bonuses share the 5 armor pieces, so a locked set has no options.
   if (isArmorSet(source)) return setLocked(source);
   return false;
 };
 
-/** A resistance mod that cannot be equipped because all 3 slots are taken. */
-const modLocked = (source) => source.cat === 'mods'
-  && source.kind === 'stacks'
+/** A chest mod that cannot be equipped because all 3 slots are taken. */
+const modLocked = (source) => isMod(source)
   && !isActive(source, state)
   && modRoom(state, source) < 1;
 
-/** A set bonus that cannot be equipped because too few armor pieces are free. */
+/** A set bonus that cannot be equipped because the armor pieces are already spent. */
 const setLocked = (source) => isArmorSet(source)
   && !isActive(source, state)
   && setRoom(state, source) < source.setPieces;
@@ -616,13 +618,14 @@ const updateCard = (source) => {
   }
   else if (source.id === 'resist') chip = resistChip();
   else if (setLocked(source)) {
-    const used = SET_PIECES - setRoom(state, source);
-    chip = `Set bonuses use <strong>${used} of ${SET_PIECES}</strong> pieces`;
+    chip = setBonusesEquipped(state) >= 2
+      ? '<strong>2 set bonuses</strong> equipped'
+      : 'A 4-piece bonus needs <strong>4 pieces</strong>';
   }
+  else if (modLocked(source)) chip = `<strong>${MOD_CAP} mods</strong> equipped`;
   else if (source.resistGrant) chip = providerChip(source);
   else if (blocked) chip = `Prevented by <strong>${esc(blocked.name)}</strong>`;
   else if (missing) chip = `Requires <strong>${esc(missing.name)}</strong>`;
-  else if (modLocked(source)) chip = `<strong>${MOD_CAP} mods</strong> equipped`;
   else if (supersededElementalMod(source)) {
     const best = supersededElementalMod(source);
     chip = best.value > valueAt(source, state)
@@ -859,6 +862,18 @@ const applyFilter = (expandGroups = false) => {
   paintChipCounts();
 };
 
+/** Remember the current tab's query, then show the query owned by the tab being opened. */
+const switchTab = (cat) => {
+  tabQueries[filter.cat] = filter.q;
+  filter.cat = cat;
+  filter.q = tabQueries[cat] ?? '';
+  const search = document.getElementById('search');
+  if (search) search.value = filter.q;
+  pinned.clear();
+  paintChips();
+  applyFilter(true);
+};
+
 /* Interactions */
 
 const toast = (message) => {
@@ -869,11 +884,12 @@ const toast = (message) => {
   toastTimer = window.setTimeout(() => el.classList.remove('is-visible'), 2200);
 };
 
-/** Refuse a set bonus that no longer fits the remaining armor pieces. */
+/** Refuse a set bonus once the armor pieces are spent. */
 const refuseSetBonus = (source) => {
   if (!setLocked(source)) return false;
-  const room = setRoom(state, source);
-  toast(`A ${source.setPieces}-piece set bonus needs ${source.setPieces} armor pieces; only ${room} ${room === 1 ? 'is' : 'are'} free`);
+  toast(setBonusesEquipped(state) >= 2
+    ? 'Two set bonuses are already equipped'
+    : 'A 4-piece set bonus needs 4 armor pieces');
   updateAll();
   return true;
 };
@@ -1185,15 +1201,13 @@ const bind = () => {
   document.getElementById('chips').addEventListener('click', (event) => {
     const chip = event.target.closest('.chip-filter');
     if (!chip) return;
-    filter.cat = chip.getAttribute('data-cat');
-    pinned.clear();
-    paintChips();
-    applyFilter(true);
+    switchTab(chip.getAttribute('data-cat'));
   });
 
   const search = document.getElementById('search');
   search.addEventListener('input', () => {
     filter.q = search.value;
+    tabQueries[filter.cat] = filter.q;
     applyFilter();
   });
 
@@ -1215,6 +1229,7 @@ const bind = () => {
     if (event.key === 'Escape' && document.activeElement === search && search.value) {
       search.value = '';
       filter.q = '';
+      tabQueries[filter.cat] = '';
       applyFilter();
       search.blur();
     }

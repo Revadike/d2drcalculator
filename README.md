@@ -12,7 +12,7 @@ A lightweight Destiny 2 PvE damage resistance calculator with accurate stacking 
 - **Total damage resistance:** View damage reduction, damage multiplier and effective health, including shields and overshields.
 - **Customization:** Adjust resistance, health, bonuses and stack counts within set limits.
 - **Stacking:** Apply correct stacking rules to overlapping resistance sources.
-- **Navigation:** Find sources using search and filters for category, class and subclass.
+- **Navigation:** Find sources using search and filters for category, class and subclass. Each category tab keeps its own search text, which is cleared while another tab is open.
 - **Accessibility:** Choose distinct source colours, dark or light themes, keyboard-friendly controls and a responsive layout.
 - **Save and share builds:** Keep builds saved automatically and share them through links.
 
@@ -38,10 +38,12 @@ Open the URL that `serve` prints. Any static file server works.
   `1 / 0.7 ≈ 1.43`.
 - **One element per hit:** only the strongest Arc/Solar/Void/Stasis/Strand chest
   mod counts. Mods of the same element still stack, Concussive, Melee and Sniper
-  mods multiply with them, and a chest fits **3 resistance mods**.
-- **Five armor pieces:** set bonuses share them, so a build fits **one 4-piece
-  set** or **two different 2-piece sets**, and cards that no longer fit are
-  locked. A 4-piece bonus still pairs with its own 2-piece bonus for 4 pieces.
+  mods multiply with them, and a chest fits **3 resistance mods**. Emergency
+  Reinforcement is a chest mod too, so it uses one of those slots.
+- **Two set bonuses:** five armor slots hold one exotic and four set pieces, so a
+  build fits **a 4-piece bonus** (which brings its own 2-piece bonus along) or
+  **two 2-piece bonuses** — two set bonuses either way, and cards that no longer fit
+  are locked. A 4-piece bonus and its own 2-piece share the same four pieces.
 - **Supers:** PvE Super resistance is derived from the compendium's PvP figure
   (`1 − (1 − PvP DR) × 0.2`, `0.4` for Golden Gun) instead of the rounded 90 %
   PvE column, so the cards show the real values. Only the Super Ability itself
