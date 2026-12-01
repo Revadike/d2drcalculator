@@ -869,9 +869,26 @@ const switchTab = (cat) => {
   filter.q = tabQueries[cat] ?? '';
   const search = document.getElementById('search');
   if (search) search.value = filter.q;
+  updateSearchClear();
   pinned.clear();
   paintChips();
   applyFilter(true);
+};
+
+const updateSearchClear = () => {
+  const search = document.getElementById('search');
+  const clear = document.getElementById('searchClear');
+  if (search && clear) clear.hidden = !search.value;
+};
+
+const clearSearch = () => {
+  const search = document.getElementById('search');
+  if (!search) return;
+  search.value = '';
+  filter.q = '';
+  tabQueries[filter.cat] = '';
+  updateSearchClear();
+  applyFilter();
 };
 
 /* Interactions */
@@ -1208,7 +1225,12 @@ const bind = () => {
   search.addEventListener('input', () => {
     filter.q = search.value;
     tabQueries[filter.cat] = filter.q;
+    updateSearchClear();
     applyFilter();
+  });
+  document.getElementById('searchClear').addEventListener('click', () => {
+    clearSearch();
+    search.focus();
   });
 
   document.getElementById('copyLink').addEventListener('click', copyLink);
@@ -1227,10 +1249,7 @@ const bind = () => {
 
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && document.activeElement === search && search.value) {
-      search.value = '';
-      filter.q = '';
-      tabQueries[filter.cat] = '';
-      applyFilter();
+      clearSearch();
       search.blur();
     }
   });
