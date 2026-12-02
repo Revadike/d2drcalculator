@@ -334,10 +334,13 @@ const iconHTML = (source) => {
 const numberHTML = (source) => {
   const input = sourceInput(source);
   const label = stackLabel(source);
+  const max = input.max === undefined ? '' : ` max="${input.max}"`;
+  // An unbounded field has no maximum, so it offers no Max button.
+  const bump = input.max === undefined ? '' : `
+      <button type="button" class="number__max" data-role="max" aria-label="Set ${esc(source.name)} to maximum">Max</button>`;
   return `<span class="stacks__label">${label}</span>
     <span class="number">
-      <input id="value-${source.id}" name="value-${source.id}" class="number__input" data-role="number" type="number" inputmode="numeric" min="${input.min}" max="${input.max}" step="${input.step}" value="${displayCount(source)}" aria-label="${label}">
-      <button type="button" class="number__max" data-role="max" aria-label="Set ${esc(source.name)} to maximum">Max</button>
+      <input id="value-${source.id}" name="value-${source.id}" class="number__input" data-role="number" type="number" inputmode="numeric" min="${input.min}"${max} step="${input.step}" value="${displayCount(source)}" aria-label="${label}">${bump}
     </span>`;
 };
 
@@ -930,7 +933,8 @@ const toggleSource = (source) => {
   } else if (source.kind === 'stacks') {
     const wanted = typeof memory[source.id] === 'number' ? memory[source.id] : source.stacks.initial;
     if (source.stacks.input) {
-      state[stateKey(source)] = Math.min(source.stacks.input.max, Math.max(source.stacks.input.min, wanted));
+      const ceiling = source.stacks.input.max ?? Infinity;
+      state[stateKey(source)] = Math.min(ceiling, Math.max(source.stacks.input.min, wanted));
     } else {
       const options = source.stacks.options;
       const picked = options.includes(wanted) ? wanted : options[options.length - 1];
@@ -980,10 +984,11 @@ const setNumber = (source, raw) => {
     return;
   }
   // Health Stat is free-form; the other fields snap to their step.
-  const clamped = Math.min(input.max, Math.max(input.min, value));
+  const ceiling = input.max ?? Infinity;
+  const clamped = Math.min(ceiling, Math.max(input.min, value));
   const next = source.kind === 'stat'
     ? clamped
-    : Math.min(input.max, input.min + Math.round((clamped - input.min) / input.step) * input.step);
+    : Math.min(ceiling, input.min + Math.round((clamped - input.min) / input.step) * input.step);
   if (refuseSetBonus(source)) return;
   state[stateKey(source)] = next;
   memory[source.id] = next;
@@ -1166,9 +1171,11 @@ const bind = () => {
     const max = event.target.closest('[data-role="max"]');
     if (max) {
       const source = SOURCE_BY_ID[max.closest('.card').getAttribute('data-id')];
+      const ceiling = sourceInput(source).max;
+      if (ceiling === undefined) return;
       // Any value clears a zero-based field; only zero offers the maximum.
       const clear = canClear(source) && displayCount(source) > 0;
-      setNumber(source, clear ? 0 : sourceInput(source).max);
+      setNumber(source, clear ? 0 : ceiling);
       return;
     }
     const info = event.target.closest('[data-role="info"]');

@@ -18,11 +18,11 @@ Compendium. There is no framework, bundler, package dependency, or runtime build
 
 ## Commands
 
-| Task | Command |
-| --- | --- |
-| Serve locally | `npx serve` from the repo root (any static server works) |
+| Task                        | Command                                                         |
+| --------------------------- | --------------------------------------------------------------- |
+| Serve locally               | `npx serve` from the repo root (any static server works)        |
 | Extract the reference sheet | `node scripts/extract-sheet.js docs/sheet.xlsx docs/sheet.json` |
-| Syntax check | `node --check assets/sources.js` (and `assets/app.js`) |
+| Syntax check                | `node --check assets/sources.js` (and `assets/app.js`)          |
 
 - `file://` does not work: ES modules are blocked by the browser.
 - There is no `npm install` step, no test suite, no build, and no lint config.
@@ -114,7 +114,8 @@ Each `SOURCES` entry is a plain object:
   (`['class']` for Exotic Armor, `['class', 'element']` for Subclass & Abilities and
   Supers). `CLASSES`, `SUBCLASSES` and `SUBCLASS_NAMES` live next to `CATEGORIES`.
 - `kind` — `toggle`, `stacks` or `stat`:
-  - `stacks: { options | input, initial, unit?, labels?, zeroActive? }`
+  - `stacks: { options | input, initial, unit?, labels?, zeroActive? }` — an `input`
+    without `max` accepts any count (Stunning Emotes) and renders no Max button.
   - `stat: { initial, options?, labels?, bonus?, input }`
 - `dr(state, count)` → damage-resistance fraction (0.25, not 25). Use `flat(x)` for
   constants; return 0 when the state disables the effect.
@@ -248,7 +249,7 @@ footer or hint copy, and the maths in `sources.js` together.
   reads "Clear" (reset to 0) once the value is non-zero. Health Stat adds shield HP above the
   130 base; Class Stat grants an overshield at 0.4 HP per point above 100 with 25% DR on its
   own HP. Other numeric stack fields snap to their `input.step` and the button caps at the
-  maximum.
+  maximum; an `input` without `max` omits the button and stays unbounded.
 - Every interpolated string written into HTML goes through `esc()`.
 - Formatting helpers: `fmtPct` (2 decimals) for source values, `fmtTotalPct` (1 decimal)
   for the gauge, `fmtEhp` (∞ for infinite).

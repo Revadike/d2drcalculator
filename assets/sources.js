@@ -2058,11 +2058,13 @@ export const SOURCES = [
     cat: 'activity',
     name: 'Stunning Emotes',
     note: 'Getting 57 kills',
-    info: 'The sheet’s own joke entry: getting 57 kills grants 50% damage resistance.',
+    info: 'The sheet’s own joke entry: getting 57 kills grants an infinitely stacking 50% damage resistance.',
     glyph: 'emote',
     color: C.activity,
-    kind: 'toggle',
-    dr: flat(0.5),
+    kind: 'stacks',
+    stacks: { input: { min: 1, step: 1, label: 'Stacks' }, initial: 1 },
+    // Each stack is another 50% layer, so 50% + 50% is 75%.
+    dr: (_state, n) => 1 - 0.5 ** n,
   },
 ];
 
@@ -2333,8 +2335,9 @@ const nearest = (options, n) => options.reduce(
 );
 
 const clampStep = (n, min, max, step) => {
-  const clamped = Math.min(max, Math.max(min, n));
-  return Math.min(max, min + Math.round((clamped - min) / step) * step);
+  const ceiling = max ?? Infinity;
+  const clamped = Math.min(ceiling, Math.max(min, n));
+  return Math.min(ceiling, min + Math.round((clamped - min) / step) * step);
 };
 
 export const defaults = () => {
