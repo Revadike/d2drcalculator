@@ -143,7 +143,7 @@ export const SOURCES = [
     cat: 'general',
     name: 'Base PvE DR',
     note: 'Always active in PvE instances',
-    info: 'Every player gets a universal 30% PvE damage resistance against combatants. It is separate from the 34.5% health DR, which only covers the red health bar, not shields.',
+    info: 'Every player gets a universal 30% PvE damage resistance against combatants. It is separate from the 34.1% health DR, which only covers the red health bar, not shields.',
     detail: 'Left off by default because every build has it. The ~237 baseline excludes it; enabling it scales EHP by ×1.43 (≈338 at the default Health Stat).',
     glyph: 'shield',
     color: C.neutral,
@@ -156,8 +156,8 @@ export const SOURCES = [
     cat: 'general',
     name: 'Health Stat',
     note: 'Bonus shield HP above the 130 base',
-    info: 'Every Guardian has 130 base shields against combatants. Only Health stat points above 100 add shield HP, up to +20 at 200 (110 = +4, 120 = +7.3, 130 = +10.1, 140 = +12.4, 150 = +14.2, 160 = +15.8, 170 = +17, 180 = +18.1, 190 = +19.1, 200 = +20). Health itself stays at 70 HP with its built-in 34.5% damage resist; Health Stat does not change that.',
-    detail: 'The 130 base shields are always part of Shield EHP, so the card only adds the Health Stat bonus. The 34.5% damage resist is intrinsic to the 70 HP health pool, so it is always included in health EHP rather than being a separate source.',
+    info: 'Every Guardian has 130 base shields against combatants. Only Health stat points above 100 add shield HP, up to +20 at 200 (110 = +4, 120 = +7.3, 130 = +10.1, 140 = +12.4, 150 = +14.2, 160 = +15.8, 170 = +17, 180 = +18.1, 190 = +19.1, 200 = +20). Health itself stays at 70 HP with its built-in 34.1% damage resist; Health Stat does not change that.',
+    detail: 'The 130 base shields are always part of Shield EHP, so the card only adds the Health Stat bonus. The 34.1% damage resist is intrinsic to the 70 HP health pool, so it is always included in health EHP rather than being a separate source.',
     glyph: 'vitals',
     icon: icon('717b8b218cc14325a54869bef21d2964.png'),
     color: C.neutral,
@@ -1309,7 +1309,7 @@ export const SOURCES = [
     name: 'Arc Conductor',
     element: 'arc',
     note: 'Arc damage only',
-    info: "Ergo Sum's Arc Conductor grants 50% damage resistance to Arc damage for 6 seconds after a powered heavy attack, and chains lightning to nearby targets.",
+    info: "Arc Conductor grants 50% damage resistance to Arc damage for 6 seconds. Ergo Sum triggers it with a powered heavy attack; Riskrunner triggers it by taking Arc damage. Both chain lightning to nearby targets.",
     icon: icon('a4961c9b9db1aa3e14cc4953d497bbce.png'),
     color: C.weapon,
     kind: 'toggle',
@@ -1334,8 +1334,8 @@ export const SOURCES = [
     cat: 'weapons',
     name: 'Soulfire Zeal',
     element: 'solar',
-    note: 'Within 15 m of a Soulfire crystal explosion (20 s)',
-    info: 'Being within 15 metres of a Soulfire crystal explosion grants 15% damage resistance for 20 seconds.',
+    note: 'Within 15 m of a Soulfire crystal explosion (7–20 s)',
+    info: 'Being within 15 metres of a Soulfire crystal explosion grants 15% damage resistance for 7 seconds, extending up to 20 seconds.',
     icon: icon('b07d5494d08fab673b76ff2343e1283a.jpg'),
     color: C.weapon,
     kind: 'toggle',
@@ -1995,7 +1995,7 @@ export const SOURCES = [
     cat: 'activity',
     name: 'Resistant Tether (Garden of Salvation)',
     note: '5% per mod while tethered to a Vex cube',
-    info: 'While tethered to a Vex Cube each Resistant Tether mod grants 5% damage resist, up to 25% with 5 mods. Enhanced and regular copies do not stack together.',
+    info: 'While tethered to a Vex Cube each Resistant Tether mod grants 5% damage resist, up to 25% with 5 mods. Enhanced Resistant Tether mods grant 10% each, up to 50%. Enhanced and regular copies do not stack together.',
     icon: icon('c5397c2ef5b14e6458f18489e3729572.png'),
     color: C.activity,
     kind: 'stacks',
@@ -2484,10 +2484,9 @@ export const shieldHP = (state) => {
 
 /* Calculation */
 
-// Health has a built-in 34.5% damage resist against combatants. The sheet's
-// "Critical Health" row is that resistance, so it is applied to the health
-// pool directly instead of being a toggle.
-const HEALTH_DR = 0.345;
+// Health has a built-in 34.1% damage resist against combatants (Game Mechanics,
+// Health and Shields). It covers the health pool only, not shields.
+const HEALTH_DR = 0.341;
 
 /**
  * Elemental chest mods: each covers one element and a hit only has one, so the

@@ -33,7 +33,7 @@ Compendium. There is no framework, bundler, package dependency, or runtime build
   exercised in Node. Use that instead of a test runner:
 
 ```bash
-# Whole-model smoke test: "145 sources | DR 0 | EHP 236.9"
+# Whole-model smoke test: "145 sources | DR 0 | EHP 236.2"
 node -e "import('./assets/sources.js').then(m=>{const r=m.compute(m.defaults());console.log(m.SOURCES.length,'sources | DR',r.totalDR,'| EHP',r.ehp.total.toFixed(1))})"
 
 # One source's value at one setting: 0.35714285714285715
@@ -77,7 +77,7 @@ Three files carry the product; everything else is reference material or decorati
 - `index.html` — static shell. All ids, ARIA labels, hint tooltips, Open Graph/Twitter
   tags and JSON-LD live here. A few boot-time placeholders (source count, the four EHP
   cards) are overwritten by `app.js`; the default EHP values must stay correct for the
-  no-selection state (`236.9`).
+  no-selection state (`236.2`).
 - `assets/sources.js` — the source of truth: category and source data, DR formulas,
   state helpers, the EHP model, and the share codec. Pure module, imports nothing.
 - `assets/app.js` — every DOM/UX concern: glyphs, theme, rendering, events, persistence,
@@ -155,11 +155,11 @@ strings and the EHP hint `aria-label`s are their user-facing restatement.
 - Elemental chest mods (`cat: 'mods'` with `element`) never add up: one hit has one element,
   so only the strongest applies. Mods of the same element are a single source and still
   stack; splash, melee and sniper mods describe other properties and keep multiplying.
-- Health is `70 / (0.655 × ∏)`: 70 raw HP carries an intrinsic 34.5% DR against combatants,
-  giving 106.9 effective health on an empty build. That 34.5% is part of the pool, not a
+- Health is `70 / (0.659 × ∏)`: 70 raw HP carries an intrinsic 34.1% DR against combatants,
+  giving 106.2 effective health on an empty build. That 34.1% is part of the pool, not a
   card. Shields are `(130 + Health Stat bonus) / ∏`, the bonus ranging from 0 at ≤100 to
   +20 at 200. Total EHP is health + shields + overshields, so the default state is
-  `70/0.655 + 130 ≈ 236.9`.
+  `70/0.659 + 130 ≈ 236.2`.
 - Overshields add `HP / (own DR × ∏)`, where `own DR` comes from the shield row plus any
   `shieldOnly` row whose `appliesTo` names it (Legion's Bulwark → Heir Apparent). Overshield
   DR never enters the player total; a Void Overshield is 45 HP at 70% DR = 150 effective HP

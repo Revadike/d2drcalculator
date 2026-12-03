@@ -51,13 +51,13 @@ Open the URL that `serve` prints. Any static file server works.
   count as being in a Super.
 - **Effective health** is health + shields + overshields, each scaled by the
   damage you actually take:
-  - health is 70 HP with an intrinsic 34.5 % resistance against combatants, so
-    `70 / 0.655 ≈ 106.9` effective health;
+  - health is 70 HP with an intrinsic 34.1 % resistance against combatants, so
+    `70 / 0.659 ≈ 106.2` effective health;
   - shields are 130 plus the Health Stat bonus (up to +20 at 200);
   - overshields add their own pool, with their own resistance applied on top of
     yours. That resistance is excluded from the damage-resistance total because
     it protects only the overshield.
-- An empty build totals `≈ 236.9` effective HP, matching the game's ~237 against
+- An empty build totals `≈ 236.2` effective HP, matching the game's ~237 against
   combatants. A source at 100 % resistance reports infinite EHP.
 
 ## Project structure
