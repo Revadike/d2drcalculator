@@ -33,7 +33,7 @@ Compendium. There is no framework, bundler, package dependency, or runtime build
   exercised in Node. Use that instead of a test runner:
 
 ```bash
-# Whole-model smoke test: "142 sources | DR 0 | EHP 236.9"
+# Whole-model smoke test: "145 sources | DR 0 | EHP 236.9"
 node -e "import('./assets/sources.js').then(m=>{const r=m.compute(m.defaults());console.log(m.SOURCES.length,'sources | DR',r.totalDR,'| EHP',r.ehp.total.toFixed(1))})"
 
 # One source's value at one setting: 0.35714285714285715
@@ -42,10 +42,10 @@ node -e "import('./assets/sources.js').then(m=>console.log(m.valueAt(m.SOURCE_BY
 # Share-codec round trip: "d20 true 0.45" (Woven Mail alone grants 45% DR)
 node -e "import('./assets/sources.js').then(m=>{const s=m.defaults();s['woven-mail']=true;const t=m.encodeShare(s);const b=m.decodeShare(t);console.log(t,b['woven-mail'],m.compute(b).totalDR.toFixed(2))})"
 
-# Source well-formedness: "ok 142" (id, code, colour, icon|glyph, category, valid stacks)
+# Source well-formedness: "ok 145" (id, code, colour, icon|glyph, category, valid stacks)
 node -e "import('./assets/sources.js').then(m=>{const bad=m.SOURCES.filter(s=>!(s.id&&s.code&&s.color?.startsWith('#')&&(s.icon||s.glyph)&&m.CATEGORIES.some(c=>c.id===s.cat)&&(s.kind!=='stacks'||s.stacks.input||s.stacks.options?.includes(s.stacks.initial))));console.log(bad.length?'BAD '+bad.map(s=>s.id):'ok '+m.SOURCES.length)})"
 
-# Class/subclass facet tags: "ok 142" (omitted tags mean any)
+# Class/subclass facet tags: "ok 145" (omitted tags mean any)
 node -e "import('./assets/sources.js').then(m=>{const bad=[]; for(const s of m.SOURCES){const c=m.CATEGORIES.find(c=>c.id===s.cat); if(!c.facets) continue; for(const k of s.classes??[]) if(!m.CLASSES.some(x=>x.id===k)) bad.push(s.id+':'+k); for(const e of m.subclassesFor(s)??[]) if(!m.SUBCLASSES.some(x=>x.id===e)) bad.push(s.id+':'+e);} console.log(bad.length?'BAD '+bad.join(', '):'ok '+m.SOURCES.length)})"
 ```
 
@@ -124,11 +124,12 @@ Each `SOURCES` entry is a plain object:
 - Relations and flags: `affectedBy` (which sources adjust it), `requires` (id that must be
   active), `blockedBy` (ids that suppress it), `sync` (another row of the same buff that
   shares state), `appliesTo` (which overshield a `shieldOnly` row boosts),
-  `disabledInSuper`, `resistGrant` (Resist tier it grants), `chestMod` (a toggle
-  that still takes a chest mod slot), `armorSet` + `setPieces`,
-  `super: false` for cards in the Supers category that are not a Super Ability, and
-  `worksInSuper` (descriptive only — nothing reads it, so the `dr` function must return the
-  in-Super value itself, as Frost Armor and Flow State do).
+  `disabledInSuper` (the chip names the Super; it also stops a `resistGrant` from
+  applying, while a `dr` source must return 0 itself), `resistGrant` (Resist tier it
+  grants), `chestMod` (a toggle that still takes a chest mod slot), `armorSet` +
+  `setPieces`, `super: false` for cards in the Supers category that are not a Super
+  Ability, and `worksInSuper` (descriptive only — nothing reads it, so the `dr` function
+  must return the in-Super value itself, as Frost Armor and Flow State do).
 
 Adding a source means: pick a unique `id` and `code`, place it under the matching
 `/* Section */` comment, add `color`/`icon`, and give it `dr`, `overshield` or
