@@ -23,6 +23,7 @@ Compendium. There is no framework, bundler, package dependency, or runtime build
 | Serve locally               | `npx serve` from the repo root (any static server works)        |
 | Extract the reference sheet | `node scripts/extract-sheet.js docs/sheet.xlsx docs/sheet.json` |
 | Syntax check                | `node --check assets/sources.js` (and `assets/app.js`)          |
+| DDC changelog               | `node scripts/ddc-changes.mjs` (see [DDC update workflow](#ddc-update-workflow)) |
 
 - `file://` does not work: ES modules are blocked by the browser.
 - There is no `npm install` step, no test suite, no build, and no lint config.
@@ -69,6 +70,56 @@ Do this in both themes and at a narrow viewport.
 
 Deployment: GitHub Pages publishes `master` verbatim from the repository root (legacy
 build, `.nojekyll`). There is no CI, so a push is a release.
+
+## DDC update workflow
+
+The Destiny Data Compendium is the authoritative source. `AndrisBorbas/d2-knowledge`
+mirrors its data commits, but the live sheet can be ahead of the repository, so both
+are checked. The sync point is recorded in `docs/ddc-sync.json`.
+
+1. **Pull the latest d2-knowledge data.** From the repo root:
+
+   ```bash
+   node scripts/ddc-changes.mjs
+   ```
+
+   The script clones/fetches `d2-knowledge` in the OS temp directory and prints every
+   changed sheet row, compendium entry, Clarity entry and weapon-perk between the
+   recorded commit and `origin/main`. Use `--tabs "Weapon Perks,Armor Perks"` to
+   narrow the output and `--since <ref>` to diff an explicit commit.
+
+2. **Read the before/after list.** Rows are paired and shown as `-`/`+` fragments.
+   Map each changed row to a source in `assets/sources.js`; only damage-resistance,
+   Resist-tier and overshield values belong here. Ignore ability, melee, Super,
+   ammo, stat and movement text, and any row marked `OLD`.
+
+3. **Check the live DDC.** The live sheet can contain rows the data repository has not
+   captured yet (Adaptive Munitions was rewritten in the sheet before its data
+   commit). Run:
+
+   ```bash
+   node scripts/ddc-changes.mjs --live "Weapon Perks"
+   # or --live all; Exotic Weapons is excluded from d2-knowledge, so read its tab directly
+   ```
+
+   The live check reads the sheet through the gviz endpoint in small row chunks
+   because the whole-tab response truncates around 50 KB. The live cell is the final
+   word when it disagrees with the repository.
+
+4. **Update the site where needed.** Edit the source object and its `info`/`detail`
+   copy, then run the checks above. When the values are current, record the new
+   d2-knowledge commit:
+
+   ```bash
+   node scripts/ddc-changes.mjs --update
+   ```
+
+   Commit `docs/ddc-sync.json` together with the source change.
+
+The live sheet is
+<https://docs.google.com/spreadsheets/d/1WaxvbLx7UoSZaBqdFr1u32F2uWVLo-CJunJB4nlGUE4>.
+`scripts/ddc-changes.mjs` knows the `gid` of every active tab, including
+`Exotic Weapons`.
 
 ## Architecture
 
